@@ -9,15 +9,21 @@ about Ravi's services, projects, skills, experience and how to get in touch.
 * **Sections:** add, rename, reorder, hide, delete whole sections (title, optional subtitle, colour, icon, layout).
 * **Content:** add, edit, reorder, hide, delete items inside any section, and move an item to another section.
 * **Project buttons:** each item has optional **Live**, **GitHub** and **Docs** links (Docs is a link to a PDF / Google Doc / Notion page; file upload is not built). A small button appears on the site only for links you fill in; clicking the project box or + only expands it.
-* **Site & hero:** browser title, search description, greeting, name, typing phrases, hero paragraph, button label, and the social/contact icons.
+* **Site & hero:** browser title, search description, name, role phrases (shown together on the hero line), hero paragraph, button label, and the social/contact icons.
 * **Activity:** audit log of every change and sign-in.
 * Sign-in is by one-time code emailed to `ADMIN_EMAIL` only: the login page shows just **Admin Login** and a **Send code** button (no email field), a Resend button unlocks after 30 seconds, and a small back arrow returns to the site. Changes appear on the public site within about 30 seconds.
 * **Messages** tab: every contact-form message, a **Send chat invite** button (e-mails the visitor a private chat link) and a live chat you can close at any time.
 
 ## The public site
 
-* **Design:** dark theme with Inter / Sora / JetBrains Mono typography, animated gradient name, glass navigation,
-  section cards, a scroll-progress bar, hover glow, and a honest, readable layout on desktop and mobile.
+* **Design:** a light "field notebook" look (drafting-paper background, ink text, red-pencil margin numerals) with
+  Bricolage Grotesque, Instrument Sans and JetBrains Mono, served from Google Fonts. Asymmetric hero with a
+  project-notebook figure drawn in code (illustrative sample data for the Remote Job Market Pipeline project),
+  numbered sections separated by hairlines, a scroll-progress bar, and a quiet top navigation.
+* **Accessibility:** skip link, visible focus rings, 24px+ targets (dots 24px, buttons 40-48px), a single `h1` per
+  page (section pages use the page title), focus trap + focus return for the menu drawer and the agent dialog,
+  Escape to close, `aria-current` on the section dots, and full `prefers-reduced-motion` support. No looping
+  background animation, gradient text, glow or particle canvas.
 * **Service agent:** a chat panel (nav button, hero button, bottom-right button on phones and the menu drawer).
   It answers from the published portfolio using the RAG endpoint below and falls back to an on-page retrieval
   answer when the API is unreachable. Answers render links as clickable anchors.
