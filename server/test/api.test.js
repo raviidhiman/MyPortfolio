@@ -16,7 +16,7 @@ before(async () => {
 });
 after(async () => { srv.close(); await pool.end(); });
 
-test('migrations apply from empty DB and are idempotent', async () => { await migrate(pool); assert.equal((await pool.query('select count(*)::int c from schema_migrations')).rows[0].c, 5); });
+test('migrations apply from empty DB and are idempotent', async () => { await migrate(pool); assert.equal((await pool.query('select count(*)::int c from schema_migrations')).rows[0].c, 6); });
 test('public content: 7 seeded sections, no private fields', async () => {
   const { s, j } = await call('GET', '/api/public/content', null, { cookie: false });
   assert.equal(s, 200); assert.equal(j.sections.length, 7); assert.equal(j.settings.hero.name, 'Ravi Dhiman');

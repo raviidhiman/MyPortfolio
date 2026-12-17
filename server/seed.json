@@ -2,7 +2,7 @@
   "settings": {
     "site": {
       "title": "Ravi Dhiman",
-      "description": "Ravi Dhiman — Full-stack developer, data analyst and AI/ML enthusiast. Explore the portfolio or take the wheel in Drive Mode."
+      "description": "Ravi Dhiman — full-stack developer, data analyst and AI/ML enthusiast. Explore the portfolio or ask the service agent about his work."
     },
     "hero": {
       "tag": "Hello, I'm",
@@ -12,8 +12,8 @@
         "data dashboards",
         "full-stack web apps"
       ],
-      "lead": "AI/ML and full-stack developer turning data into products people enjoy using. Scroll to explore, or take the wheel.",
-      "cta": "Enter game mode to explore"
+      "lead": "AI/ML and full-stack developer turning data into products people enjoy using. Explore my work, or ask my agent anything.",
+      "cta": "View my work"
     },
     "socials": [
       {

@@ -78,7 +78,7 @@ function createApp({ pool, mail, llm = rag.makeLlm() }) {
   app.use(express.json({ limit: '20kb' })); app.use(cookieParser());
   app.use((req, res, next) => {
     res.set({ 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'X-Frame-Options': 'DENY', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()', 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Resource-Policy': 'same-origin', ...(PROD ? { 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains' } : {}),
-      'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' blob: data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" });
+      'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" });
     next();
   });
   const wrap = f => (req, res, next) => Promise.resolve(f(req, res, next)).catch(next);
@@ -341,7 +341,7 @@ function createApp({ pool, mail, llm = rag.makeLlm() }) {
   }));
   app.get('/:slug', wrap(async (req, res, next) => {
     const r = await q('select slug,title from sections where published and slug=$1', [req.params.slug]); if (!r.rows[0]) return next();
-    const n = await siteName(); sendPage(req, res, { page: r.rows[0].slug, title: r.rows[0].title + ' — ' + n, desc: `${r.rows[0].title} — ${n}. Explore the portfolio or take the wheel in Drive Mode.`, urlPath: '/' + r.rows[0].slug });
+    const n = await siteName(); sendPage(req, res, { page: r.rows[0].slug, title: r.rows[0].title + ' — ' + n, desc: `${r.rows[0].title} — ${n}. Explore the portfolio or ask the service agent about Ravi's work.`, urlPath: '/' + r.rows[0].slug });
   }));
   app.use((req, res, next) => { if (req.method !== 'GET' && req.method !== 'HEAD') return next(); res.status(404).type('html').send('<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found</title><link rel="icon" href="/assets/icons/android-chrome-192x192.png"><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#05060f;color:#e8ecff;font:16px system-ui,sans-serif;text-align:center"><div><h1 style="margin:0 0 8px">Page not found</h1><a href="/" style="color:#00e5ff">Back to the portfolio</a></div>'); });
   app.use((err, req, res, next) => {
