@@ -517,7 +517,7 @@ AGENT_JS = r"""
 const AG={asked:0,busy:0};
 const agLog=$('#agLog'),agSug=$('#agSug'),agForm=$('#agForm'),agQ=$('#agQ'),AGENT=$('#agent'),agSend=$('#agSend'),agCard=AGENT.querySelector('.ag-card');
 let AG_OPENER=null;
-const AG_PROMPTS=['What services do you offer?','Show me your best projects','What is your tech stack?','How can I hire you?','Tell me about your experience'];
+const AG_PROMPTS=['What can Ravi help me with?','Show me his best projects','What is his tech stack?','How can I hire Ravi?','Tell me about his experience'];
 function agAppend(role,text){const d=document.createElement('div');d.className='ag-m '+role;d.textContent=text==null?'':text;agLog.appendChild(d);agLog.scrollTop=agLog.scrollHeight;return d}
 function agBot(text){const d=document.createElement('div');d.className='ag-m bot';setAns(d,text);agLog.appendChild(d);agLog.scrollTop=agLog.scrollHeight;return d}
 function agChips(ids){const uniq=[...new Set(ids)].filter(Boolean);agSug.innerHTML=uniq.length?uniq.map(id=>{const s=S.find(x=>x.id===id);return s?`<button type="button" data-go="${esc(id)}">${esc(s.title)}</button>`:''}).join(''):''}
