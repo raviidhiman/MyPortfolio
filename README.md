@@ -32,10 +32,14 @@ companion** they can chat with about Ravi's services, projects, skills, experien
   on phones it is slightly bigger (112×150 px box, 225×189 px canvas) for a comfortable touch target. It enters, jumps, waves and greets
   first-time visitors once per ~20 hours, then stays on screen for the whole visit — the very bottom of the page
   included — roaming the bottom band with all 14 animation clips: idle sway, walk, wave, thumbs up, nod yes, shake
-  no, punch, jump, dance, a short doze, sit and stand back up, think, and an occasional death pratfall. Scrolling
-  never makes it run off or drop an action in progress: it keeps doing its thing (section tips simply wait for
-  scrolling to settle). When the pointer comes to rest the robot glances at it with one small, smoothed head turn
-  (at most once per resting spot; a moving cursor is never chased) and its body never spins to follow the pointer.
+  no, punch, jump, dance, a short doze, sit and stand back up, think, and an occasional death pratfall. During a
+  doze a little floating "Zzz" drifts up above its head. Every so often it plays hide-and-seek with the screen
+  edge: it walks to whichever side it is nearest to at that moment, waves goodbye, slips behind that edge, then
+  jumps back in from the opposite side, waves hello and carries on. Scrolling never makes it run off or drop an
+  action in progress: it keeps doing its thing (section tips simply wait for scrolling to settle), while the
+  pointer still interacts with it as below. When the pointer comes to rest the robot glances at it with one
+  small, smoothed head turn (at most once per resting spot; a moving cursor is never chased) and its body never
+  spins to follow the pointer.
   It hops aside from buttons and links, pauses sitting when roaming is paused, points to the Contact section
   (with a short tip when it won't cover the contact cards) and reacts to opened projects. Resting the cursor on
   the robot for a moment earns a wave (or a thumbs up) and a line of small talk, at most once every ~24 s. Press
@@ -43,9 +47,11 @@ companion** they can chat with about Ravi's services, projects, skills, experien
   bounces, breaks into its 19 parts — which tumble, bounce, roll and knock into each other — and puts itself back
   together with a short quip. Flick it sideways to throw it: it flies with the throw's momentum, bounces off the
   side of the viewport and the floor, shatters harder on impact, and every piece keeps drifting in the throw's
-  direction. A plain click, tap, Enter or Space still opens the companion chat: a tap first makes the bot doze off
-  for a beat, then it stands back up and the chat opens (tapping again while it dozes, or pressing Enter/Space,
-  opens it at once).
+  direction. A plain click, tap, Enter or Space still opens the companion chat: a tap makes the bot lean back in
+  surprise for a moment, then the chat opens (tapping again mid-lean, or pressing Enter/Space, opens it at once).
+  While the chat is open on desktop the robot stays docked beside the chat box and keeps performing stationary
+  actions there — waves, thumbs up, nods, shakes, punches, jumps, a dance, a think and a short doze — without
+  walking around or wandering off; on phones the chat sheet covers it as before.
 * **Robot assets and licences:** `assets/companion/robot.glb` (Quaternius Animated Robot pack, CC0 1.0, mesh
   compression removed so it needs no WebAssembly decoder), `three.r128.min.js` and `GLTFLoader.js` (Three.js
   r128, MIT) and `robot-poster.png` (a render of the same model). Full text: `assets/companion/LICENSE.txt`.
