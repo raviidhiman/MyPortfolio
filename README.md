@@ -28,15 +28,21 @@ companion** they can chat with about Ravi's services, projects, skills, experien
   site palette) rendered in a small transparent WebGL canvas with Three.js r128, both self-hosted under
   `assets/companion/`. The libraries and the model load lazily after the page is idle, and a static poster
   render stands in until they are ready, when scripts/WebGL are unavailable, or under `prefers-reduced-motion`.
-  It enters, jumps, waves and greets first-time visitors once per ~20 hours, then roams the bottom band of the
-  page with all 14 animation clips: idle sway, walk/run in the direction you scroll, look around when scrolling
-  stops, wave, thumbs up, nod yes, shake no, punch, jump, dance, sit and stand back up, think, and an occasional
-  death pratfall. It turns its head and body to follow the pointer, hops aside from buttons and links, pauses
-  sitting when roaming is paused, points to the Contact section (with a short tip when it won't cover the contact
-  cards), reacts to opened projects, and steps out of the way at the very end of the page. Press and drag the
-  robot to pick it up (it dangles, tilts with the drag and tilts back when you stop); release it and it falls,
-  bounces, breaks into its 19 separate parts, and puts itself back together with a short quip. A plain click,
-  tap, Enter or Space still opens the companion chat.
+  On desktop the bot is deliberately small (about a third of its original size: 59×70 px box, 105×88 px canvas
+  rendered at 3×); on phones it keeps its larger 112×150 px touch target. It enters, jumps, waves and greets
+  first-time visitors once per ~20 hours, then stays on screen for the whole visit — the very bottom of the page
+  included — roaming the bottom band with all 14 animation clips: idle sway, walk, wave, thumbs up, nod yes, shake
+  no, punch, jump, dance, a short doze, sit and stand back up, think, and an occasional death pratfall. Scrolling
+  never makes it run off or drop an action in progress: it keeps doing its thing (section tips simply wait for
+  scrolling to settle). When the pointer comes to rest the robot glances at it with one small, smoothed head turn
+  (at most once per resting spot; a moving cursor is never chased) and its body never spins to follow the pointer.
+  It hops aside from buttons and links, pauses sitting when roaming is paused, points to the Contact section
+  (with a short tip when it won't cover the contact cards) and reacts to opened projects. Press and drag the robot
+  to pick it up (it dangles and tilts with the drag); release it and it falls with gravity, bounces, breaks into
+  its 19 parts — which tumble, bounce, roll and knock into each other — and puts itself back together with a short
+  quip. A plain click, tap, Enter or Space still opens the companion chat: a tap first makes the bot doze off for
+  a beat, then it stands back up and the chat opens (tapping again while it dozes, or pressing Enter/Space, opens
+  it at once).
 * **Robot assets and licences:** `assets/companion/robot.glb` (Quaternius Animated Robot pack, CC0 1.0, mesh
   compression removed so it needs no WebAssembly decoder), `three.r128.min.js` and `GLTFLoader.js` (Three.js
   r128, MIT) and `robot-poster.png` (a render of the same model). Full text: `assets/companion/LICENSE.txt`.

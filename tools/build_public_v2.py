@@ -411,18 +411,16 @@ body.pg #secs .sh,body.pg .nf h2{display:none}
  .ag-card{width:100%;height:88svh;max-height:88svh;border-radius:16px 16px 0 0;border-left:0;border-right:0;border-bottom:0}
 }
 /* ---------- companion robot ---------- */
-.rb{position:fixed;left:0;bottom:env(safe-area-inset-bottom,0px);z-index:22;width:168px;pointer-events:none;transform:translate3d(24px,0,0);will-change:transform;transition:opacity .28s var(--ez)}
-.rb.rb-low{opacity:0}
-.rb-char{position:relative;display:block;width:168px;height:200px;padding:0;margin:0;border:0;background:none;pointer-events:auto;cursor:grab;border-radius:18px;-webkit-tap-highlight-color:transparent;touch-action:none;-webkit-user-select:none;user-select:none}
+.rb{position:fixed;left:0;bottom:env(safe-area-inset-bottom,0px);z-index:22;width:59px;pointer-events:none;transform:translate3d(24px,0,0);will-change:transform}
+.rb-char{position:relative;display:block;width:59px;height:70px;padding:0;margin:0;border:0;background:none;pointer-events:auto;cursor:grab;border-radius:8px;-webkit-tap-highlight-color:transparent;touch-action:none;-webkit-user-select:none;user-select:none}
 .rb-char.rb-grab{cursor:grabbing}
-.rb.rb-low .rb-char{pointer-events:none}
-.rb-poster,.rb-canvas{position:absolute;left:50%;bottom:-24px;width:300px;height:252px;margin-left:-150px;pointer-events:none}
+.rb-poster,.rb-canvas{position:absolute;left:50%;bottom:-8px;width:105px;height:88px;margin-left:-52.5px;pointer-events:none}
 .rb-poster{-webkit-user-drag:none;user-select:none;transition:opacity .3s var(--ez)}
-.rb-canvas{width:300px;height:252px;opacity:0;transition:opacity .32s var(--ez)}
+.rb-canvas{width:105px;height:88px;opacity:0;transition:opacity .32s var(--ez)}
 .rb-webgl .rb-canvas{opacity:1}
 .rb-webgl .rb-poster{opacity:0}
 .rb-char:focus-visible{outline:2px solid var(--red);outline-offset:4px}
-.rb-bubble{position:absolute;bottom:calc(100% + 2px);left:calc(50% + var(--bx,0px));transform:translate(-50%,8px) scale(.97);transform-origin:50% 100%;width:max-content;max-width:min(282px,78vw);background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:12px 32px 12px 14px;box-shadow:0 14px 30px -18px rgba(20,32,29,.5);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s var(--ez),transform .2s var(--ez),visibility 0s .2s;z-index:3}
+.rb-bubble{position:absolute;bottom:calc(100% + 9px);left:calc(50% + var(--bx,0px));transform:translate(-50%,8px) scale(.97);transform-origin:50% 100%;width:max-content;max-width:min(282px,78vw);background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:12px 32px 12px 14px;box-shadow:0 14px 30px -18px rgba(20,32,29,.5);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s var(--ez),transform .2s var(--ez),visibility 0s .2s;z-index:3}
 .rb-bubble.on{opacity:1;visibility:visible;transform:translate(-50%,0) scale(1);pointer-events:auto;transition-delay:0s}
 .rb-bubble::after{content:"";position:absolute;left:var(--ax,50%);bottom:-6px;width:10px;height:10px;margin-left:-5px;background:var(--card);border-right:1px solid var(--line2);border-bottom:1px solid var(--line2);transform:rotate(45deg)}
 .rb-bubble p{margin:0;font-size:13.5px;line-height:1.5;color:var(--ink)}
@@ -710,16 +708,16 @@ RB=(function(){
  const ease=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
  const T=()=>performance.now();
  const ASSET='/assets/companion/';
- const REBUILD_MS=1040, FALL_G=3000, RUN_V=185;
- let W=168,vw=innerWidth,raf=0,last=0,pausedTab=false,reduceNow=reduce,ownPtr=false;
+ const REBUILD_MS=1040, FALL_G=3000;
+ let W=59,K=.53,vw=innerWidth,raf=0,last=0,pausedTab=false,reduceNow=reduce,ownPtr=false;
  let stage=null,stageFailed=false;
  const S={x:12,lift:0,vy:0,vx:0,bounces:0,dir:1,face:1,act:'idle',actUntil:0,paused:false,chat:0,low:false,dockX:null,ent0:T(),mode:'live',
-  roamUntil:0,roamDir:1,roamSpeed:0,roamX0:0,roamDX:0,roamDur:0,roamT0:0,scrollUntil:0,nextActAt:T()+3600,lastAct:'',lookHold:0,lookTX:0,lookTY:0,headX:0,headY:0,giggleAt:T()+9000,
+  roamUntil:0,roamDir:1,roamSpeed:0,roamX0:0,roamDX:0,roamDur:0,roamT0:0,scrollUntil:0,nextActAt:T()+1400,lastAct:'',lookHold:0,lookTX:0,lookTY:0,headX:0,headY:0,px:-1,py:-1,ptrT:-1e9,aimT:-1,aimNext:0,giggleAt:T()+12000,wake:0,wakeAt:0,ch:70,
   yawT:0,pitchT:0,rollT:0,talkUntil:0,bubbleUntil:0,lastTip:-1e9,tips:{},curSec:'',pointed:0,pointT0:0,secCheck:0,obs:[],obsAt:0,stepAt:0,
   bubbleAuto:false,lowAt:0,lastY:scrollY,deathT0:0,brokenAt:0,rebuildAt:0,drag:null,drags:0,dismantles:0,rebuilt:0,lastDeath:-1e9};
- function measure(){W=el.offsetWidth||168;vw=innerWidth;S.x=clamp(S.x,8,Math.max(8,vw-W-8));if(stage)stage.resize()}
+ function measure(){W=el.offsetWidth||59;K=clamp(W/112,.28,1);S.ch=char.offsetHeight||70;vw=innerWidth;S.x=clamp(S.x,8,Math.max(8,vw-W-8));if(stage)stage.resize()} // K: motion scale (1 = phone, ~0.53 = small desktop bot)
  function place(){el.style.transform='translate3d('+S.x.toFixed(1)+'px,'+S.lift.toFixed(1)+'px,0)'}
- function setAct(a,ms){S.act=a;S.actUntil=ms?T()+ms:0;if(stage)stage.act(a)}
+ function setAct(a,ms){S.wake=0;S.act=a;S.actUntil=ms?T()+ms:0;if(stage)stage.act(a)} // any new act cancels a pending wake-and-open
 
  // ---- speech bubble ----
  function placeBubble(){
@@ -808,7 +806,7 @@ RB=(function(){
   shadow.rotation.x=-Math.PI/2;shadow.position.y=.003;shadow.visible=false;scene.add(shadow);
   const root=new T3.Group(),lookG=new T3.Group();root.rotation.order='YXZ';root.add(lookG);scene.add(root);
   const AX=new T3.Vector3(1,0,0),AY=new T3.Vector3(0,1,0),_q=new T3.Quaternion(),_ax=new T3.Vector3(),_v=new T3.Vector3();
-  let ready=false,model=null,mixer=null,clips={},actions={},cur=null,curName='',bones={},parts=[],phys='none',deathAt=0,bumpAt=0,rebuildT0=0,lastBump=0;
+  let ready=false,model=null,mixer=null,clips={},actions={},cur=null,curName='',bones={},parts=[],phys='none',deathAt=0,bumpAt=0,rebuildT0=0,lastBump=0,napB=0;
 
   function getAct(k){if(!clips[k])return null;let a=actions[k];if(!a){a=mixer.clipAction(clips[k]);actions[k]=a}return a}
   function fadeTo(k,o){
@@ -843,7 +841,7 @@ RB=(function(){
    fadeTo('Idle',{fade:0});shadow.visible=true;phys='normal';ready=true;
   }
   function resize(){
-   const w=cv.clientWidth||300,h=cv.clientHeight||252,dpr=Math.min(window.devicePixelRatio||1,2);
+   const w=cv.clientWidth||300,h=cv.clientHeight||252,dpr=w<200?3:Math.min(window.devicePixelRatio||1,2); // the shrunken desktop bot renders at 3x so its ~105px canvas stays crisp
    renderer.setPixelRatio(dpr);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
   }
   // brain act -> clip
@@ -859,6 +857,7 @@ RB=(function(){
     case 'point':fadeTo('Wave',{once:true,fade:.2});break;
     case 'dance':fadeTo('Dance',{fade:.2});break;
     case 'sit':fadeTo('Sitting',{once:true,fade:.22});break;
+    case 'nap':fadeTo('Sitting',{once:true,fade:.26});break;
     case 'standing':fadeTo('Standing',{once:true,fade:.16});break;
     case 'jump':fadeTo('Jump',{once:true,fade:.12});break;
     case 'thumbs':fadeTo('ThumbsUp',{once:true,fade:.14});break;
@@ -884,9 +883,9 @@ RB=(function(){
   }
   function release(){if(phys!=='drag')return;phys='fall';if(cur&&curName==='Jump')cur.paused=false}
   function bump(){bumpAt=T()}
-  function breakApart(){
+  function breakApart(power){
    if(!ready||phys==='scatter'||phys==='rebuild')return;
-   phys='scatter';deathAt=0;shadow.visible=false;root.updateMatrixWorld(true);
+   const pw=clamp(power||1,.8,1.4);phys='scatter';deathAt=0;shadow.visible=false;root.updateMatrixWorld(true);
    parts.forEach(pt=>{
     const m=pt.mesh,c=pt.localCenter.clone().applyMatrix4(m.matrixWorld),wq=m.getWorldQuaternion(new T3.Quaternion()),side=c.x>=0?1:-1,j=()=>rnd(-1,1);
     let piv=pt.pivot;if(!piv){piv=pt.pivot=new T3.Group();scene.add(piv)}
@@ -903,29 +902,60 @@ RB=(function(){
      case 'foot':vx=side*rnd(.45,.9);vy=rnd(.85,1.25);vz=rnd(-.08,.05);sp=rnd(4,7);break;
      default:vx=side*rnd(.2,.5);vy=rnd(1,1.5);vz=0;sp=rnd(2,4);
     }
-    pt.body={vx:vx,vy:vy,vz:vz,wx:j()*sp,wy:j()*sp,wz:j()*sp,r:pt.restR,rest:false};
+    pt.body={vx:vx*pw,vy:vy*pw,vz:vz*pw,wx:j()*sp,wy:j()*sp,wz:j()*sp,r:pt.restR,rest:false};
     if(!pt.shadow){pt.shadow=new T3.Mesh(new T3.PlaneGeometry(.36,.2),new T3.MeshBasicMaterial({map:BT,transparent:true,depthWrite:false,opacity:.55}));pt.shadow.rotation.x=-Math.PI/2;scene.add(pt.shadow)}
     pt.shadow.visible=true;pt.shadow.position.set(c.x,.004,c.z);
    });
   }
   function scatterStep(dt){
-   const G=9.6;
+   // rigid-ish chunks: gravity, restitution on the floor, sliding friction, rolling spin and pairwise collisions
+   const G=9.8,REST=.42;
    for(const pt of parts){
     const b=pt.body,piv=pt.pivot;if(!b||!piv||b.rest)continue;
     b.vy-=G*dt;const p=piv.position;p.x+=b.vx*dt;p.y+=b.vy*dt;p.z+=b.vz*dt;
     const wl=Math.hypot(b.wx,b.wy,b.wz);
-    piv.quaternion.premultiply(_q.setFromAxisAngle(_ax.set(b.wx/wl,b.wy/wl,b.wz/wl),wl*dt));
-    let hit=false;
-    if(p.y<b.r){p.y=b.r;hit=true}
-    if(p.x<-1.05){p.x=-1.05;b.vx=Math.abs(b.vx)*.35}
-    if(p.x>1.05){p.x=1.05;b.vx=-Math.abs(b.vx)*.35}
-    if(p.z<-.24){p.z=-.24;b.vz=Math.abs(b.vz)*.35}
-    if(p.z>.13){p.z=.13;b.vz=-Math.abs(b.vz)*.5}
-    if(hit){
-     if(b.vy<-1.05){b.vy=-b.vy*.36;b.vx*=.72;b.vz*=.72;b.wx*=.62;b.wy*=.72;b.wz*=.62}
-     else{b.vy=0;if(Math.hypot(b.vx,b.vz)<.12&&Math.hypot(b.wx,b.wy,b.wz)<1.2){b.rest=true;b.vx=b.vy=b.vz=b.wx=b.wy=b.wz=0}else{b.vx*=.9;b.vz*=.9;b.wx*=.55;b.wy*=.55;b.wz*=.55}}
+    if(wl>.0001)piv.quaternion.premultiply(_q.setFromAxisAngle(_ax.set(b.wx/wl,b.wy/wl,b.wz/wl),wl*dt));
+    if(p.y<b.r){
+     p.y=b.r;
+     if(b.vy<-0.8){ // bounce, lose tangential speed, pick up rolling spin
+      const iv=b.vy;b.vy=-iv*REST;b.vx*=.7;b.vz*=.7;
+      b.wx=b.wx*.55+(b.vz/b.r)*.45;b.wz=b.wz*.55-(b.vx/b.r)*.45;b.wy*=.72;
+     }else{
+      b.vy=0;const f=Math.max(0,1-dt*5.2);b.vx*=f;b.vz*=f;
+      // rolling without slipping: chunks spin around the axis perpendicular to their slide
+      const rl=Math.min(1,dt*7);b.wx+=((b.vz/b.r)-b.wx)*rl;b.wz+=((-b.vx/b.r)-b.wz)*rl;b.wy*=Math.max(0,1-dt*8);
+      if(Math.hypot(b.vx,b.vz)<.05&&Math.hypot(b.wx,b.wy,b.wz)<1.1){b.rest=true;b.vx=b.vy=b.vz=b.wx=b.wy=b.wz=0}
+     }
     }
-    if(pt.shadow){pt.shadow.position.x=p.x;pt.shadow.position.z=p.z;pt.shadow.material.opacity=clamp(.6-(p.y-b.r)*.9,.12,.6)}
+    if(p.x<-1.02){p.x=-1.02;b.vx=Math.abs(b.vx)*.4}
+    if(p.x>1.02){p.x=1.02;b.vx=-Math.abs(b.vx)*.4}
+    if(p.z<-.24){p.z=-.24;b.vz=Math.abs(b.vz)*.4}
+    if(p.z>.13){p.z=.13;b.vz=-Math.abs(b.vz)*.45}
+   }
+   // chunks knock into each other instead of passing through
+   for(let i=0;i<parts.length;i++){
+    const a=parts[i],A=a.body;if(!A||!a.pivot)continue;
+    for(let k=i+1;k<parts.length;k++){
+     const c=parts[k],C=c.body;if(!C||!c.pivot||(A.rest&&C.rest))continue;
+     const pa=a.pivot.position,pc=c.pivot.position,rr=(A.r+C.r)*.92;
+     const dx=pc.x-pa.x,dy=pc.y-pa.y,dz=(pc.z-pa.z)*1.5,d2=dx*dx+dy*dy+dz*dz;
+     if(d2>=rr*rr||d2<1e-9)continue;
+     const d=Math.sqrt(d2),nx=dx/d,ny=dy/d,nz=dz/d,pen=(rr-d)*.5;
+     if(!A.rest){pa.x-=nx*pen;pa.y-=ny*pen;pa.z-=nz*pen*.6}
+     if(!C.rest){pc.x+=nx*pen;pc.y+=ny*pen;pc.z+=nz*pen*.6}
+     const vn=(C.vx-A.vx)*nx+(C.vy-A.vy)*ny+(C.vz-A.vz)*nz;
+     if(vn<-.06){
+      const j=-(1+.32)*vn*(A.rest||C.rest?1:.5);
+      if(!A.rest){A.vx-=nx*j;A.vy-=ny*j;A.vz-=nz*j;A.wy+=(Math.random()-.5)}
+      if(!C.rest){C.vx+=nx*j;C.vy+=ny*j;C.vz+=nz*j;C.wy+=(Math.random()-.5)}
+      if(A.rest&&vn<-.4&&!C.rest){A.rest=false;A.vx=-nx*.25;A.vz=-nz*.2}
+      if(C.rest&&vn<-.4&&!A.rest){C.rest=false;C.vx=nx*.25;C.vz=nz*.2}
+     }
+    }
+   }
+   for(const pt of parts){
+    const p=pt.pivot&&pt.pivot.position;
+    if(pt.shadow&&p){pt.shadow.position.x=p.x;pt.shadow.position.z=clamp(p.z,0,.2);pt.shadow.material.opacity=clamp(.6-(p.y-pt.body.r)*.9,.12,.6)}
    }
   }
   // parts fly home with an eased arc, staggered for a satisfying rebuild
@@ -962,22 +992,20 @@ RB=(function(){
    }
    return done;
   }
-  function update(n,dt,speed){
+  function update(n,dt){
    if(!ready)return;
    if(phys==='scatter'){scatterStep(dt);renderer.render(scene,camera);return}
    if(phys==='rebuild'){rebuildStep(n);renderer.render(scene,camera);return}
    if(phys==='none')return;
    if(phys==='normal'){
     const a=S.act;
-    if(a==='idle'||a==='look'||a==='think'){
-     const want=speed>118?'Running':(speed>9?'Walking':'Idle');
-     if(want==='Idle')fadeTo('Idle',{fade:.26});else if(want==='Walking')fadeTo('Walking',{fade:.18,ts:.85});else fadeTo('Running',{fade:.15});
-    }
+    if((a==='idle'||a==='think')&&curName!=='Idle')fadeTo('Idle',{fade:.22});
     if(a==='death'&&deathAt&&n>deathAt+1780){deathAt=0;breakNow(n);return}
    }
+   const na=S.act==='nap'?1:0;napB+=(na-napB)*Math.min(1,dt*(na?3.2:5.5)); // 0..1 dozing blend: the head nods onto the chest while sitting
    if(mixer)mixer.update(dt);
-   if(bones.neck)bones.neck.rotateOnWorldAxis(AY,S.headX*.22);
-   if(bones.head)bones.head.rotateOnWorldAxis(AX,S.headY*.16);
+   if(bones.neck){bones.neck.rotateOnWorldAxis(AY,S.headX*.28);if(napB>.002)bones.neck.rotateOnWorldAxis(AX,.14*napB)}
+   if(bones.head)bones.head.rotateOnWorldAxis(AX,S.headY*.13+.4*napB);
    root.rotation.y+=(S.yawT-root.rotation.y)*Math.min(1,dt*8);
    root.rotation.z+=(S.rollT-root.rotation.z)*Math.min(1,dt*10);
    lookG.rotation.x+=(S.pitchT-lookG.rotation.x)*Math.min(1,dt*8);
@@ -991,12 +1019,12 @@ RB=(function(){
    get phys(){return phys},get clip(){return curName},get tris(){return renderer.info.render.triangles},get parts(){return parts.length}};
  }
  // ---- roaming, scrolling, idle actions ----
- const ACTS=[['wave',11],['thumbs',10],['yes',10],['no',10],['punch',9],['jump',10],['dance',10],['sit',6],['death',4],['think',6]];
- const ACT_MS={wave:1950,thumbs:1750,yes:1800,no:1800,punch:1050,jump:820,dance:3000,sit:3000,think:2600};
+ const ACTS=[['wave',11],['thumbs',10],['yes',10],['no',10],['punch',10],['jump',11],['dance',11],['nap',6],['sit',5],['death',3],['think',5]];
+ const ACT_MS={wave:1950,thumbs:1750,yes:1800,no:1800,punch:1050,jump:820,dance:3000,nap:2600,sit:3000,think:2600};
  const pick=a=>a[Math.floor(Math.random()*a.length)];
  function scanObstacles(){
   const r=char.getBoundingClientRect();if(!r.width)return [];
-  const top=r.top+46,bot=r.bottom-10,out=[];
+  const top=r.top+r.height*.25,bot=r.bottom-6,out=[];
   document.querySelectorAll('a[href],button,[role="button"],input,textarea,select,summary').forEach(x=>{
    if(el.contains(x)||x.closest('.ag')||x.closest('#drawer')||x.closest('#dots')||x.closest('#nav')||x.closest('#toast'))return;
    const b=x.getBoundingClientRect();if(b.width<8||b.height<8||b.bottom<top||b.top>bot||b.right<0||b.left>innerWidth)return;
@@ -1011,76 +1039,66 @@ RB=(function(){
  }
  function startIdleAct(n){
   const minX=8,maxX=Math.max(8,vw-W-8);
-  if(Math.random()<.42&&S.obs.length>=0){
+  if(Math.random()<.5){ // half of the idle beats are a short stroll to somewhere new
    S.obs=scanObstacles();
-   const span=maxX-minX;let dir=Math.random()<.5?-1:1,dist=rnd(.28,.62)*span,end=S.x;
-   for(let k=0;k<2;k++){
-    end=S.x;const step=dir*14;
+   const span=maxX-minX,minD=34+10*K;let dir=Math.random()<.5?-1:1,dist=Math.min(rnd(120,420)*K+26,span),end=S.x;
+   for(let k=0;k<3;k++){
+    end=S.x;const step=dir*10;
     while(Math.abs(end+step-S.x)<=dist){const nx=clamp(end+step,minX,maxX);if(nx===end||blocked(nx,S.obs))break;end=nx}
-    if(Math.abs(end-S.x)>=46)break;dir=-dir;
+    if(Math.abs(end-S.x)>=minD)break;dir=-dir;
    }
-   if(Math.abs(end-S.x)>=46){beginWalk(end,n,rnd(66,94));return}
+   if(Math.abs(end-S.x)>=minD){beginWalk(end,n,rnd(66,96)*K);return}
   }
   let a,tries=0;do{a=pick(ACTS)[0];tries++}while((a===S.lastAct||(a==='death'&&(n-S.lastDeath<45000||S.lastAct==='think')))&&tries<30);S.lastAct=a;
   if(a==='death'){setAct('death',0);return}
-  if(a==='sit'||a==='think'){setAct(a,ACT_MS[a]);return}
   setAct(a,ACT_MS[a]);
  }
  function steer(n,dt){
   const minX=8,maxX=Math.max(8,vw-W-8);
-  if(S.mode!=='live')return 0;
+  if(S.mode!=='live')return;
   if(S.chat||S.low){
    if(S.chat&&S.dockX!=null&&vw>820&&!S.paused){const tx=clamp(S.dockX,minX,maxX);S.x+=(tx-S.x)*Math.min(1,dt*5);if(Math.abs(tx-S.x)<.6)S.x=tx}
-   place();return 0;
+   place();return
   }
-  if(S.paused){place();return 0}
+  if(S.paused){place();return}
   if(n>S.obsAt){S.obsAt=n+700;S.obs=scanObstacles()}
-  if(S.act==='run'){
-   let nx=S.x+S.dir*RUN_V*dt;
-   if(nx<minX){nx=minX;S.dir=1}else if(nx>maxX){nx=maxX;S.dir=-1}
-   S.x=nx;S.face=S.dir;place();return RUN_V;
-  }
   if(S.act==='walk'){
    if(S.roamDur>0&&n<=S.roamUntil){
     const p=clamp((n-S.roamT0)/S.roamDur,0,1),tx=clamp(S.roamX0+S.roamDX*p,minX,maxX);
     if(blocked(tx,S.obs)){S.roamUntil=n}else S.x=tx;
    }
-   S.face=S.roamDX>=0?1:-1;place();return n<S.roamUntil?Math.abs(S.roamDX)/S.roamDur*1000:0;
+   S.face=S.roamDX>=0?1:-1;place();return;
   }
   if(S.act==='idle'&&S.obs.length&&blocked(S.x,S.obs)&&n>S.stepAt){ // a control scrolled under us: hop aside on foot
    S.stepAt=n+1900;const from=S.x;let dest=0;
-   for(const c of [S.x+W*.9+44,S.x-W*.9-44,S.x+2*(W*.9+44),S.x-2*(W*.9+44)]){const q=clamp(c,minX,maxX);if(Math.abs(q-from)>30&&!blocked(q,S.obs)){dest=q;break}}
-   if(dest){beginWalk(dest,n,235)}
+   for(const c of [S.x+W+34,S.x-W-34,S.x+2*(W+34),S.x-2*(W+34)]){const q=clamp(c,minX,maxX);if(Math.abs(q-from)>24&&!blocked(q,S.obs)){dest=q;break}}
+   if(dest){beginWalk(dest,n,235*K)}
   }
-  place();return 0;
+  place();
  }
- function syncLow(){ // step out of the way when the visitor reaches the very end of the page
-  if(!foot||S.chat)return;
-  const de=document.documentElement;
-  const pointing=S.pointT0&&T()-S.pointT0<7000; // ...unless we are pointing out the Contact section
-  const low=!pointing&&de.scrollHeight>innerHeight+8&&scrollY+innerHeight>=de.scrollHeight-4;
-  if(low!==S.low){S.low=low;el.classList.toggle('rb-low',low);if(low)hideBubble()}
+ function syncLow(){ // the robot stays on screen everywhere, page end included: nothing to tuck away
+  if(S.low||el.classList.contains('rb-low')){S.low=false;el.classList.remove('rb-low')}
  }
- function breakNow(n){
-  S.mode='broken';S.brokenAt=n;S.rebuildAt=n+REBUILD_MS+2500;S.act='dismantled';S.actUntil=0;S.dismantles++;S.lastDeath=n;S.lookHold=0;S.roamUntil=0;S.scrollUntil=0;S.drag=null;
-  if(stage)stage.breakApart();
+ function breakNow(n,power){
+  S.mode='broken';S.brokenAt=n;S.rebuildAt=n+REBUILD_MS+2500;S.act='dismantled';S.actUntil=0;S.wake=0;S.dismantles++;S.lastDeath=n;S.lookHold=0;S.roamUntil=0;S.scrollUntil=0;S.drag=null;
+  if(stage)stage.breakApart(power);
   if(!S.chat&&S.dismantles<=3&&!AGENT.classList.contains('on')){
    const first=S.dismantles===1;
    say(first?'Oof! Give me a second to put myself back together.':pick(['Landing gear failed! Reassembling...','Whoa! Watch the paint. Give me a moment.','Down I go. Putting myself back together...']),{auto:true,ms:2800});
   }
  }
  function rebuilt(n){
-  S.mode='live';S.rebuilt++;S.act='idle';S.actUntil=0;S.nextActAt=n+rnd(1700,2800);S.lookHold=0;S.roamUntil=0;S.scrollUntil=0;
+  S.mode='live';S.rebuilt++;S.act='idle';S.actUntil=0;S.nextActAt=n+rnd(600,1300);S.lookHold=0;S.roamUntil=0;S.scrollUntil=0;
   if(stage)stage.finishRebuild();
   if(!S.chat&&S.dismantles<=4&&!AGENT.classList.contains('on'))say(pick(['Good as new!','Right. Where was I?','Back in one piece!']),{auto:true,ms:2600});
  }
  function simulate(n,dt){
   if(S.mode!=='fall')return;
-  S.vy+=FALL_G*dt;S.lift+=S.vy*dt;S.x=clamp(S.x+S.vx*dt,8,Math.max(8,vw-W-8));S.vx*=Math.max(0,1-dt*.9);
+  S.vy+=FALL_G*dt;S.lift+=S.vy*dt;S.x=clamp(S.x+S.vx*dt,8,Math.max(8,vw-W-8));S.vx*=Math.max(0,1-dt*1.1);
   if(S.lift>=0){
-   S.lift=0;
-   if(S.vy>1500&&S.bounces<1){S.bounces++;S.vy=-S.vy*.24;if(stage)stage.bump()}
-   else{S.vy=0;S.vx=0;S.bounces=0;place();breakNow(n);return}
+   const impact=S.vy;S.lift=0;
+   if(impact>520&&S.bounces<2){S.bounces++;S.vy=-impact*.34;S.vx*=.7;if(stage)stage.bump();place();return} // bounces off the floor, then breaks up
+   S.vy=0;S.vx=0;S.bounces=0;place();breakNow(n,.8+clamp(impact/3000,0,.55));return;
   }
   place();
  }
@@ -1089,29 +1107,37 @@ RB=(function(){
   if(S.mode==='broken'){if(n>S.rebuildAt){S.mode='rebuild';S.rebuildAt=n+REBUILD_MS;if(stage)stage.rebuild()}return}
   if(S.mode==='rebuild'){if(n>S.rebuildAt)rebuilt(n);return}
   if(!live)return;
-  const looking=n<S.lookHold;
-  if(S.act==='run'){
-   if(n<S.scrollUntil)S.actUntil=Math.max(S.actUntil,n+420);
-   else if(n>S.actUntil){S.lookTX=clamp(S.dir*.5,-.55,.55);S.lookTY=S.dir*.35;setAct('look',1250)}
-  }
-  if(S.act==='walk'&&n>S.roamUntil){setAct('idle');S.nextActAt=n+rnd(650,1700);return}
-  if(S.act==='entrance'&&n>S.ent0+920){setAct('idle');S.nextActAt=n+1700;return}
-  if(S.act==='sit'&&S.actUntil&&n>S.actUntil){S.actUntil=0;setAct('standing',520);S.nextActAt=n+900;return}
-  if(S.act==='look'&&n>S.actUntil&&!looking){setAct('idle');S.nextActAt=n+rnd(550,1400);return}
-  if(S.act!=='idle'&&S.act!=='look'&&S.act!=='run'&&S.act!=='walk'&&S.act!=='entrance'&&S.act!=='sit'&&S.act!=='death'&&S.actUntil&&n>S.actUntil){setAct(S.paused?'sit':'idle');S.nextActAt=n+rnd(650,1600);return}
-  if(S.act==='idle'&&!S.chat&&!S.paused&&!S.low&&!looking&&n>S.nextActAt&&!bubble.classList.contains('on')&&!AGENT.classList.contains('on'))startIdleAct(n);
+  // tapped awake: the nap ends, it stands up, then the chat opens
+  if(S.wake===1&&S.act==='nap'&&n>=S.wakeAt){setAct('standing',400);S.wake=2;S.wakeAt=n+400;return}
+  if(S.wake===2&&n>=S.wakeAt){S.wake=0;openChatClick();return}
+  if(S.act==='walk'&&n>S.roamUntil){setAct('idle');S.nextActAt=n+rnd(200,700);return}
+  if(S.act==='entrance'&&n>S.ent0+920){setAct('idle');S.nextActAt=n+800;return}
+  if(S.act==='nap'&&!S.wake&&S.actUntil&&n>S.actUntil){setAct('standing',420);S.nextActAt=n+700;return} // a doze on its own: wake up, carry on
+  if(S.act==='sit'&&S.actUntil&&n>S.actUntil){S.actUntil=0;setAct('standing',520);S.nextActAt=n+600;return}
+  if(S.act!=='idle'&&S.act!=='walk'&&S.act!=='entrance'&&S.act!=='sit'&&S.act!=='nap'&&S.act!=='death'&&S.actUntil&&n>S.actUntil){setAct(S.paused?'sit':'idle');S.nextActAt=n+rnd(250,850);return}
+  if(S.act==='idle'&&!S.chat&&!S.paused&&!S.low&&n>S.nextActAt&&!bubble.classList.contains('on')&&!AGENT.classList.contains('on'))startIdleAct(n);
  }
- function lookTick(){
-  const n=T(),live=S.mode==='live',looking=live&&n<S.lookHold&&!S.chat&&!S.paused&&!S.low&&!AGENT.classList.contains('on');
+ function lookTick(dt,n){
+  const live=S.mode==='live',calm=live&&!S.chat&&!S.paused&&!AGENT.classList.contains('on')&&(S.act==='idle'||S.act==='think');
+  // Glance at where the pointer came to rest: one smooth head turn for a resting cursor, never a chase.
+  if(calm&&S.px>=0&&n-S.ptrT>260){ // only a pointer that has come to rest is looked at
+   if(S.aimT!==S.ptrT&&n>=S.aimNext){ // once per resting spot, and never more than once every 1.3 s
+    S.aimT=S.ptrT;S.aimNext=n+1300;
+    S.lookTX=clamp((S.px-(S.x+W*.5))/(260*K+46),-1,1);
+    S.lookTY=clamp((S.py-(innerHeight-S.ch*.56))/(215*K+40),-1,1);
+   }
+   if(S.aimT===S.ptrT)S.lookHold=n+2100; // it is still resting where we glanced: keep watching it
+  }
+  const glance=calm&&n<S.lookHold;
   let lx=0,ly=0,base=0;
-  if(S.act==='walk'||S.act==='run')base=S.face*1.08;
+  if(S.act==='walk')base=S.face*1.08;
   if(S.act==='point'){lx=.85;ly=-.55;base=.35}
-  else if(looking){lx=S.lookTX;ly=S.lookTY}
-  else if(S.act==='look'&&live){lx=S.lookTX;ly=S.lookTY}
+  else if(glance){lx=S.lookTX;ly=S.lookTY}
   else if(S.act==='think'&&live){lx=-.5;ly=-.4}
-  S.headX=clamp(lx,-1,1);S.headY=clamp(ly,-1,1);
-  S.yawT=S.chat?0:clamp(base+lx*.56,-1.45,1.45);
-  S.pitchT=S.chat?0:(S.act==='think'?-.04:ly*.075);
+  const k=Math.min(1,dt*(glance?4.2:3.4));
+  S.headX+=(clamp(lx,-1,1)-S.headX)*k;S.headY+=(clamp(ly,-1,1)-S.headY)*k;
+  S.yawT=S.chat?0:clamp(base,-1.45,1.45); // the body only turns to face where it walks (or points); the pointer never spins it
+  S.pitchT=S.chat?0:(S.act==='think'?-.04:S.headY*.075);
   if(S.mode==='drag')S.rollT=clamp(-(S.drag?S.drag.vx:0)*.00038,-.26,.26)+Math.sin(n*.006)*.025;
   else if(S.mode==='fall')S.rollT=clamp(-S.vx*.00018,-.16,.16);
   else S.rollT=0;
@@ -1123,15 +1149,21 @@ RB=(function(){
   const n=T();
   if(n>S.lowAt){S.lowAt=n+180;syncLow()}
   simulate(n,dt);
-  const speed=steer(n,dt);
+  steer(n,dt);
   acts(n);
-  lookTick();
+  lookTick(dt,n);
   if(S.bubbleUntil&&n>S.bubbleUntil)hideBubble();
-  if(stage&&!(S.low&&!S.chat)&&!(S.chat&&vw<=820))stage.update(n,dt,speed);
+  if(stage&&!(S.chat&&vw<=820))stage.update(n,dt);
   sectionTick(n);
  }
  // ---- visitor input: pointer look, drag to lift, release to drop and dismantle ----
  function openChatClick(){if(AGENT.classList.contains('on')){try{agQ.focus()}catch(_){}return}hideBubble();openAgent()}
+ function touchBot(instant){ // touch/tap: the bot dozes off for a beat, wakes up, and opens the chat (keyboard opens at once)
+  if(!instant&&S.wake&&!reduceNow){setAct('idle');openChatClick();return} // tapped again while dozing: skip straight to the chat
+  if(instant||reduceNow||!stage||stageFailed||S.mode!=='live'||AGENT.classList.contains('on')){openChatClick();return}
+  hideBubble();S.roamUntil=0;setAct('nap',1150);S.wake=1;S.wakeAt=T()+1150;
+  say('Zzz… just a quick nap.',{auto:true,ms:1150});
+ }
  function canGrab(){return !!(stage&&!stageFailed&&!reduceNow&&S.mode==='live'&&!S.chat&&!S.paused&&!S.low&&!AGENT.classList.contains('on')&&stage.phys==='normal')}
  function pd(e){
   if(e.pointerType==='mouse'&&e.button!==0)return;
@@ -1145,7 +1177,7 @@ RB=(function(){
   if(S.mode!=='drag'||!S.drag||e.pointerId!==S.drag.id)return;
   const d=S.drag,n=T(),dt=Math.max(8,n-d.lt)/1000,dx=e.clientX-d.x,dy=e.clientY-d.y;
   d.x=e.clientX;d.y=e.clientY;d.lt=n;
-  if(!d.moved&&Math.hypot(e.clientX-d.x0,e.clientY-d.y0)>8)d.moved=true;
+  if(!d.moved&&Math.hypot(e.clientX-d.x0,e.clientY-d.y0)>6){d.moved=true;S.wake=0} // a real drag cancels a pending wake-and-open
   const nx=clamp(d.sx+(e.clientX-d.x0),8,Math.max(8,vw-W-8)),ny=Math.min(0,d.sy+(e.clientY-d.y0));
   d.vx=d.vx*.55+((nx-S.x)/dt)*.45;d.vy=d.vy*.55+((ny-S.lift)/dt)*.45;
   S.x=nx;S.lift=ny;place();
@@ -1155,37 +1187,32 @@ RB=(function(){
   if(e&&e.pointerId!==undefined&&e.pointerId!==S.drag.id)return;
   const d=S.drag;S.drag=null;if(e&&e.pointerId!==undefined){try{char.releasePointerCapture(e.pointerId)}catch(_){}}
   char.classList.remove('rb-grab');
-  if(!cancel&&!d.moved){ // plain click / tap: open the companion chat
+  if(!cancel&&!d.moved&&e){ // plain click / tap: doze for a beat, wake, then open the companion chat
    ownPtr=true;setTimeout(()=>{ownPtr=false},120);
-   S.mode='live';S.lift=0;S.act='idle';S.actUntil=0;if(stage)stage.act('idle');place();openChatClick();return;
+   S.mode='live';S.lift=0;S.act='idle';S.actUntil=0;if(stage)stage.act('idle');place();touchBot(false);return;
   }
-  ownPtr=true;setTimeout(()=>{ownPtr=false},120);hideBubble();
+  ownPtr=true;setTimeout(()=>{ownPtr=false},120);hideBubble();S.wake=0;
   if(cancel){S.mode='fall';S.vy=0;S.vx=0;S.bounces=0}else{S.mode='fall';S.vy=clamp(d.vy,-320,1600);S.vx=clamp(d.vx,-820,820);S.bounces=0}
   if(S.lift>-2)S.lift=-2;
   S.act='drag';if(stage)stage.release();place();
  }
  function onPointer(e){
-  if(e.pointerType==='touch'||reduceNow||S.low||!stage||S.mode!=='live')return;
+  if(e.pointerType==='touch'||reduceNow)return; // fingers tap and drag; only a mouse cursor is glanced at
+  const n=T();S.px=e.clientX;S.py=e.clientY;S.ptrT=n; // just remember where the pointer is; lookTick() decides when to glance
+  if(n<S.giggleAt||S.mode!=='live'||S.act!=='idle'||S.chat||S.paused||AGENT.classList.contains('on'))return;
   const r=char.getBoundingClientRect();if(!r.width)return;
-  const cx=r.left+r.width*.5,cy=r.top+r.height*.44,dx=e.clientX-cx,dy=e.clientY-cy,d=Math.hypot(dx,dy),n=T();
-  if(d>470){if(n<S.lookHold+300)S.lookHold=0;return}
-  if(d<112&&S.act==='idle'&&n>S.giggleAt&&!S.chat&&!S.paused&&!AGENT.classList.contains('on')){S.giggleAt=n+12000;setAct('jump',840)}
-  S.lookHold=n+1500;S.lookTX=clamp(dx/235,-1,1);S.lookTY=clamp(dy/190,-1,1);
-  if(!S.chat&&!S.paused&&(S.act==='idle'||S.act==='walk'||S.act==='look')){
-   if(S.act!=='look'){S.roamUntil=0;setAct('look',1700)}else S.actUntil=n+1700;
-  }
+  if(Math.hypot(e.clientX-(r.left+r.width*.5),e.clientY-(r.top+r.height*.44))<70*K+18){S.giggleAt=n+16000;setAct('jump',840)} // a little hop when the cursor comes right up to it
  }
  function onScroll(){
   const y=scrollY,dy=y-S.lastY;S.lastY=y;
-  if(reduceNow){syncLow();return}
-  if(Math.abs(dy)<2||S.chat||S.paused||S.low||S.mode!=='live')return;
+  if(Math.abs(dy)<2||S.chat||S.paused||S.mode!=='live')return;
+  // scrolling never makes the bot run off or drop what it is doing; it only holds section tips back until the page settles
   if(S.bubbleAuto&&bubble.classList.contains('on')&&Math.abs(dy)>24)hideBubble();
-  S.dir=dy>0?1:-1;S.scrollUntil=T()+680;
-  if(S.act!=='death'&&S.act!=='run')setAct('run',820);else if(S.act==='run')S.actUntil=Math.max(S.actUntil,T()+820);
+  S.scrollUntil=T()+420;
  }
 
  // ---- chat hooks ----
- function onChatOpen(){S.chat=1;document.body.classList.add('rb-chat');hideBubble();S.low=false;el.classList.remove('rb-low');S.roamUntil=0;S.scrollUntil=0;S.lookHold=0;if(reduceNow)return;setAct('happy',900);S.dockX=vw>820?Math.max(8,vw-460-W-14):null}
+ function onChatOpen(){S.chat=1;S.wake=0;document.body.classList.add('rb-chat');hideBubble();S.low=false;el.classList.remove('rb-low');S.roamUntil=0;S.scrollUntil=0;S.lookHold=0;if(reduceNow)return;setAct('happy',900);S.dockX=vw>820?Math.max(8,vw-460-W-14):null}
  function onChatClose(){if(!S.chat)return;S.chat=0;document.body.classList.remove('rb-chat');S.dockX=null;S.scrollUntil=0;if(!reduceNow)setAct('wave',1600)}
  function onChatMin(){S.chat=0;document.body.classList.remove('rb-chat');S.dockX=null;if(reduceNow)return;setAct('happy',900);setTimeout(()=>{if(!S.chat&&!AGENT.classList.contains('on'))say("I'll be right here if you need me.",{ms:6000,acts:[{label:'Resume chat',pri:true,act:openAgent}]})},1400)}
  function onThink(){if(reduceNow)return;S.talkUntil=0;setAct('think',30000)}
@@ -1240,7 +1267,9 @@ RB=(function(){
  char.addEventListener('pointermove',pm);
  char.addEventListener('pointerup',e=>endDrag(e,false));
  char.addEventListener('pointercancel',e=>endDrag(e,true));
- char.addEventListener('click',e=>{e.preventDefault();const own=ownPtr;ownPtr=false;if(own)return;openChatClick()});
+ char.addEventListener('lostpointercapture',()=>{if(S.mode==='drag')endDrag(null,false)});
+ addEventListener('blur',()=>{if(S.mode==='drag')endDrag(null,false)}); // alt-tab mid-drag: let go of the bot instead of freezing it in the air
+ char.addEventListener('click',e=>{e.preventDefault();const own=ownPtr;ownPtr=false;if(own)return;touchBot(e.detail===0)}); // Enter/Space opens at once
  char.addEventListener('dragstart',e=>e.preventDefault());
  document.addEventListener('visibilitychange',onVis);
  addEventListener('resize',()=>{measure();if(S.chat)S.dockX=vw>820?Math.max(8,vw-460-W-14):null;if(reduceNow){place();syncLow()}if(stage)stage.resize();placeBubble()},{passive:true});
