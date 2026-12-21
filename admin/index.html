@@ -89,7 +89,7 @@ function secForm(s,done){const box=h('div'),t=h('input',{value:s.title||''}),st=
   s.id?await api('PATCH','/sections/'+s.id,b):await api('POST','/sections',b);done()}catch(e){note(box,e.message)}};
  return h('div',{class:'card'},h('div',{class:'grid'},field('Section title',t),field('Short subtitle (optional)',st),field('Icon',ic),field('Layout',ly),h('div',null,h('label',null,'Accent colour'),c)),
   h('label',{class:'chk'},pub,'Visible on the website'),h('div',{style:'margin-top:12px;display:flex;gap:8px'},save,s.id?h('button',{class:'btn',onclick:done},'Cancel'):null),box)}
-function viewSections(m){m.append(h('h2',null,'Sections'),h('p',{style:'color:var(--m)'},'Add, rename, reorder, hide or delete whole sections. Each visible section appears in the navigation, on the home page and in the service agent\'s answers.'));
+function viewSections(m){m.append(h('h2',null,'Sections'),h('p',{style:'color:var(--m)'},'Add, rename, reorder, hide or delete whole sections. Each visible section appears in the navigation, on the home page and in the companion chat\'s answers.'));
  const slot=h('div');m.append(slot);
  const move=async(i,d)=>{const ids=DATA.map(x=>x.id),j=i+d;if(j<0||j>=ids.length)return;[ids[i],ids[j]]=[ids[j],ids[i]];await api('POST','/sections/reorder',{ids});refresh()};
  DATA.forEach((s,i)=>m.append(h('div',{class:'row'+(s.published?'':' dim')},h('span',{style:'width:14px;height:14px;border-radius:4px;background:'+s.color}),h('div',{class:'g'},h('b',null,s.title),h('small',null,s.street+' · '+s.layout+' · '+s.items.length+' items'+(s.published?'':' · hidden'))),
