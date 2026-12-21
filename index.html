@@ -311,11 +311,16 @@ body.pg #secs .sh,body.pg .nf h2{display:none}
  .ag-card{width:100%;height:88svh;max-height:88svh;border-radius:16px 16px 0 0;border-left:0;border-right:0;border-bottom:0}
 }
 /* ---------- companion robot ---------- */
-.rb{position:fixed;left:0;bottom:env(safe-area-inset-bottom,0px);z-index:22;width:168px;pointer-events:none;transform:translate3d(var(--rx,24px),0,0);will-change:transform;transition:opacity .28s var(--ez)}
+.rb{position:fixed;left:0;bottom:env(safe-area-inset-bottom,0px);z-index:22;width:168px;pointer-events:none;transform:translate3d(24px,0,0);will-change:transform;transition:opacity .28s var(--ez)}
 .rb.rb-low{opacity:0}
-.rb-char{display:block;width:100%;padding:0;margin:0;border:0;background:none;pointer-events:auto;cursor:pointer;border-radius:16px;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 16px 14px rgba(9,59,47,.12))}
+.rb-char{position:relative;display:block;width:168px;height:200px;padding:0;margin:0;border:0;background:none;pointer-events:auto;cursor:grab;border-radius:18px;-webkit-tap-highlight-color:transparent;touch-action:none;-webkit-user-select:none;user-select:none}
+.rb-char.rb-grab{cursor:grabbing}
 .rb.rb-low .rb-char{pointer-events:none}
-.rb-svg{display:block;width:100%;height:auto;overflow:visible}
+.rb-poster,.rb-canvas{position:absolute;left:50%;bottom:-24px;width:300px;height:252px;margin-left:-150px;pointer-events:none}
+.rb-poster{-webkit-user-drag:none;user-select:none;transition:opacity .3s var(--ez)}
+.rb-canvas{width:300px;height:252px;opacity:0;transition:opacity .32s var(--ez)}
+.rb-webgl .rb-canvas{opacity:1}
+.rb-webgl .rb-poster{opacity:0}
 .rb-char:focus-visible{outline:2px solid var(--red);outline-offset:4px}
 .rb-bubble{position:absolute;bottom:calc(100% + 2px);left:calc(50% + var(--bx,0px));transform:translate(-50%,8px) scale(.97);transform-origin:50% 100%;width:max-content;max-width:min(282px,78vw);background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:12px 32px 12px 14px;box-shadow:0 14px 30px -18px rgba(20,32,29,.5);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s var(--ez),transform .2s var(--ez),visibility 0s .2s;z-index:3}
 .rb-bubble.on{opacity:1;visibility:visible;transform:translate(-50%,0) scale(1);pointer-events:auto;transition-delay:0s}
@@ -348,7 +353,8 @@ body.rb-chat .rb{pointer-events:none}
 .ag-av.rb-av svg{width:42px;height:42px;display:block}
 @media(max-width:820px){
  .rb{width:112px}
- .rb-char{filter:drop-shadow(0 10px 10px rgba(9,59,47,.14))}
+ .rb-char{width:112px;height:150px}
+ .rb-poster,.rb-canvas{bottom:-16px;width:225px;height:189px;margin-left:-112.5px}
  body.rb-chat .rb{opacity:0}
  body.rb-chat .rb-char{pointer-events:none}
 }
@@ -359,7 +365,6 @@ body.rb-chat .rb{pointer-events:none}
  .ag-ic{width:34px;height:34px}
  .ag-h .ag-x{width:36px;height:36px}
 }
-@media(max-height:560px){.rb{width:104px}}
 /* reduced motion */
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
@@ -438,87 +443,9 @@ body.rb-chat .rb{pointer-events:none}
   <p id="rbTxt" role="status" aria-live="polite"></p>
   <div class="rb-acts" id="rbActs"></div>
  </div>
- <button class="rb-char" id="rbChar" type="button" aria-label="Chat with Ravi's companion" title="Chat with Ravi's companion">
-  <svg class="rb-svg" viewBox="0 0 200 258" aria-hidden="true" focusable="false">
-   <defs>
-    <radialGradient id="rb-shell" cx="33%" cy="19%" r="90%">
-     <stop offset="0" stop-color="#bdf9d2"/><stop offset=".26" stop-color="#74e8a9"/><stop offset=".55" stop-color="#2bc07e"/><stop offset=".8" stop-color="#0e8558"/><stop offset="1" stop-color="#06613f"/>
-    </radialGradient>
-    <linearGradient id="rb-shade" x1="0" y1="0" x2=".85" y2="1">
-     <stop offset=".3" stop-color="#043e2c" stop-opacity="0"/><stop offset="1" stop-color="#043e2c" stop-opacity=".52"/>
-    </linearGradient>
-    <radialGradient id="rb-visor" cx="38%" cy="14%" r="105%">
-     <stop offset="0" stop-color="#22564f"/><stop offset=".5" stop-color="#0c2f2c"/><stop offset="1" stop-color="#051b1a"/>
-    </radialGradient>
-    <linearGradient id="rb-base" x1="0" y1="0" x2="1" y2="1">
-     <stop offset="0" stop-color="#a4f4c6"/><stop offset=".34" stop-color="#3acd8f"/><stop offset=".72" stop-color="#12875a"/><stop offset="1" stop-color="#086044"/>
-    </linearGradient>
-    <radialGradient id="rb-orb" cx="34%" cy="24%" r="80%">
-     <stop offset="0" stop-color="#e6fff1"/><stop offset=".36" stop-color="#7ceeb0"/><stop offset="1" stop-color="#0f9162"/>
-    </radialGradient>
-    <linearGradient id="rb-arm" x1="0" y1="0" x2="1" y2="1">
-     <stop offset="0" stop-color="#6be5a6"/><stop offset=".55" stop-color="#23b679"/><stop offset="1" stop-color="#086246"/>
-    </linearGradient>
-   </defs>
-   <ellipse class="rb-shadow" cx="100" cy="251" rx="56" ry="5.5" fill="#0a3b2b" opacity=".16"/>
-   <g class="rb-figure">
-    <g class="rb-antenna">
-     <circle cx="100" cy="20" r="9.7" fill="url(#rb-orb)"/>
-     <circle cx="96.5" cy="16.4" r="2.6" fill="#ffffff" opacity=".85"/>
-     <path d="M92 35h16v9q-8 1.6-16 0Z" fill="url(#rb-arm)"/>
-     <path d="M93 38q7-1.6 14 0" stroke="#dcffec" stroke-width="1.4" opacity=".5" fill="none"/>
-     <path d="M87 44q13-4.8 26 0l-2.4 13.5q-10.6 3.2-21.2 0Z" fill="url(#rb-arm)"/>
-     <path d="M90.5 47.7q9.5-2.8 19 0" stroke="#dcffec" stroke-width="1.7" opacity=".5" fill="none"/>
-    </g>
-    <g class="rb-head">
-     <path d="M100 52C64 52 40 61 31 81c-7 15-10 38-10 60 0 24 6 42 21 51 12 7 34 9 58 9s46-2 58-9c15-9 21-27 21-51 0-22-3-45-10-60-9-20-33-29-69-29Z" fill="url(#rb-shell)"/>
-     <path d="M100 52C64 52 40 61 31 81c-7 15-10 38-10 60 0 24 6 42 21 51 12 7 34 9 58 9s46-2 58-9c15-9 21-27 21-51 0-22-3-45-10-60-9-20-33-29-69-29Z" fill="url(#rb-shade)"/>
-     <path d="M44 74c16-13 35-19 56-19 21 0 41 6 56 17-16-6-34-9-54-9-23 0-42 4-58 11Z" fill="#ffffff" opacity=".32"/>
-     <ellipse cx="151" cy="74" rx="18" ry="9.5" transform="rotate(-26 151 74)" fill="#ffffff" opacity=".55"/>
-     <circle cx="164" cy="66" r="3.3" fill="#ffffff" opacity=".85"/>
-     <path d="M23 141c0-15 1-28 4-39" stroke="#ffffff" stroke-width="3.4" opacity=".18" fill="none" stroke-linecap="round"/>
-     <path d="M176 120c1 18 0 34-4 46" stroke="#d8ffea" stroke-width="3" opacity=".18" fill="none" stroke-linecap="round"/>
-     <g class="rb-face">
-      <rect x="46" y="102" width="108" height="62" rx="30" fill="url(#rb-visor)"/>
-      <path d="M58 109c28-5 56-5 84 0" stroke="#ffffff" stroke-width="2.8" opacity=".12" fill="none" stroke-linecap="round"/>
-      <g class="rb-eye">
-       <circle cx="72" cy="133" r="16.5" fill="#f8fffc"/>
-       <g class="rb-pupil">
-        <circle cx="73.9" cy="134.2" r="9.6" fill="#0a3a33"/>
-        <circle cx="77.5" cy="129.6" r="3.7" fill="#ffffff"/>
-        <circle cx="70" cy="138.8" r="2" fill="#8ff0c4" opacity=".95"/>
-       </g>
-      </g>
-      <g class="rb-eye">
-       <circle cx="128" cy="133" r="16.5" fill="#f8fffc"/>
-       <g class="rb-pupil">
-        <circle cx="129.9" cy="134.2" r="9.6" fill="#0a3a33"/>
-        <circle cx="133.5" cy="129.6" r="3.7" fill="#ffffff"/>
-        <circle cx="126" cy="138.8" r="2" fill="#8ff0c4" opacity=".95"/>
-       </g>
-      </g>
-      <g class="rb-mouth">
-       <path d="M81 168c0 17 38 17 38 0-10 6-28 6-38 0Z" fill="#f9fffc"/>
-       <path d="M92 179c2.8 4.2 13.2 4.2 16 0-2.2 1.8-5.3 2.7-8 2.7s-5.8-.9-8-2.7Z" fill="#1fb175"/>
-      </g>
-     </g>
-     <g class="rb-arm-l">
-      <path d="M32 163c-11 6-17 18-16 31 .8 11 11 15 19 7 7-8 7-22 4-32-1.2-3.6-3.6-5.4-7-6Z" fill="url(#rb-arm)"/>
-      <ellipse cx="23" cy="188" rx="5.5" ry="3.4" transform="rotate(-40 23 188)" fill="#ffffff" opacity=".2"/>
-     </g>
-     <g class="rb-arm-r">
-      <path d="M168 165c9 7 14 18 12 30-1 10-10 14-17 7-6-7-7-22-4-31 1.2-3.6 4.2-5.4 9-6Z" fill="url(#rb-arm)"/>
-      <ellipse cx="172" cy="175" rx="5" ry="3.2" transform="rotate(38 172 175)" fill="#ffffff" opacity=".18"/>
-     </g>
-    </g>
-    <g class="rb-base">
-     <path d="M58 211c-8 8-14 21-14 29 0 8 18 13 56 13s56-5 56-13c0-8-6-21-14-29Z" fill="url(#rb-base)"/>
-     <path d="M62 214c18 6 58 6 76 0" stroke="#ddffe9" stroke-width="2.2" opacity=".42" fill="none" stroke-linecap="round"/>
-     <ellipse cx="74" cy="228" rx="17" ry="7" transform="rotate(-12 74 228)" fill="#ffffff" opacity=".16"/>
-     <path d="M136 215c6 12 1 22-12 28 7-8 9-18 7-27Z" fill="#053e2c" opacity=".2"/>
-    </g>
-   </g>
-  </svg>
+ <button class="rb-char" id="rbChar" type="button" aria-label="Chat with Ravi's companion, or press and drag to pick the robot up" title="Chat with Ravi's companion">
+  <img class="rb-poster" src="/assets/companion/robot-poster.png" alt="" width="300" height="252" draggable="false">
+  <canvas class="rb-canvas" width="300" height="252" aria-hidden="true"></canvas>
  </button>
 </div>
 
@@ -528,6 +455,7 @@ body.rb-chat .rb{pointer-events:none}
  <div class="ag-card" role="dialog" aria-modal="true" aria-label="Ravi's AI companion">
   <header class="ag-h">
    <span class="ag-av rb-av" aria-hidden="true"><svg viewBox="40 72 120 114" focusable="false">
+    <defs><radialGradient id="rb-shell" cx="33%" cy="19%" r="90%"><stop offset="0" stop-color="#bdf9d2"/><stop offset=".26" stop-color="#74e8a9"/><stop offset=".55" stop-color="#2bc07e"/><stop offset=".8" stop-color="#0e8558"/><stop offset="1" stop-color="#06613f"/></radialGradient><linearGradient id="rb-shade" x1="0" y1="0" x2=".85" y2="1"><stop offset=".3" stop-color="#043e2c" stop-opacity="0"/><stop offset="1" stop-color="#043e2c" stop-opacity=".52"/></linearGradient><radialGradient id="rb-visor" cx="38%" cy="14%" r="105%"><stop offset="0" stop-color="#22564f"/><stop offset=".5" stop-color="#0c2f2c"/><stop offset="1" stop-color="#051b1a"/></radialGradient></defs>
     <path d="M100 52C64 52 40 61 31 81c-7 15-10 38-10 60 0 24 6 42 21 51 12 7 34 9 58 9s46-2 58-9c15-9 21-27 21-51 0-22-3-45-10-60-9-20-33-29-69-29Z" fill="url(#rb-shell)"/>
     <path d="M100 52C64 52 40 61 31 81c-7 15-10 38-10 60 0 24 6 42 21 51 12 7 34 9 58 9s46-2 58-9c15-9 21-27 21-51 0-22-3-45-10-60-9-20-33-29-69-29Z" fill="url(#rb-shade)"/>
     <ellipse cx="151" cy="74" rx="18" ry="9.5" transform="rotate(-26 151 74)" fill="#ffffff" opacity=".55"/>
@@ -772,21 +700,25 @@ $('#agPause').onclick=()=>{if(RB)RB.togglePause()};
 AGENT.addEventListener('click',e=>{if(e.target===AGENT)closeAgent()});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-agent]');if(a){e.preventDefault();openAgent()}});
 
-// ---- Robot companion: character rig, roaming, behaviour controller ----
+// ---- Robot companion: WebGL character, roaming, pointer look, drag-to-dismantle ----
 RB=(function(){
- const el=$('#rb'),char=$('#rbChar'),bubble=$('#rbBubble'),rbTxt=$('#rbTxt'),rbActs=$('#rbActs'),rbBX=$('#rbBX');
- if(!el||!char)return null;
- const q=s=>el.querySelector(s);
- const fig=q('.rb-figure'),head=q('.rb-head'),ant=q('.rb-antenna'),base=q('.rb-base'),armL=q('.rb-arm-l'),armR=q('.rb-arm-r'),mouth=q('.rb-mouth'),shadow=q('.rb-shadow');
- const eyeEls=[...el.querySelectorAll('.rb-eye')],pups=[...el.querySelectorAll('.rb-pupil')];
+ const el=$('#rb'),char=$('#rbChar'),bubble=$('#rbBubble'),rbTxt=$('#rbTxt'),rbActs=$('#rbActs'),rbBX=$('#rbBX'),cv=char?char.querySelector('.rb-canvas'):null;
+ if(!el||!char||!cv)return null;
  const foot=$('#main footer');
- const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+ const clamp=(v,a,b)=>v<a?a:v>b?b:v, rnd=(a,b)=>a+Math.random()*(b-a);
+ const ease=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
  const T=()=>performance.now();
- let W=168,vw=innerWidth,raf=0,last=0,pausedTab=false,reduceNow=reduce;
- const S={x:10,dir:1,face:1,act:'entrance',actUntil:0,paused:false,chat:0,low:false,dockX:null,ent0:T(),talkUntil:0,jumpT0:0,blinkAt:T()+1900,blinkUntil:0,eyeX:0,eyeY:0,eyeTX:0,eyeTY:0,eyeHold:0,lookAt:T()+4200,lookX:0,lookY:0,bubbleUntil:0,lastTip:-1e9,tips:{},curSec:'',pointed:0,pointT0:0,secCheck:0,obs:[],obsAt:0,stepAt:0,dirAt:T()+3800,walkUntil:0,giggleAt:T()+7000,danceAt:T()+26000,bubbleAuto:false,lowAt:0,lastY:scrollY};
- function measure(){W=el.offsetWidth||168;vw=innerWidth;S.x=clamp(S.x,8,Math.max(8,vw-W-8))}
- function setAct(a,ms){S.act=a;S.actUntil=ms?T()+ms:0}
- function place(x){el.style.transform='translate3d('+x.toFixed(1)+'px,0,0)'}
+ const ASSET='/assets/companion/';
+ const REBUILD_MS=1040, FALL_G=3000, RUN_V=185;
+ let W=168,vw=innerWidth,raf=0,last=0,pausedTab=false,reduceNow=reduce,ownPtr=false;
+ let stage=null,stageFailed=false;
+ const S={x:12,lift:0,vy:0,vx:0,bounces:0,dir:1,face:1,act:'idle',actUntil:0,paused:false,chat:0,low:false,dockX:null,ent0:T(),mode:'live',
+  roamUntil:0,roamDir:1,roamSpeed:0,roamX0:0,roamDX:0,roamDur:0,roamT0:0,scrollUntil:0,nextActAt:T()+3600,lastAct:'',lookHold:0,lookTX:0,lookTY:0,headX:0,headY:0,giggleAt:T()+9000,
+  yawT:0,pitchT:0,rollT:0,talkUntil:0,bubbleUntil:0,lastTip:-1e9,tips:{},curSec:'',pointed:0,pointT0:0,secCheck:0,obs:[],obsAt:0,stepAt:0,
+  bubbleAuto:false,lowAt:0,lastY:scrollY,deathT0:0,brokenAt:0,rebuildAt:0,drag:null,drags:0,dismantles:0,rebuilt:0,lastDeath:-1e9};
+ function measure(){W=el.offsetWidth||168;vw=innerWidth;S.x=clamp(S.x,8,Math.max(8,vw-W-8));if(stage)stage.resize()}
+ function place(){el.style.transform='translate3d('+S.x.toFixed(1)+'px,'+S.lift.toFixed(1)+'px,0)'}
+ function setAct(a,ms){S.act=a;S.actUntil=ms?T()+ms:0;if(stage)stage.act(a)}
 
  // ---- speech bubble ----
  function placeBubble(){
@@ -813,7 +745,7 @@ RB=(function(){
  const TIP={about:'Want to know more about me?',skills:'Curious about my tech stack?',projects:'Want a quick tour of my projects?',experience:"I can tell you about Ravi's internships.",education:"Need Ravi's education details?",research:'Ravi has a published research paper too.',contact:'Want to get in touch? I can point the way.'};
  function sectionTick(n){
   if(n<S.secCheck+300)return;S.secCheck=n;
-  if(S.chat||S.paused||n<S.walkUntil+140)return; // wait until scrolling has settled
+  if(S.chat||S.paused||n<S.scrollUntil+160)return; // wait until scrolling has settled
   let cur='';
   for(const e of document.querySelectorAll('#secs section')){const r=e.getBoundingClientRect();if(r.top<innerHeight*.6&&r.bottom>innerHeight*.28)cur=e.id}
   if(!cur)return;
@@ -843,11 +775,227 @@ RB=(function(){
   S.tips[cur]=1;S.lastTip=n;
   say(TIP[cur],{auto:true,ms:8000,acts:[{label:'Ask me',pri:true,q:AG_ASK[cur],topic:cur},{label:'Not now',act:hideBubble}]});
  }
+ // ---- WebGL stage: renderer, character rig, clips, parts physics ----
+ function makeStage(){
+  const T3=window.THREE;
+  const renderer=new T3.WebGLRenderer({canvas:cv,alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'high-performance'});
+  renderer.setClearColor(0x000000,0);renderer.outputEncoding=T3.sRGBEncoding;renderer.toneMapping=T3.NoToneMapping;
+  const scene=new T3.Scene();
+  const camera=new T3.PerspectiveCamera(24,300/252,0.1,40);camera.position.set(0,1.50,5.26);camera.lookAt(0,0.86,0);
+  scene.add(new T3.HemisphereLight(0xffffff,0x52766a,0.40));
+  const key=new T3.DirectionalLight(0xffffff,1.08);key.position.set(2.2,4.4,3.6);scene.add(key);
+  const fill=new T3.DirectionalLight(0xbff5de,0.22);fill.position.set(-3.4,1.6,2.8);scene.add(fill);
+  const rim=new T3.DirectionalLight(0x74f0ba,0.6);rim.position.set(-1.2,2.6,-3.2);scene.add(rim);
+  // soft studio environment so the clearcoat catches glossy emerald highlights
+  let envMap=null;
+  try{
+   const pmrem=new T3.PMREMGenerator(renderer),es=new T3.Scene();
+   const ec=document.createElement('canvas');ec.width=16;ec.height=128;const ex=ec.getContext('2d'),gr=ex.createLinearGradient(0,0,0,128);
+   gr.addColorStop(0,'#cfeee2');gr.addColorStop(.3,'#7fc4ab');gr.addColorStop(.52,'#3a8f74');gr.addColorStop(.76,'#123e33');gr.addColorStop(1,'#05120f');
+   ex.fillStyle=gr;ex.fillRect(0,0,16,128);const et=new T3.CanvasTexture(ec);et.encoding=T3.sRGBEncoding;
+   es.add(new T3.Mesh(new T3.SphereGeometry(12,24,16),new T3.MeshBasicMaterial({map:et,side:T3.BackSide})));
+   const panel=(w,h,hex,pos,rot)=>{const m=new T3.Mesh(new T3.PlaneGeometry(w,h),new T3.MeshBasicMaterial({color:new T3.Color(hex),side:T3.DoubleSide}));m.position.set(pos[0],pos[1],pos[2]);m.rotation.set(rot[0],rot[1],rot[2]);es.add(m)};
+   panel(6,4,0x8fc7b2,[0,9,2],[Math.PI/2,0,0]);panel(2.6,5,0x5fb697,[-9,3.5,3],[0,Math.PI/2,0]);panel(2,3.4,0x2fae7f,[8,2,-3],[0,-Math.PI/2.6,0]);panel(2,1,0xf2fff8,[1.5,3.6,8],[0,0,0]);
+   envMap=pmrem.fromScene(es,0.04).texture;pmrem.dispose();
+  }catch(_){envMap=null}
+  // emerald palette carried over from the SVG robot: lacquered emerald shell, pale-mint trim, deep-teal visor
+  const lin=h=>new T3.Color(h).convertSRGBToLinear();
+  const mk=(hex,r,cc,ccr,env)=>new T3.MeshPhysicalMaterial({color:lin(hex),roughness:r,metalness:0,clearcoat:cc,clearcoatRoughness:ccr,envMap:envMap,envMapIntensity:env});
+  const MAT={Main:mk('#16ad70',.34,1,.06,.62),Grey:mk('#c3f3da',.42,.55,.18,.5),Black:mk('#082a27',.2,.9,.08,.62)};
+  const BT=(function(){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,4,64,64,62);g.addColorStop(0,'rgba(4,36,27,.64)');g.addColorStop(.5,'rgba(4,36,27,.28)');g.addColorStop(1,'rgba(4,36,27,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new T3.CanvasTexture(c)})();
+  const shadow=new T3.Mesh(new T3.PlaneGeometry(1.0,.55),new T3.MeshBasicMaterial({map:BT,transparent:true,depthWrite:false}));
+  shadow.rotation.x=-Math.PI/2;shadow.position.y=.003;shadow.visible=false;scene.add(shadow);
+  const root=new T3.Group(),lookG=new T3.Group();root.rotation.order='YXZ';root.add(lookG);scene.add(root);
+  const AX=new T3.Vector3(1,0,0),AY=new T3.Vector3(0,1,0),_q=new T3.Quaternion(),_ax=new T3.Vector3(),_v=new T3.Vector3();
+  let ready=false,model=null,mixer=null,clips={},actions={},cur=null,curName='',bones={},parts=[],phys='none',deathAt=0,bumpAt=0,rebuildT0=0,lastBump=0;
 
- // ---- roaming ----
+  function getAct(k){if(!clips[k])return null;let a=actions[k];if(!a){a=mixer.clipAction(clips[k]);actions[k]=a}return a}
+  function fadeTo(k,o){
+   o=o||{};const a=getAct(k);if(!a)return null;const ts=o.ts||1,once=!!o.once,fade=o.fade==null?.2:o.fade;
+   if(cur===a&&!once){if(a.paused)a.paused=false;a.setEffectiveTimeScale(ts);return a}
+   a.reset();a.enabled=true;a.setLoop(once?T3.LoopOnce:T3.LoopRepeat,once?1:Infinity);a.clampWhenFinished=once;a.setEffectiveTimeScale(ts);a.setEffectiveWeight(1);a.time=0;a.paused=false;a.play();
+   if(cur&&cur!==a){if(fade>0)cur.crossFadeTo(a,fade,false);else cur.stop()}
+   cur=a;curName=k;return a;
+  }
+  function mount(g){
+   model=g.scene;root.add(lookG);lookG.add(model);model.updateMatrixWorld(true);
+   // measure the real (dequantised) non-skinned geometry, then normalise to a fixed world height
+   const box=new T3.Box3(),v=new T3.Vector3();
+   model.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh){const a=o.geometry.attributes.position,dn=a.normalized?32767:1,st=Math.max(1,Math.floor(a.count/240));for(let i=0;i<a.count;i+=st){v.set(a.getX(i)/dn,a.getY(i)/dn,a.getZ(i)/dn).applyMatrix4(o.matrixWorld);box.expandByPoint(v)}}});
+   const h=box.max.y-box.min.y,s=1.56/h,c=box.getCenter(new T3.Vector3());
+   model.scale.setScalar(s);model.position.set(-c.x*s,-box.min.y*s,-c.z*s);model.updateMatrixWorld(true);
+   // re-colour every mesh with the emerald PBR palette; capture rest pose + visual centre for dismantling
+   model.traverse(o=>{
+    if(o.isBone){if(o.name==='Neck')bones.neck=o;else if(o.name==='Head')bones.head=o;return}
+    if(!o.isMesh)return;
+    const src=Array.isArray(o.material)?o.material:[o.material];
+    const conv=m=>{const b=(MAT[m&&m.name]||MAT.Main).clone();if(o.isSkinnedMesh)b.skinning=true;return b};
+    o.material=Array.isArray(o.material)?src.map(conv):conv(src[0]);o.frustumCulled=false;
+    const a=o.geometry.attributes.position,dn=a.normalized?32767:1,mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+    for(let i=0;i<a.count;i++){const p=[a.getX(i)/dn,a.getY(i)/dn,a.getZ(i)/dn];for(let k=0;k<3;k++){if(p[k]<mn[k])mn[k]=p[k];if(p[k]>mx[k])mx[k]=p[k]}}
+    const ws=o.getWorldScale(new T3.Vector3()),avg=(ws.x+ws.y+ws.z)/3,hx=(mx[0]-mn[0])/2,hy=(mx[1]-mn[1])/2;
+    const kind=/^Head/.test(o.name)?'head':/^Torso/.test(o.name)?'torso':/^Hand/.test(o.name)?'hand':/^Shoulder/.test(o.name)?'shoulder':/^Arm/.test(o.name)?'arm':/^Foot/.test(o.name)?'foot':/^LowerLeg/.test(o.name)?'shin':/Leg/.test(o.name)?'leg':'part';
+    parts.push({mesh:o,parent:o.parent,p0:o.position.clone(),q0:o.quaternion.clone(),s0:o.scale.clone(),kind:kind,localCenter:new T3.Vector3((mn[0]+mx[0])/2,(mn[1]+mx[1])/2,(mn[2]+mx[2])/2),restR:clamp(.86*Math.min(hx,hy)*avg,.055,.2),pivot:null,shadow:null,body:null,from:null,to:null,delay:0,arc:0});
+   });
+   g.animations.forEach(cl=>{clips[cl.name.replace(/^.*\|/,'').replace(/^Robot_/,'')]=cl});
+   mixer=new T3.AnimationMixer(model);
+   fadeTo('Idle',{fade:0});shadow.visible=true;phys='normal';ready=true;
+  }
+  function resize(){
+   const w=cv.clientWidth||300,h=cv.clientHeight||252,dpr=Math.min(window.devicePixelRatio||1,2);
+   renderer.setPixelRatio(dpr);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+  }
+  // brain act -> clip
+  function act(name){
+   if(!ready||!mixer)return;
+   if(phys==='scatter'||phys==='rebuild'||phys==='fall')return;
+   if(phys==='drag'){if(name==='drag')return;phys='normal';shadow.visible=true}
+   deathAt=0;
+   switch(name){
+    case 'entrance':fadeTo('Jump',{once:true,fade:.1});break;
+    case 'wave':fadeTo('Wave',{once:true,fade:.18});break;
+    case 'happy':fadeTo('ThumbsUp',{once:true,fade:.14});break;
+    case 'point':fadeTo('Wave',{once:true,fade:.2});break;
+    case 'dance':fadeTo('Dance',{fade:.2});break;
+    case 'sit':fadeTo('Sitting',{once:true,fade:.22});break;
+    case 'standing':fadeTo('Standing',{once:true,fade:.16});break;
+    case 'jump':fadeTo('Jump',{once:true,fade:.12});break;
+    case 'thumbs':fadeTo('ThumbsUp',{once:true,fade:.14});break;
+    case 'yes':fadeTo('Yes',{once:true,fade:.14});break;
+    case 'no':fadeTo('No',{once:true,fade:.14});break;
+    case 'punch':fadeTo('Punch',{once:true,fade:.1});break;
+    case 'death':fadeTo('Death',{once:true,fade:.15});deathAt=T();break;
+    case 'run':fadeTo('Running',{fade:.14});break;
+    case 'walk':fadeTo('Walking',{fade:.18,ts:.85});break;
+    case 'think':fadeTo('Idle',{fade:.26});break;
+    case 'idle':case 'look':if(curName!=='Idle'&&curName!=='Walking'&&curName!=='Running'||!cur)fadeTo('Idle',{fade:.24});break;
+    default:fadeTo('Idle',{fade:.24});
+   }
+  }
+  // grabbed by the pointer: freeze the Jump clip at its airborne apex so the bot dangles
+  function grab(){
+   if(!ready||phys==='scatter'||phys==='rebuild')return;
+   deathAt=0;phys='drag';shadow.visible=false;
+   const a=getAct('Jump');if(!a)return;
+   a.reset();a.enabled=true;a.setLoop(T3.LoopOnce,1);a.clampWhenFinished=true;a.setEffectiveTimeScale(1);a.setEffectiveWeight(1);a.time=a.getClip().duration*.5;a.paused=true;a.play();
+   if(cur&&cur!==a)cur.crossFadeTo(a,.07,false);
+   cur=a;curName='Jump';
+  }
+  function release(){if(phys!=='drag')return;phys='fall';if(cur&&curName==='Jump')cur.paused=false}
+  function bump(){bumpAt=T()}
+  function breakApart(){
+   if(!ready||phys==='scatter'||phys==='rebuild')return;
+   phys='scatter';deathAt=0;shadow.visible=false;root.updateMatrixWorld(true);
+   parts.forEach(pt=>{
+    const m=pt.mesh,c=pt.localCenter.clone().applyMatrix4(m.matrixWorld),wq=m.getWorldQuaternion(new T3.Quaternion()),side=c.x>=0?1:-1,j=()=>rnd(-1,1);
+    let piv=pt.pivot;if(!piv){piv=pt.pivot=new T3.Group();scene.add(piv)}
+    piv.position.copy(c);piv.quaternion.copy(wq);piv.scale.setScalar(1);piv.updateMatrixWorld(true);piv.attach(m);
+    let vx=0,vy=0,vz=0,sp=3;
+    switch(pt.kind){
+     case 'head':vx=side*rnd(.08,.4);vy=rnd(2.15,2.6);vz=rnd(.0,.22);sp=rnd(3.2,5.6);break;
+     case 'torso':vx=side*rnd(.05,.3);vy=rnd(1.05,1.45);vz=rnd(-.08,.04);sp=rnd(1.6,3);break;
+     case 'arm':vx=side*rnd(.85,1.3);vy=rnd(1.55,2.05);vz=rnd(-.1,.05);sp=rnd(4,7);break;
+     case 'shoulder':vx=side*rnd(1.25,1.75);vy=rnd(1.8,2.3);vz=rnd(-.08,.06);sp=rnd(5,8);break;
+     case 'hand':vx=side*rnd(1.45,2.05);vy=rnd(1.9,2.5);vz=rnd(-.06,.07);sp=rnd(5,9);break;
+     case 'leg':vx=side*rnd(.4,.75);vy=rnd(.75,1.15);vz=rnd(-.1,.03);sp=rnd(3,5.5);break;
+     case 'shin':vx=side*rnd(.3,.6);vy=rnd(.65,1.0);vz=rnd(-.1,.04);sp=rnd(3,6);break;
+     case 'foot':vx=side*rnd(.45,.9);vy=rnd(.85,1.25);vz=rnd(-.08,.05);sp=rnd(4,7);break;
+     default:vx=side*rnd(.2,.5);vy=rnd(1,1.5);vz=0;sp=rnd(2,4);
+    }
+    pt.body={vx:vx,vy:vy,vz:vz,wx:j()*sp,wy:j()*sp,wz:j()*sp,r:pt.restR,rest:false};
+    if(!pt.shadow){pt.shadow=new T3.Mesh(new T3.PlaneGeometry(.36,.2),new T3.MeshBasicMaterial({map:BT,transparent:true,depthWrite:false,opacity:.55}));pt.shadow.rotation.x=-Math.PI/2;scene.add(pt.shadow)}
+    pt.shadow.visible=true;pt.shadow.position.set(c.x,.004,c.z);
+   });
+  }
+  function scatterStep(dt){
+   const G=9.6;
+   for(const pt of parts){
+    const b=pt.body,piv=pt.pivot;if(!b||!piv||b.rest)continue;
+    b.vy-=G*dt;const p=piv.position;p.x+=b.vx*dt;p.y+=b.vy*dt;p.z+=b.vz*dt;
+    const wl=Math.hypot(b.wx,b.wy,b.wz);
+    piv.quaternion.premultiply(_q.setFromAxisAngle(_ax.set(b.wx/wl,b.wy/wl,b.wz/wl),wl*dt));
+    let hit=false;
+    if(p.y<b.r){p.y=b.r;hit=true}
+    if(p.x<-1.05){p.x=-1.05;b.vx=Math.abs(b.vx)*.35}
+    if(p.x>1.05){p.x=1.05;b.vx=-Math.abs(b.vx)*.35}
+    if(p.z<-.24){p.z=-.24;b.vz=Math.abs(b.vz)*.35}
+    if(p.z>.13){p.z=.13;b.vz=-Math.abs(b.vz)*.5}
+    if(hit){
+     if(b.vy<-1.05){b.vy=-b.vy*.36;b.vx*=.72;b.vz*=.72;b.wx*=.62;b.wy*=.72;b.wz*=.62}
+     else{b.vy=0;if(Math.hypot(b.vx,b.vz)<.12&&Math.hypot(b.wx,b.wy,b.wz)<1.2){b.rest=true;b.vx=b.vy=b.vz=b.wx=b.wy=b.wz=0}else{b.vx*=.9;b.vz*=.9;b.wx*=.55;b.wy*=.55;b.wz*=.55}}
+    }
+    if(pt.shadow){pt.shadow.position.x=p.x;pt.shadow.position.z=p.z;pt.shadow.material.opacity=clamp(.6-(p.y-b.r)*.9,.12,.6)}
+   }
+  }
+  // parts fly home with an eased arc, staggered for a satisfying rebuild
+  function rebuild(){
+   if(phys!=='scatter')return;
+   phys='rebuild';rebuildT0=T();root.updateMatrixWorld(true);
+   parts.forEach((pt,i)=>{
+    const m=pt.mesh,piv=pt.pivot;if(!piv||!pt.body){pt.delay=0;pt.arc=0;return}
+    pt.from={p:piv.position.clone(),q:piv.quaternion.clone()};
+    pt.parent.add(m);m.position.copy(pt.p0);m.quaternion.copy(pt.q0);m.scale.copy(pt.s0);
+    root.updateMatrixWorld(true);
+    pt.to={p:pt.localCenter.clone().applyMatrix4(m.matrixWorld),q:m.getWorldQuaternion(new T3.Quaternion())};
+    piv.position.copy(pt.from.p);piv.quaternion.copy(pt.from.q);piv.updateMatrixWorld(true);piv.attach(m);
+    pt.delay=(i%7)*24+Math.random()*45;pt.arc=.22+Math.random()*.26;
+   });
+  }
+  function finishRebuild(){
+   for(const pt of parts){
+    pt.parent.add(pt.mesh);pt.mesh.position.copy(pt.p0);pt.mesh.quaternion.copy(pt.q0);pt.mesh.scale.copy(pt.s0);
+    if(pt.pivot){pt.pivot.visible=false;if(pt.pivot.parent)pt.pivot.parent.remove(pt.pivot)}
+    if(pt.shadow)pt.shadow.visible=false;pt.body=null;
+   }
+   phys='normal';shadow.visible=true;deathAt=0;root.updateMatrixWorld(true);
+   fadeTo('Idle',{fade:.22});
+  }
+  function rebuildStep(n){
+   let done=true;const dur=740;
+   for(const pt of parts){
+    const piv=pt.pivot;if(!piv||!pt.from||!pt.to)continue;
+    const u=clamp((n-rebuildT0-pt.delay)/dur,0,1);if(u<1)done=false;
+    const e=ease(u),a=pt.from.p,b=pt.to.p;
+    piv.position.set(a.x+(b.x-a.x)*e,a.y+(b.y-a.y)*e+Math.sin(Math.PI*e)*pt.arc,a.z+(b.z-a.z)*e);
+    piv.quaternion.copy(pt.from.q).slerp(pt.to.q,e);
+   }
+   return done;
+  }
+  function update(n,dt,speed){
+   if(!ready)return;
+   if(phys==='scatter'){scatterStep(dt);renderer.render(scene,camera);return}
+   if(phys==='rebuild'){rebuildStep(n);renderer.render(scene,camera);return}
+   if(phys==='none')return;
+   if(phys==='normal'){
+    const a=S.act;
+    if(a==='idle'||a==='look'||a==='think'){
+     const want=speed>118?'Running':(speed>9?'Walking':'Idle');
+     if(want==='Idle')fadeTo('Idle',{fade:.26});else if(want==='Walking')fadeTo('Walking',{fade:.18,ts:.85});else fadeTo('Running',{fade:.15});
+    }
+    if(a==='death'&&deathAt&&n>deathAt+1780){deathAt=0;breakNow(n);return}
+   }
+   if(mixer)mixer.update(dt);
+   if(bones.neck)bones.neck.rotateOnWorldAxis(AY,S.headX*.22);
+   if(bones.head)bones.head.rotateOnWorldAxis(AX,S.headY*.16);
+   root.rotation.y+=(S.yawT-root.rotation.y)*Math.min(1,dt*8);
+   root.rotation.z+=(S.rollT-root.rotation.z)*Math.min(1,dt*10);
+   lookG.rotation.x+=(S.pitchT-lookG.rotation.x)*Math.min(1,dt*8);
+   if(shadow.visible){
+    const bp=clamp(1-(n-bumpAt)/240,0,1);shadow.scale.setScalar(1+bp*.18);shadow.material.opacity=1-bp*.25;
+    shadow.position.x=0;shadow.position.z=.02;
+   }
+   renderer.render(scene,camera);
+  }
+  return {mount:mount,resize:resize,act:act,grab:grab,release:release,bump:bump,breakApart:breakApart,rebuild:rebuild,finishRebuild:finishRebuild,update:update,
+   get phys(){return phys},get clip(){return curName},get tris(){return renderer.info.render.triangles},get parts(){return parts.length}};
+ }
+ // ---- roaming, scrolling, idle actions ----
+ const ACTS=[['wave',11],['thumbs',10],['yes',10],['no',10],['punch',9],['jump',10],['dance',10],['sit',6],['death',4],['think',6]];
+ const ACT_MS={wave:1950,thumbs:1750,yes:1800,no:1800,punch:1050,jump:820,dance:3000,sit:3000,think:2600};
+ const pick=a=>a[Math.floor(Math.random()*a.length)];
  function scanObstacles(){
   const r=char.getBoundingClientRect();if(!r.width)return [];
-  const top=r.top+26,bot=r.bottom-2,out=[];
+  const top=r.top+46,bot=r.bottom-10,out=[];
   document.querySelectorAll('a[href],button,[role="button"],input,textarea,select,summary').forEach(x=>{
    if(el.contains(x)||x.closest('.ag')||x.closest('#drawer')||x.closest('#dots')||x.closest('#nav')||x.closest('#toast'))return;
    const b=x.getBoundingClientRect();if(b.width<8||b.height<8||b.bottom<top||b.top>bot||b.right<0||b.left>innerWidth)return;
@@ -855,37 +1003,55 @@ RB=(function(){
   });
   return out;
  }
- function blocked(x){for(const o of S.obs){if(x+W>o[0]&&x<o[1])return true}return false}
+ function blocked(x,obs){for(const o of obs||S.obs){if(x+W>o[0]&&x<o[1])return true}return false}
+ function beginWalk(to,n,speed){
+  S.roamX0=S.x;S.roamDX=to-S.x;S.roamDur=Math.max(60,Math.abs(S.roamDX)/speed*1000);S.roamT0=n;S.roamUntil=n+S.roamDur;S.dir=S.roamDX>0?1:-1;
+  setAct('walk',S.roamDur+220);
+ }
+ function startIdleAct(n){
+  const minX=8,maxX=Math.max(8,vw-W-8);
+  if(Math.random()<.42&&S.obs.length>=0){
+   S.obs=scanObstacles();
+   const span=maxX-minX;let dir=Math.random()<.5?-1:1,dist=rnd(.28,.62)*span,end=S.x;
+   for(let k=0;k<2;k++){
+    end=S.x;const step=dir*14;
+    while(Math.abs(end+step-S.x)<=dist){const nx=clamp(end+step,minX,maxX);if(nx===end||blocked(nx,S.obs))break;end=nx}
+    if(Math.abs(end-S.x)>=46)break;dir=-dir;
+   }
+   if(Math.abs(end-S.x)>=46){beginWalk(end,n,rnd(66,94));return}
+  }
+  let a,tries=0;do{a=pick(ACTS)[0];tries++}while((a===S.lastAct||(a==='death'&&(n-S.lastDeath<45000||S.lastAct==='think')))&&tries<30);S.lastAct=a;
+  if(a==='death'){setAct('death',0);return}
+  if(a==='sit'||a==='think'){setAct(a,ACT_MS[a]);return}
+  setAct(a,ACT_MS[a]);
+ }
  function steer(n,dt){
   const minX=8,maxX=Math.max(8,vw-W-8);
+  if(S.mode!=='live')return 0;
   if(S.chat||S.low){
-   if(S.chat&&S.dockX!=null&&vw>820&&!reduceNow){const tx=clamp(S.dockX,minX,maxX);S.x+=(tx-S.x)*Math.min(1,dt*5);if(Math.abs(tx-S.x)<.6)S.x=tx}
-   place(S.x);return false;
+   if(S.chat&&S.dockX!=null&&vw>820&&!S.paused){const tx=clamp(S.dockX,minX,maxX);S.x+=(tx-S.x)*Math.min(1,dt*5);if(Math.abs(tx-S.x)<.6)S.x=tx}
+   place();return 0;
   }
-  if(reduceNow||S.paused){place(S.x);return false}
-  if(n<S.walkUntil){S.x+=S.dir*72*dt;placeAfterBounds(minX,maxX);return true}
-  if(S.act!=='idle'&&S.act!=='walk'){place(S.x);return false}
-  if(n>S.dirAt){S.dirAt=n+3600+Math.random()*4600;if(Math.random()<.62)S.dir*=-1}
+  if(S.paused){place();return 0}
   if(n>S.obsAt){S.obsAt=n+700;S.obs=scanObstacles()}
-  if(S.obs.length&&blocked(S.x)){ // a button or link scrolled under us: hop aside
-   if(n>S.stepAt){
-    S.stepAt=n+1200;
-    const dist=W*.8+28,from=S.x;
-    for(const c of [S.x+S.dir*dist,S.x-S.dir*dist].map(v=>clamp(v,minX,maxX))){
-     if(Math.abs(c-from)>4&&!blocked(c)){S.x=c;S.dir=c>from?1:-1;S.jumpT0=n;break}
-    }
-   }
-   placeAfterBounds(minX,maxX);return true;
+  if(S.act==='run'){
+   let nx=S.x+S.dir*RUN_V*dt;
+   if(nx<minX){nx=minX;S.dir=1}else if(nx>maxX){nx=maxX;S.dir=-1}
+   S.x=nx;S.face=S.dir;place();return RUN_V;
   }
-  let moving=true;const nx=S.x+S.dir*18*dt;
-  if(S.obs.length&&blocked(clamp(nx+S.dir*10,minX,maxX))){S.dir*=-1;moving=false}
-  if(moving)S.x=nx;
-  placeAfterBounds(minX,maxX);return moving;
- }
- function placeAfterBounds(minX,maxX){
-  if(S.x<=minX){S.x=minX;if(S.dir<0){S.dir=1;S.dirAt=Math.max(S.dirAt,T()+1800)}}
-  if(S.x>=maxX){S.x=maxX;if(S.dir>0){S.dir=-1;S.dirAt=Math.max(S.dirAt,T()+1800)}}
-  S.face=S.dir;place(S.x);
+  if(S.act==='walk'){
+   if(S.roamDur>0&&n<=S.roamUntil){
+    const p=clamp((n-S.roamT0)/S.roamDur,0,1),tx=clamp(S.roamX0+S.roamDX*p,minX,maxX);
+    if(blocked(tx,S.obs)){S.roamUntil=n}else S.x=tx;
+   }
+   S.face=S.roamDX>=0?1:-1;place();return n<S.roamUntil?Math.abs(S.roamDX)/S.roamDur*1000:0;
+  }
+  if(S.act==='idle'&&S.obs.length&&blocked(S.x,S.obs)&&n>S.stepAt){ // a control scrolled under us: hop aside on foot
+   S.stepAt=n+1900;const from=S.x;let dest=0;
+   for(const c of [S.x+W*.9+44,S.x-W*.9-44,S.x+2*(W*.9+44),S.x-2*(W*.9+44)]){const q=clamp(c,minX,maxX);if(Math.abs(q-from)>30&&!blocked(q,S.obs)){dest=q;break}}
+   if(dest){beginWalk(dest,n,235)}
+  }
+  place();return 0;
  }
  function syncLow(){ // step out of the way when the visitor reaches the very end of the page
   if(!foot||S.chat)return;
@@ -894,93 +1060,132 @@ RB=(function(){
   const low=!pointing&&de.scrollHeight>innerHeight+8&&scrollY+innerHeight>=de.scrollHeight-4;
   if(low!==S.low){S.low=low;el.classList.toggle('rb-low',low);if(low)hideBubble()}
  }
-
- // ---- rig rendering ----
- function rig(t,n,moving){
-  const scrolling=n<S.walkUntil&&!S.paused&&!S.chat&&!S.low;
-  const act=S.act,walkAmt=scrolling?1:(moving?.45:0);
-  let bob=Math.sin(t*1.9)*2.1,rot=Math.sin(t*.8)*1.05,figY=0,sy=1;
-  let aL=2+Math.sin(t*1.25)*2.2,aR=-2+Math.sin(t*1.35+1)*2.2;
-  let baseX=0,baseY=0,orbX=Math.sin(t*1.45)*1.1,orbY=Math.cos(t*1.15)*1.0;
-  let lid=1,mouthS=1,eyeOX=0,eyeOY=0;
-  if(act==='entrance'&&n<S.ent0+820){const p=clamp((n-S.ent0)/820,0,1),e=1-Math.pow(1-p,3);figY=-(1-e)*46-Math.sin(p*Math.PI)*6;sy=1+(1-p)*.06}
-  if(walkAmt>0){
-   const w=t*(scrolling?7.4:5.6);
-   bob+=Math.abs(Math.sin(w))*3.6*walkAmt;
-   rot+=S.face*(scrolling?3.2:2.2)*walkAmt+Math.sin(w)*1.2*walkAmt;
-   aL+=Math.sin(w)*13*walkAmt;aR-=Math.sin(w)*13*walkAmt;
-   baseX=-S.face*2*walkAmt;baseY+=Math.sin(w*2)*.8*walkAmt;
+ function breakNow(n){
+  S.mode='broken';S.brokenAt=n;S.rebuildAt=n+REBUILD_MS+2500;S.act='dismantled';S.actUntil=0;S.dismantles++;S.lastDeath=n;S.lookHold=0;S.roamUntil=0;S.scrollUntil=0;S.drag=null;
+  if(stage)stage.breakApart();
+  if(!S.chat&&S.dismantles<=3&&!AGENT.classList.contains('on')){
+   const first=S.dismantles===1;
+   say(first?'Oof! Give me a second to put myself back together.':pick(['Landing gear failed! Reassembling...','Whoa! Watch the paint. Give me a moment.','Down I go. Putting myself back together...']),{auto:true,ms:2800});
   }
-  if(act==='wave'){aL=128+Math.sin(t*11)*17;rot=-3;orbY+=Math.sin(t*11)*1.2}
-  else if(act==='think'){rot=-6;eyeOX=-2.4;eyeOY=-3;mouthS=.55;orbX=Math.sin(t*2.4)*2.4;orbY=-Math.abs(Math.sin(t*2.4))*1.6;bob*=.4}
-  else if(act==='happy'){bob-=Math.abs(Math.sin(t*6.2))*4.2;lid=.8;mouthS=1.12;aL-=12;aR+=12}
-  else if(act==='point'){aR=-152+Math.sin(t*3)*2.5;rot=4;bob*=.4}
-  else if(act==='sit'){figY+=5;sy*=.94;baseY-=3;bob*=.25;aL+=Math.sin(t*1.1)*1.2;aR-=Math.sin(t*1.1)*1.2}
-  else if(act==='dance'){bob+=Math.abs(Math.sin(t*6.4))*6;rot=Math.sin(t*3.2)*7;aL=118+Math.sin(t*6.4)*32;aR=-118-Math.sin(t*6.4)*32;orbY+=Math.cos(t*6.4)*2}
-  if(S.jumpT0){const p=(n-S.jumpT0)/620;if(p>=0&&p<1){figY+=-Math.sin(p*Math.PI)*30;sy=1+Math.sin(p*Math.PI*2)*.05;bob*=.2}else S.jumpT0=0}
-  if(S.talkUntil&&n<S.talkUntil){mouthS=1+Math.sin(t*15.5)*.3;rot+=Math.sin(t*7.7)*1.1;bob+=.8}
-  if(n>S.blinkAt){S.blinkUntil=n+115;S.blinkAt=n+2400+Math.random()*3400}
-  if(n<S.blinkUntil)lid=Math.min(lid,.07);
-  fig.setAttribute('transform','translate(0 '+(figY+bob).toFixed(2)+') translate(100 0) scale('+S.face+' '+sy.toFixed(3)+') translate(-100 0)');
-  head.setAttribute('transform','rotate('+(rot+S.eyeX*.65).toFixed(2)+' 100 166)');
-  ant.setAttribute('transform','translate('+orbX.toFixed(2)+' '+orbY.toFixed(2)+')');
-  base.setAttribute('transform','translate('+baseX.toFixed(2)+' '+baseY.toFixed(2)+') rotate('+(-rot*.3).toFixed(2)+' 100 234)');
-  armL.setAttribute('transform','rotate('+aL.toFixed(1)+' 34 165)');
-  armR.setAttribute('transform','rotate('+aR.toFixed(1)+' 166 167)');
-  mouth.setAttribute('transform','translate(0 172) scale(1 '+mouthS.toFixed(3)+') translate(0 -172)');
-  for(const e of eyeEls)e.setAttribute('transform','translate(0 133) scale(1 '+lid.toFixed(3)+') translate(0 -133)');
-  const px=((eyeOX+S.eyeX)*S.face).toFixed(2),py=(eyeOY+S.eyeY).toFixed(2);
-  for(const p of pups)p.setAttribute('transform','translate('+px+' '+py+')');
-  const air=clamp((-(figY+bob))/34,0,1);
-  shadow.setAttribute('transform','translate(100 251) scale('+(1-air*.35).toFixed(3)+') translate(-100 -251)');
-  shadow.setAttribute('opacity',(0.16*(1-air*.5)).toFixed(3));
  }
- function eyes(n,dt){
-  const k=Math.min(1,dt*9);
-  if(n>S.eyeHold){
-   if(n>S.lookAt){S.lookAt=n+3200+Math.random()*4200;S.lookX=(Math.random()-.5)*7;S.lookY=(Math.random()-.5)*4.4}
-   S.eyeTX=S.lookX;S.eyeTY=S.lookY;
+ function rebuilt(n){
+  S.mode='live';S.rebuilt++;S.act='idle';S.actUntil=0;S.nextActAt=n+rnd(1700,2800);S.lookHold=0;S.roamUntil=0;S.scrollUntil=0;
+  if(stage)stage.finishRebuild();
+  if(!S.chat&&S.dismantles<=4&&!AGENT.classList.contains('on'))say(pick(['Good as new!','Right. Where was I?','Back in one piece!']),{auto:true,ms:2600});
+ }
+ function simulate(n,dt){
+  if(S.mode!=='fall')return;
+  S.vy+=FALL_G*dt;S.lift+=S.vy*dt;S.x=clamp(S.x+S.vx*dt,8,Math.max(8,vw-W-8));S.vx*=Math.max(0,1-dt*.9);
+  if(S.lift>=0){
+   S.lift=0;
+   if(S.vy>1500&&S.bounces<1){S.bounces++;S.vy=-S.vy*.24;if(stage)stage.bump()}
+   else{S.vy=0;S.vx=0;S.bounces=0;place();breakNow(n);return}
   }
-  if(S.act==='point'){S.eyeTX=3.6;S.eyeTY=-3.1} // look up toward the contact cards while pointing
-  S.eyeX+=(S.eyeTX-S.eyeX)*k;S.eyeY+=(S.eyeTY-S.eyeY)*k;
+  place();
+ }
+ function acts(n){
+  const live=S.mode==='live';
+  if(S.mode==='broken'){if(n>S.rebuildAt){S.mode='rebuild';S.rebuildAt=n+REBUILD_MS;if(stage)stage.rebuild()}return}
+  if(S.mode==='rebuild'){if(n>S.rebuildAt)rebuilt(n);return}
+  if(!live)return;
+  const looking=n<S.lookHold;
+  if(S.act==='run'){
+   if(n<S.scrollUntil)S.actUntil=Math.max(S.actUntil,n+420);
+   else if(n>S.actUntil){S.lookTX=clamp(S.dir*.5,-.55,.55);S.lookTY=S.dir*.35;setAct('look',1250)}
+  }
+  if(S.act==='walk'&&n>S.roamUntil){setAct('idle');S.nextActAt=n+rnd(650,1700);return}
+  if(S.act==='entrance'&&n>S.ent0+920){setAct('idle');S.nextActAt=n+1700;return}
+  if(S.act==='sit'&&S.actUntil&&n>S.actUntil){S.actUntil=0;setAct('standing',520);S.nextActAt=n+900;return}
+  if(S.act==='look'&&n>S.actUntil&&!looking){setAct('idle');S.nextActAt=n+rnd(550,1400);return}
+  if(S.act!=='idle'&&S.act!=='look'&&S.act!=='run'&&S.act!=='walk'&&S.act!=='entrance'&&S.act!=='sit'&&S.act!=='death'&&S.actUntil&&n>S.actUntil){setAct(S.paused?'sit':'idle');S.nextActAt=n+rnd(650,1600);return}
+  if(S.act==='idle'&&!S.chat&&!S.paused&&!S.low&&!looking&&n>S.nextActAt&&!bubble.classList.contains('on')&&!AGENT.classList.contains('on'))startIdleAct(n);
+ }
+ function lookTick(){
+  const n=T(),live=S.mode==='live',looking=live&&n<S.lookHold&&!S.chat&&!S.paused&&!S.low&&!AGENT.classList.contains('on');
+  let lx=0,ly=0,base=0;
+  if(S.act==='walk'||S.act==='run')base=S.face*1.08;
+  if(S.act==='point'){lx=.85;ly=-.55;base=.35}
+  else if(looking){lx=S.lookTX;ly=S.lookTY}
+  else if(S.act==='look'&&live){lx=S.lookTX;ly=S.lookTY}
+  else if(S.act==='think'&&live){lx=-.5;ly=-.4}
+  S.headX=clamp(lx,-1,1);S.headY=clamp(ly,-1,1);
+  S.yawT=S.chat?0:clamp(base+lx*.56,-1.45,1.45);
+  S.pitchT=S.chat?0:(S.act==='think'?-.04:ly*.075);
+  if(S.mode==='drag')S.rollT=clamp(-(S.drag?S.drag.vx:0)*.00038,-.26,.26)+Math.sin(n*.006)*.025;
+  else if(S.mode==='fall')S.rollT=clamp(-S.vx*.00018,-.16,.16);
+  else S.rollT=0;
  }
  function frame(ts){
   if(pausedTab||reduceNow){raf=0;return}
   raf=requestAnimationFrame(frame);
   const dt=Math.min(.05,Math.max(.001,(ts-last)/1000));last=ts;
-  const n=T(),t=ts/1000;
+  const n=T();
   if(n>S.lowAt){S.lowAt=n+180;syncLow()}
-  const moving=steer(n,dt);
-  if(S.act==='entrance'&&n>S.ent0+840)S.act='idle';
-  else if(S.act==='walk'&&n>=S.walkUntil){S.act='look';S.actUntil=n+1350;S.lookAt=0}
-  else if(S.act==='look'&&n>S.actUntil){S.act='idle';S.lookAt=0}
-  else if(S.act!=='idle'&&S.act!=='walk'&&S.act!=='entrance'&&S.act!=='look'&&S.act!=='sit'&&S.actUntil&&n>S.actUntil)S.act=S.paused?'sit':'idle';
-  if(S.act==='idle'&&n>S.danceAt&&!S.chat&&!S.paused&&!S.low){S.danceAt=n+42000+Math.random()*20000;if(!bubble.classList.contains('on'))setAct('dance',2500)}
+  simulate(n,dt);
+  const speed=steer(n,dt);
+  acts(n);
+  lookTick();
   if(S.bubbleUntil&&n>S.bubbleUntil)hideBubble();
-  if(!(S.low&&!S.chat)){rig(t,n,moving);eyes(n,dt)}
+  if(stage&&!(S.low&&!S.chat)&&!(S.chat&&vw<=820))stage.update(n,dt,speed);
   sectionTick(n);
  }
-
- // ---- visitor input ----
+ // ---- visitor input: pointer look, drag to lift, release to drop and dismantle ----
+ function openChatClick(){if(AGENT.classList.contains('on')){try{agQ.focus()}catch(_){}return}hideBubble();openAgent()}
+ function canGrab(){return !!(stage&&!stageFailed&&!reduceNow&&S.mode==='live'&&!S.chat&&!S.paused&&!S.low&&!AGENT.classList.contains('on')&&stage.phys==='normal')}
+ function pd(e){
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  if(!canGrab())return;
+  S.drag={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,sx:S.x,sy:S.lift,moved:false,t0:T(),lt:T(),vx:0,vy:0};
+  S.mode='drag';S.roamUntil=0;S.scrollUntil=0;S.lookHold=0;S.drags++;
+  ownPtr=true;try{char.setPointerCapture(e.pointerId)}catch(_){}
+  char.classList.add('rb-grab');S.act='drag';S.actUntil=0;stage.grab();e.preventDefault();
+ }
+ function pm(e){
+  if(S.mode!=='drag'||!S.drag||e.pointerId!==S.drag.id)return;
+  const d=S.drag,n=T(),dt=Math.max(8,n-d.lt)/1000,dx=e.clientX-d.x,dy=e.clientY-d.y;
+  d.x=e.clientX;d.y=e.clientY;d.lt=n;
+  if(!d.moved&&Math.hypot(e.clientX-d.x0,e.clientY-d.y0)>8)d.moved=true;
+  const nx=clamp(d.sx+(e.clientX-d.x0),8,Math.max(8,vw-W-8)),ny=Math.min(0,d.sy+(e.clientY-d.y0));
+  d.vx=d.vx*.55+((nx-S.x)/dt)*.45;d.vy=d.vy*.55+((ny-S.lift)/dt)*.45;
+  S.x=nx;S.lift=ny;place();
+ }
+ function endDrag(e,cancel){
+  if(S.mode!=='drag'||!S.drag)return;
+  if(e&&e.pointerId!==undefined&&e.pointerId!==S.drag.id)return;
+  const d=S.drag;S.drag=null;if(e&&e.pointerId!==undefined){try{char.releasePointerCapture(e.pointerId)}catch(_){}}
+  char.classList.remove('rb-grab');
+  if(!cancel&&!d.moved){ // plain click / tap: open the companion chat
+   ownPtr=true;setTimeout(()=>{ownPtr=false},120);
+   S.mode='live';S.lift=0;S.act='idle';S.actUntil=0;if(stage)stage.act('idle');place();openChatClick();return;
+  }
+  ownPtr=true;setTimeout(()=>{ownPtr=false},120);hideBubble();
+  if(cancel){S.mode='fall';S.vy=0;S.vx=0;S.bounces=0}else{S.mode='fall';S.vy=clamp(d.vy,-320,1600);S.vx=clamp(d.vx,-820,820);S.bounces=0}
+  if(S.lift>-2)S.lift=-2;
+  S.act='drag';if(stage)stage.release();place();
+ }
+ function onPointer(e){
+  if(e.pointerType==='touch'||reduceNow||S.low||!stage||S.mode!=='live')return;
+  const r=char.getBoundingClientRect();if(!r.width)return;
+  const cx=r.left+r.width*.5,cy=r.top+r.height*.44,dx=e.clientX-cx,dy=e.clientY-cy,d=Math.hypot(dx,dy),n=T();
+  if(d>470){if(n<S.lookHold+300)S.lookHold=0;return}
+  if(d<112&&S.act==='idle'&&n>S.giggleAt&&!S.chat&&!S.paused&&!AGENT.classList.contains('on')){S.giggleAt=n+12000;setAct('jump',840)}
+  S.lookHold=n+1500;S.lookTX=clamp(dx/235,-1,1);S.lookTY=clamp(dy/190,-1,1);
+  if(!S.chat&&!S.paused&&(S.act==='idle'||S.act==='walk'||S.act==='look')){
+   if(S.act!=='look'){S.roamUntil=0;setAct('look',1700)}else S.actUntil=n+1700;
+  }
+ }
  function onScroll(){
   const y=scrollY,dy=y-S.lastY;S.lastY=y;
   if(reduceNow){syncLow();return}
-  if(Math.abs(dy)<2||S.chat||S.paused||S.low)return;
+  if(Math.abs(dy)<2||S.chat||S.paused||S.low||S.mode!=='live')return;
   if(S.bubbleAuto&&bubble.classList.contains('on')&&Math.abs(dy)>24)hideBubble();
-  S.dir=dy>0?1:-1;S.walkUntil=T()+680;
-  if(S.act!=='entrance'&&S.act!=='happy'&&S.act!=='dance'&&S.act!=='sit')S.act='walk';
- }
- function onPointer(e){
-  if(e.pointerType==='touch'||reduceNow||S.low)return;
-  const r=char.getBoundingClientRect();if(!r.width)return;
-  const cx=r.left+r.width*.5,cy=r.top+r.height*.42,dx=e.clientX-cx,dy=e.clientY-cy,d=Math.hypot(dx,dy);
-  if(d<380){S.eyeTX=clamp(dx/48,-1,1)*4.2;S.eyeTY=clamp(dy/48,-1,1)*3.2;S.eyeHold=T()+1100}
-  if(d<150&&!S.chat&&S.act==='idle'&&T()>S.giggleAt&&!S.paused&&!AGENT.classList.contains('on')){S.giggleAt=T()+9000;setAct('happy',650)}
+  S.dir=dy>0?1:-1;S.scrollUntil=T()+680;
+  if(S.act!=='death'&&S.act!=='run')setAct('run',820);else if(S.act==='run')S.actUntil=Math.max(S.actUntil,T()+820);
  }
 
  // ---- chat hooks ----
- function onChatOpen(){S.chat=1;document.body.classList.add('rb-chat');hideBubble();S.low=false;el.classList.remove('rb-low');S.eyeHold=0;if(reduceNow)return;setAct('happy',900);S.dockX=vw>820?Math.max(8,vw-460-W-14):null}
- function onChatClose(){if(!S.chat)return;S.chat=0;document.body.classList.remove('rb-chat');S.dockX=null;S.walkUntil=0;if(!reduceNow)setAct('wave',1500)}
+ function onChatOpen(){S.chat=1;document.body.classList.add('rb-chat');hideBubble();S.low=false;el.classList.remove('rb-low');S.roamUntil=0;S.scrollUntil=0;S.lookHold=0;if(reduceNow)return;setAct('happy',900);S.dockX=vw>820?Math.max(8,vw-460-W-14):null}
+ function onChatClose(){if(!S.chat)return;S.chat=0;document.body.classList.remove('rb-chat');S.dockX=null;S.scrollUntil=0;if(!reduceNow)setAct('wave',1600)}
  function onChatMin(){S.chat=0;document.body.classList.remove('rb-chat');S.dockX=null;if(reduceNow)return;setAct('happy',900);setTimeout(()=>{if(!S.chat&&!AGENT.classList.contains('on'))say("I'll be right here if you need me.",{ms:6000,acts:[{label:'Resume chat',pri:true,act:openAgent}]})},1400)}
  function onThink(){if(reduceNow)return;S.talkUntil=0;setAct('think',30000)}
  function onAnswer(){if(reduceNow)return;S.talkUntil=T()+1800;setAct('happy',2400)}
@@ -988,7 +1193,7 @@ RB=(function(){
   S.paused=v==null?!S.paused:!!v;
   const b=$('#agPause');
   if(b){const l=S.paused?'Resume roaming':'Pause roaming';b.setAttribute('aria-pressed',S.paused?'true':'false');b.setAttribute('aria-label',l);b.title=l}
-  if(!reduceNow){if(S.paused)setAct('sit');else if(S.act==='sit')setAct('idle')}
+  if(!reduceNow){if(S.paused)setAct('sit',0);else if(S.act==='sit'||S.act==='standing')setAct('standing',540)}
   if(S.chat||reduceNow)return;
   if(S.paused)say("Roaming paused. I'll stay right here.",{ms:4600,acts:[{label:'Resume',pri:true,act:()=>togglePause(false)}]});
   else say('Back to roaming.',{ms:2400});
@@ -1008,24 +1213,47 @@ RB=(function(){
   ]});
  }
 
+ // ---- WebGL asset loading (lazy, self-hosted, degrades to the static poster) ----
+ function failStage(){stageFailed=true;stage=null;el.classList.remove('rb-webgl')}
+ function inject(src,ok,bad){const s=document.createElement('script');s.src=src;s.async=false;s.onload=ok;s.onerror=bad;document.head.appendChild(s)}
+ function initStage(){
+  if(stageFailed||stage||!window.THREE||!window.THREE.GLTFLoader)return failStage();
+  try{stage=makeStage()}catch(_){return failStage()}
+  let loader;try{loader=new window.THREE.GLTFLoader()}catch(_){return failStage()}
+  loader.load(ASSET+'robot.glb',function(g){
+   try{stage.mount(g);measure();stage.resize();if(!reduceNow){stage.act(S.act==='drag'?'idle':S.act);el.classList.add('rb-webgl')}}catch(_){failStage()}
+  },undefined,failStage);
+ }
+ function loadStage(){
+  if(reduceNow||stage||stageFailed||!('WebGLRenderingContext' in window)||!cv.getContext)return;
+  const run=function(){inject(ASSET+'three.r128.min.js',function(){inject(ASSET+'GLTFLoader.js',initStage,failStage)},failStage)};
+  const idle=window.requestIdleCallback?function(f){window.requestIdleCallback(f,{timeout:2000})}:function(f){setTimeout(f,450)};
+  if(document.readyState==='complete')idle(run);else addEventListener('load',function(){idle(run)},{once:true});
+ }
+
  // ---- lifecycle ----
  function start(){if(raf||pausedTab||reduceNow)return;last=performance.now();raf=requestAnimationFrame(frame)}
  function stop(){if(raf)cancelAnimationFrame(raf);raf=0}
  function onVis(){pausedTab=document.hidden;if(pausedTab)stop();else start()}
- char.addEventListener('click',e=>{e.preventDefault();if(AGENT.classList.contains('on')){agQ.focus();return}hideBubble();openAgent()});
+ char.addEventListener('pointerdown',pd);
+ char.addEventListener('pointermove',pm);
+ char.addEventListener('pointerup',e=>endDrag(e,false));
+ char.addEventListener('pointercancel',e=>endDrag(e,true));
+ char.addEventListener('click',e=>{e.preventDefault();const own=ownPtr;ownPtr=false;if(own)return;openChatClick()});
+ char.addEventListener('dragstart',e=>e.preventDefault());
  document.addEventListener('visibilitychange',onVis);
- addEventListener('resize',()=>{measure();if(S.chat)S.dockX=vw>820?Math.max(8,vw-460-W-14):null;if(reduceNow){place(10);syncLow()}placeBubble()},{passive:true});
+ addEventListener('resize',()=>{measure();if(S.chat)S.dockX=vw>820?Math.max(8,vw-460-W-14):null;if(reduceNow){place();syncLow()}if(stage)stage.resize();placeBubble()},{passive:true});
  addEventListener('scroll',onScroll,{passive:true});
  addEventListener('pointermove',onPointer,{passive:true});
- document.addEventListener('click',e=>{const a=e.target.closest('#secs .acc');if(!a||S.chat||S.paused||reduceNow||S.low)return;setTimeout(()=>{if(a.classList.contains('open')){S.jumpT0=T();setAct('happy',1150)}},70)});
- try{const mq=matchMedia('(prefers-reduced-motion:reduce)');const onMq=()=>{reduceNow=mq.matches;if(reduceNow){stop();place(10);syncLow();S.act='idle'}else{el.classList.remove('rb-low');S.low=false;measure();start()}};if(mq.addEventListener)mq.addEventListener('change',onMq)}catch(_){}
+ document.addEventListener('click',e=>{const a=e.target.closest('#secs .acc');if(!a||S.chat||S.paused||reduceNow||S.low||S.mode!=='live')return;setTimeout(()=>{if(a.classList.contains('open')){setAct('jump',840)}},70)});
+ try{const mq=matchMedia('(prefers-reduced-motion:reduce)');const onMq=()=>{reduceNow=mq.matches;if(reduceNow){stop();if(stage&&(S.mode==='drag'||S.mode==='fall'))stage.act('idle');if(S.mode==='drag'||S.mode==='fall'){S.mode='live';S.drag=null;char.classList.remove('rb-grab')}S.act='idle';S.lift=0;el.classList.remove('rb-webgl');place();syncLow()}else{S.low=false;el.classList.remove('rb-low');if(stage)el.classList.add('rb-webgl');else loadStage();measure();place();start()}};if(mq.addEventListener)mq.addEventListener('change',onMq)}catch(_){}
  function boot(){
   S.lastY=scrollY;measure();
-  if(reduceNow){S.act='idle';place(10);syncLow();setTimeout(greet,500);return}
-  S.x=clamp(vw*.05,8,Math.max(8,vw-W-8));place(S.x);S.ent0=T();setAct('entrance',840);start();setTimeout(greet,920);
+  if(reduceNow){S.act='idle';place();syncLow();setTimeout(greet,500);return}
+  S.x=clamp(vw*.05,8,Math.max(8,vw-W-8));place();S.ent0=T();setAct('entrance',920);start();setTimeout(greet,980);loadStage();
  }
  setTimeout(boot,0);
- return {onChatOpen,onChatClose,onChatMin,onThink,onAnswer,togglePause,setAct,say,hideBubble,get state(){return S},get el(){return el}};
+ return {onChatOpen,onChatClose,onChatMin,onThink,onAnswer,togglePause,setAct,say,hideBubble,get state(){return S},get el(){return el},get ready(){return !!(stage&&stage.phys!=='none')},get info(){return stage?{phys:stage.phys,clip:stage.clip,parts:stage.parts,tris:stage.tris}:null}};
 })();
 // ---- Home interactions ----
 const RO=FALLBACK.settings.hero.phrases.slice();let ri=0,ci=0,dl=0;

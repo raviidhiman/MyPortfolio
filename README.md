@@ -24,15 +24,22 @@ companion** they can chat with about Ravi's services, projects, skills, experien
   page (section pages use the page title), focus trap + focus return for the menu drawer and the chat dialog,
   Escape to close, `aria-current` on the section dots, and full `prefers-reduced-motion` support. No looping
   background animation, gradient text, glow or particle canvas.
-* **Robot companion:** a glossy emerald robot (inline SVG rig drawn in code, no image, WebGL or third-party
-  script) that enters, waves and greets first-time visitors once per ~20 hours, then idles and roams the
-  bottom band of the page. It walks in the direction you scroll, stops and looks around when scrolling stops,
-  turns back at the edges, hops aside from buttons and links, sits when roaming is paused, points to the
-  Contact section (with a short tip when it won't cover the contact cards), settles after a project is
-  expanded, and steps out of the way when you reach the very end of the page so the footer stays clear. Its
-  eyes follow the pointer. All motion is a small set of SVG transforms driven by one `requestAnimationFrame`
-  loop that pauses when the tab is hidden and switches off entirely under `prefers-reduced-motion` (the robot
-  then stands still but still opens the chat).
+* **Robot companion:** a glossy emerald low-poly 3D robot (Quaternius "Robot" model, CC0, recoloured to the
+  site palette) rendered in a small transparent WebGL canvas with Three.js r128, both self-hosted under
+  `assets/companion/`. The libraries and the model load lazily after the page is idle, and a static poster
+  render stands in until they are ready, when scripts/WebGL are unavailable, or under `prefers-reduced-motion`.
+  It enters, jumps, waves and greets first-time visitors once per ~20 hours, then roams the bottom band of the
+  page with all 14 animation clips: idle sway, walk/run in the direction you scroll, look around when scrolling
+  stops, wave, thumbs up, nod yes, shake no, punch, jump, dance, sit and stand back up, think, and an occasional
+  death pratfall. It turns its head and body to follow the pointer, hops aside from buttons and links, pauses
+  sitting when roaming is paused, points to the Contact section (with a short tip when it won't cover the contact
+  cards), reacts to opened projects, and steps out of the way at the very end of the page. Press and drag the
+  robot to pick it up (it dangles, tilts with the drag and tilts back when you stop); release it and it falls,
+  bounces, breaks into its 19 separate parts, and puts itself back together with a short quip. A plain click,
+  tap, Enter or Space still opens the companion chat.
+* **Robot assets and licences:** `assets/companion/robot.glb` (Quaternius Animated Robot pack, CC0 1.0, mesh
+  compression removed so it needs no WebAssembly decoder), `three.r128.min.js` and `GLTFLoader.js` (Three.js
+  r128, MIT) and `robot-poster.png` (a render of the same model). Full text: `assets/companion/LICENSE.txt`.
 * **Companion chat:** click the robot, or use the nav / hero / menu buttons. The panel has quick topics
   (about, skills, projects, experience, education, research, contact, availability) with instant answers built
   from the published content, plus a free-text box that uses the RAG endpoint below and falls back to an
@@ -97,8 +104,8 @@ server and are never sent to the browser.
     python3 tests/baseline/baseline.py index.html                # regression checks of the public page (offline fallback path)
 
 Some older scripts in `tests/e2e/` (`cockpit.py`, `physics.py`, `pages_drive.py`) and `tests/baseline/autotour.py`
-target the removed 3D Drive Mode and are kept only as historical references. The vendored Three.js and the GLB/sound
-files under `assets/` are no longer loaded by the site.
+target the removed 3D Drive Mode and are kept only as historical references. The only 3D the current site loads is
+the companion robot: `assets/companion/three.r128.min.js`, `GLTFLoader.js` and `robot.glb` (see the robot section above).
 
 ## Layout
 

@@ -1,0 +1,29 @@
+Companion robot assets
+======================
+
+robot.glb
+  "Robot" low-poly character from the "Animated Robot" pack (Oct 2018) by Quaternius.
+  Source: https://quaternius.com (pack supplied by the site owner).
+  License: CC0 1.0 Universal (public domain dedication)
+  https://creativecommons.org/publicdomain/zero/1.0/
+  Changes made for this site: mesh-opt compression removed so the file loads without a
+  WebAssembly decoder, all 14 animation clips kept, materials re-coloured in code at runtime
+  to the portfolio's emerald palette. The pack's original License.txt reads:
+
+    ------------------------------------------------------
+    LowPoly Models by @Quaternius
+    Consider supporting me on Patreon, even $1 helps me a lot!
+    https://www.patreon.com/quaternius
+    ------------------------------------------------------
+    License: CC0 1.0 Universal (CC0 1.0), Public Domain Dedication
+    https://creativecommons.org/publicdomain/zero/1.0/
+
+three.r128.min.js
+  Three.js r128, Copyright (c) 2010-2021 three.js authors, MIT License.
+  https://github.com/mrdoob/three.js/blob/r128/LICENSE
+
+GLTFLoader.js
+  GLTFLoader from Three.js r128 (examples/js), MIT License, same project as above.
+
+robot-poster.png
+  Static render of robot.glb produced from this project's own runtime scene; same CC0 source.
