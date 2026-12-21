@@ -125,5 +125,6 @@ files under `assets/` are no longer loaded by the site.
 ## Migrations
 
 Migrations run automatically on server start, in filename order, each exactly once.
-`006_service_agent.sql` refreshes the default hero paragraph / button label / site description from the old
-Drive Mode wording (custom owner-edited copy is left untouched). The search index is rebuilt on every boot.
+`006_service_agent.sql` refreshed the default hero paragraph / button label / site description from the old
+Drive Mode wording, and `007_companion_wording.sql` does the same for the old service-agent wording (custom
+owner-edited copy is left untouched). The search index is rebuilt on every boot.
