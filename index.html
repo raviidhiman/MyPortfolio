@@ -311,12 +311,12 @@ body.pg #secs .sh,body.pg .nf h2{display:none}
  .ag-card{width:100%;height:88svh;max-height:88svh;border-radius:16px 16px 0 0;border-left:0;border-right:0;border-bottom:0}
 }
 /* ---------- companion robot ---------- */
-.rb{position:fixed;left:0;bottom:env(safe-area-inset-bottom,0px);z-index:22;width:59px;pointer-events:none;transform:translate3d(24px,0,0);will-change:transform}
-.rb-char{position:relative;display:block;width:59px;height:70px;padding:0;margin:0;border:0;background:none;pointer-events:auto;cursor:grab;border-radius:8px;-webkit-tap-highlight-color:transparent;touch-action:none;-webkit-user-select:none;user-select:none}
+.rb{position:fixed;left:0;bottom:env(safe-area-inset-bottom,0px);z-index:22;width:93px;pointer-events:none;transform:translate3d(24px,0,0);will-change:transform}
+.rb-char{position:relative;display:block;width:93px;height:111px;padding:0;margin:0;border:0;background:none;pointer-events:auto;cursor:grab;border-radius:10px;-webkit-tap-highlight-color:transparent;touch-action:none;-webkit-user-select:none;user-select:none}
 .rb-char.rb-grab{cursor:grabbing}
-.rb-poster,.rb-canvas{position:absolute;left:50%;bottom:-8px;width:105px;height:88px;margin-left:-52.5px;pointer-events:none}
+.rb-poster,.rb-canvas{position:absolute;left:50%;bottom:-13px;width:167px;height:140px;margin-left:-83.5px;pointer-events:none}
 .rb-poster{-webkit-user-drag:none;user-select:none;transition:opacity .3s var(--ez)}
-.rb-canvas{width:105px;height:88px;opacity:0;transition:opacity .32s var(--ez)}
+.rb-canvas{width:167px;height:140px;opacity:0;transition:opacity .32s var(--ez)}
 .rb-webgl .rb-canvas{opacity:1}
 .rb-webgl .rb-poster{opacity:0}
 .rb-char:focus-visible{outline:2px solid var(--red);outline-offset:4px}
@@ -711,10 +711,10 @@ RB=(function(){
  let W=59,K=.53,vw=innerWidth,raf=0,last=0,pausedTab=false,reduceNow=reduce,ownPtr=false;
  let stage=null,stageFailed=false;
  const S={x:12,lift:0,vy:0,vx:0,bounces:0,dir:1,face:1,act:'idle',actUntil:0,paused:false,chat:0,low:false,dockX:null,ent0:T(),mode:'live',
-  roamUntil:0,roamDir:1,roamSpeed:0,roamX0:0,roamDX:0,roamDur:0,roamT0:0,scrollUntil:0,nextActAt:T()+1400,lastAct:'',lookHold:0,lookTX:0,lookTY:0,headX:0,headY:0,px:-1,py:-1,ptrT:-1e9,aimT:-1,aimNext:0,giggleAt:T()+12000,wake:0,wakeAt:0,ch:70,
+  roamUntil:0,roamDir:1,roamSpeed:0,roamX0:0,roamDX:0,roamDur:0,roamT0:0,scrollUntil:0,nextActAt:T()+1400,lastAct:'',lookHold:0,lookTX:0,lookTY:0,headX:0,headY:0,px:-1,py:-1,ptrT:-1e9,aimT:-1,aimNext:0,nextHoverT:0,quip:0,wallAt:0,giggleAt:T()+12000,wake:0,wakeAt:0,ch:111,
   yawT:0,pitchT:0,rollT:0,talkUntil:0,bubbleUntil:0,lastTip:-1e9,tips:{},curSec:'',pointed:0,pointT0:0,secCheck:0,obs:[],obsAt:0,stepAt:0,
   bubbleAuto:false,lowAt:0,lastY:scrollY,deathT0:0,brokenAt:0,rebuildAt:0,drag:null,drags:0,dismantles:0,rebuilt:0,lastDeath:-1e9};
- function measure(){W=el.offsetWidth||59;K=clamp(W/112,.28,1);S.ch=char.offsetHeight||70;vw=innerWidth;S.x=clamp(S.x,8,Math.max(8,vw-W-8));if(stage)stage.resize()} // K: motion scale (1 = phone, ~0.53 = small desktop bot)
+ function measure(){W=el.offsetWidth||93;K=clamp(W/112,.28,1);S.ch=char.offsetHeight||111;vw=innerWidth;S.x=clamp(S.x,8,Math.max(8,vw-W-8));if(stage)stage.resize()} // K: motion scale (1 = phone, ~0.53 = small desktop bot)
  function place(){el.style.transform='translate3d('+S.x.toFixed(1)+'px,'+S.lift.toFixed(1)+'px,0)'}
  function setAct(a,ms){S.wake=0;S.act=a;S.actUntil=ms?T()+ms:0;if(stage)stage.act(a)} // any new act cancels a pending wake-and-open
 
@@ -882,9 +882,9 @@ RB=(function(){
   }
   function release(){if(phys!=='drag')return;phys='fall';if(cur&&curName==='Jump')cur.paused=false}
   function bump(){bumpAt=T()}
-  function breakApart(power){
+  function breakApart(power,drift){
    if(!ready||phys==='scatter'||phys==='rebuild')return;
-   const pw=clamp(power||1,.8,1.4);phys='scatter';deathAt=0;shadow.visible=false;root.updateMatrixWorld(true);
+   const pw=clamp(power||1,.8,1.4),dr=clamp(drift||0,-2.2,2.2);phys='scatter';deathAt=0;shadow.visible=false;root.updateMatrixWorld(true);
    parts.forEach(pt=>{
     const m=pt.mesh,c=pt.localCenter.clone().applyMatrix4(m.matrixWorld),wq=m.getWorldQuaternion(new T3.Quaternion()),side=c.x>=0?1:-1,j=()=>rnd(-1,1);
     let piv=pt.pivot;if(!piv){piv=pt.pivot=new T3.Group();scene.add(piv)}
@@ -901,7 +901,7 @@ RB=(function(){
      case 'foot':vx=side*rnd(.45,.9);vy=rnd(.85,1.25);vz=rnd(-.08,.05);sp=rnd(4,7);break;
      default:vx=side*rnd(.2,.5);vy=rnd(1,1.5);vz=0;sp=rnd(2,4);
     }
-    pt.body={vx:vx*pw,vy:vy*pw,vz:vz*pw,wx:j()*sp,wy:j()*sp,wz:j()*sp,r:pt.restR,rest:false};
+    pt.body={vx:vx*pw+dr,vy:vy*pw,vz:vz*pw,wx:j()*sp,wy:j()*sp,wz:j()*sp,r:pt.restR,rest:false}; // dr: throw momentum carries into every piece
     if(!pt.shadow){pt.shadow=new T3.Mesh(new T3.PlaneGeometry(.36,.2),new T3.MeshBasicMaterial({map:BT,transparent:true,depthWrite:false,opacity:.55}));pt.shadow.rotation.x=-Math.PI/2;scene.add(pt.shadow)}
     pt.shadow.visible=true;pt.shadow.position.set(c.x,.004,c.z);
    });
@@ -1021,6 +1021,7 @@ RB=(function(){
  const ACTS=[['wave',11],['thumbs',10],['yes',10],['no',10],['punch',10],['jump',11],['dance',11],['nap',6],['sit',5],['death',3],['think',5]];
  const ACT_MS={wave:1950,thumbs:1750,yes:1800,no:1800,punch:1050,jump:820,dance:3000,nap:2600,sit:3000,think:2600};
  const pick=a=>a[Math.floor(Math.random()*a.length)];
+ const HOVER_QUIPS=['Hi! Need a hand?','Hey! Tap me any time to chat.','Take your time — I know all about Ravi\'s work.','Psst. I can show you around.'];
  function scanObstacles(){
   const r=char.getBoundingClientRect();if(!r.width)return [];
   const top=r.top+r.height*.25,bot=r.bottom-6,out=[];
@@ -1078,9 +1079,9 @@ RB=(function(){
  function syncLow(){ // the robot stays on screen everywhere, page end included: nothing to tuck away
   if(S.low||el.classList.contains('rb-low')){S.low=false;el.classList.remove('rb-low')}
  }
- function breakNow(n,power){
+ function breakNow(n,power,drift){
   S.mode='broken';S.brokenAt=n;S.rebuildAt=n+REBUILD_MS+2500;S.act='dismantled';S.actUntil=0;S.wake=0;S.dismantles++;S.lastDeath=n;S.lookHold=0;S.roamUntil=0;S.scrollUntil=0;S.drag=null;
-  if(stage)stage.breakApart(power);
+  if(stage)stage.breakApart(power,drift);
   if(!S.chat&&S.dismantles<=3&&!AGENT.classList.contains('on')){
    const first=S.dismantles===1;
    say(first?'Oof! Give me a second to put myself back together.':pick(['Landing gear failed! Reassembling...','Whoa! Watch the paint. Give me a moment.','Down I go. Putting myself back together...']),{auto:true,ms:2800});
@@ -1093,11 +1094,16 @@ RB=(function(){
  }
  function simulate(n,dt){
   if(S.mode!=='fall')return;
-  S.vy+=FALL_G*dt;S.lift+=S.vy*dt;S.x=clamp(S.x+S.vx*dt,8,Math.max(8,vw-W-8));S.vx*=Math.max(0,1-dt*1.1);
+  const minX=8,maxX=Math.max(8,vw-W-8);
+  S.vy+=FALL_G*dt;S.lift+=S.vy*dt;
+  let nx=S.x+S.vx*dt;
+  if(nx<minX&&S.vx<0){nx=minX;if(S.vx<-70){S.vx=-S.vx*.56;if(n>S.wallAt+140){S.wallAt=n;if(stage)stage.bump()}}else S.vx=0} // thrown into a side of the screen: bounces back
+  else if(nx>maxX&&S.vx>0){nx=maxX;if(S.vx>70){S.vx=-S.vx*.56;if(n>S.wallAt+140){S.wallAt=n;if(stage)stage.bump()}}else S.vx=0}
+  S.x=nx;S.vx*=Math.max(0,1-dt*.4); // light air drag
   if(S.lift>=0){
-   const impact=S.vy;S.lift=0;
-   if(impact>520&&S.bounces<2){S.bounces++;S.vy=-impact*.34;S.vx*=.7;if(stage)stage.bump();place();return} // bounces off the floor, then breaks up
-   S.vy=0;S.vx=0;S.bounces=0;place();breakNow(n,.8+clamp(impact/3000,0,.55));return;
+   const impact=S.vy,hx=Math.abs(S.vx);S.lift=0;
+   if(impact>520&&S.bounces<2){S.bounces++;S.vy=-impact*.34;S.vx*=.8;if(stage)stage.bump();place();return} // bounces off the floor, then breaks up
+   S.vy=0;S.bounces=0;place();breakNow(n,.8+clamp((impact+hx*.45)/3000,0,.55),clamp(S.vx/620,-2.2,2.2));S.vx=0;return;
   }
   place();
  }
@@ -1118,6 +1124,12 @@ RB=(function(){
  }
  function lookTick(dt,n){
   const live=S.mode==='live',calm=live&&!S.chat&&!S.paused&&!AGENT.classList.contains('on')&&(S.act==='idle'||S.act==='think');
+  // resting the cursor on the bot for a moment gets a wave (or a thumbs up) and a line; at most once every ~24 s
+  if(calm&&S.px>=0&&n-S.ptrT>950&&n>S.nextHoverT&&!bubble.classList.contains('on')&&S.px>=S.x-4&&S.px<=S.x+W+4&&S.py>=innerHeight-S.ch-10){
+   S.nextHoverT=n+24000;S.nextActAt=n+2600;S.roamUntil=0;S.lookHold=0;S.aimT=-1;
+   const i=S.quip++,wave=i%3!==2;setAct(wave?'wave':'thumbs',1750);
+   say(HOVER_QUIPS[i%HOVER_QUIPS.length],{auto:true,ms:4800});
+  }
   // Glance at where the pointer came to rest: one smooth head turn for a resting cursor, never a chase.
   if(calm&&S.px>=0&&n-S.ptrT>260){ // only a pointer that has come to rest is looked at
    if(S.aimT!==S.ptrT&&n>=S.aimNext){ // once per resting spot, and never more than once every 1.3 s
@@ -1138,7 +1150,7 @@ RB=(function(){
   S.yawT=S.chat?0:clamp(base,-1.45,1.45); // the body only turns to face where it walks (or points); the pointer never spins it
   S.pitchT=S.chat?0:(S.act==='think'?-.04:S.headY*.075);
   if(S.mode==='drag')S.rollT=clamp(-(S.drag?S.drag.vx:0)*.00038,-.26,.26)+Math.sin(n*.006)*.025;
-  else if(S.mode==='fall')S.rollT=clamp(-S.vx*.00018,-.16,.16);
+  else if(S.mode==='fall')S.rollT=clamp(-S.vx*.00026,-.3,.3);
   else S.rollT=0;
  }
  function frame(ts){
@@ -1191,7 +1203,7 @@ RB=(function(){
    S.mode='live';S.lift=0;S.act='idle';S.actUntil=0;if(stage)stage.act('idle');place();touchBot(false);return;
   }
   ownPtr=true;setTimeout(()=>{ownPtr=false},120);hideBubble();S.wake=0;
-  if(cancel){S.mode='fall';S.vy=0;S.vx=0;S.bounces=0}else{S.mode='fall';S.vy=clamp(d.vy,-320,1600);S.vx=clamp(d.vx,-820,820);S.bounces=0}
+  if(cancel){S.mode='fall';S.vy=0;S.vx=0;S.bounces=0}else{S.mode='fall';S.vy=clamp(d.vy,-340,1600);S.vx=clamp(d.vx,-1100,1100);S.bounces=0;S.wallAt=0;if(Math.abs(S.vx)>430&&!S.chat&&!AGENT.classList.contains('on'))say(pick(['Wheee!','Whoa, whoa, whoa!','Look, ma — no hands!']),{auto:true,ms:1500})}
   if(S.lift>-2)S.lift=-2;
   S.act='drag';if(stage)stage.release();place();
  }
