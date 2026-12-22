@@ -17,7 +17,7 @@ const IDENTITY = new RegExp([
   '\\b(?:are|r)\\s+(?:you|u)\\s+(?:a\\s+|an\\s+|the\\s+)?(?:kookie|robot|bot|ai|a\\.?i\\.?|llm|human|real|person|machine|chatbot|assistant|companion|virtual\\s+assistant|language\\s+model)\\b',
   '\\b(?:are|r)\\s+(?:you|u)\\s+(?:alive|conscious|sentient|connected|online|there\\s+for\\s+real)\\b',
   '\\b(?:are|r)\\s+(?:you|u)\\s+(?:using|running|powered\\s+by|built\\s+(?:with|on|by)|made\\s+(?:with|by)|based\\s+on|trained\\s+(?:on|by)|hosted\\s+(?:on|by))\\b',
-  '\\b(?:which|what)\\s+(?:ai|llm|model|language\\s+model|gpt|chatbot|bot)\\s+(?:are\\s+you|do\\s+you\\s+(?:use|run)|are\\s+you\\s+(?:using|running|built|based|trained)|is\\s+this|powers?\\s+you|runs?\\s+you|is\\s+behind|do\\s+(?:you|u)\\s+(?:use|run)|is\\s+(?:this|behind))\\b',
+  '\\b(?:which|what)\\s+(?:(?:ai|llm|language|foundation)\\s+)?(?:model|ai|llm|gpt|chatbot|bot)\\s+(?:are\\s+(?:you|u)|do\\s+(?:you|u)\\s+(?:use|run)|are\\s+(?:you|u)\\s+(?:using|running|built|based|trained)|is\\s+(?:this|it)|powers?\\s+(?:you|u)|runs?\\s+(?:you|u)|is\\s+(?:behind|powering)|model\\b)\\b|\\b(?:which|what|whose)\\s+(?:company|provider|vendor|org(?:anization|anisation)?)\\x27?s?\\s+(?:ai|llm|model|gpt|chatbot|bot)\\b|\\bwhose\\s+(?:ai|llm|model|gpt|chatbot|bot)\\b',
   '\\b(?:which|what)\\s+(?:company|provider|vendor|organisation|organization|startup|llm|ai)\\s+(?:made|built|created|owns|runs|hosts|trained|powers|is\\s+behind)\\s+(?:you|u)\\b',
   '\\bwhat\\s+(?:do\\s+(?:you|u)\\s+run\\s+on|powers?\\s+you|runs?\\s+you|drives?\\s+you|model\\s+do\\s+(?:you|u)\\s+use)\\b',
   '\\bunder\\s+the\\s+hood\\b', '\\bhow\\s+do\\s+(?:you|u)\\s+work\\s*(?:[?.!]|$)', '\\bhow\\s+old\\s+are\\s+(?:you|u)\\b',
