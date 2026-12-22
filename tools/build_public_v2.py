@@ -726,7 +726,7 @@ RB=(function(){
   bubbleAuto:false,lowAt:0,lastY:scrollY,deathT0:0,brokenAt:0,rebuildAt:0,drag:null,drags:0,dismantles:0,rebuilt:0,lastDeath:-1e9};
  function measure(){W=el.offsetWidth||93;K=clamp(W/112,.28,1);S.ch=char.offsetHeight||111;vw=innerWidth;S.x=clamp(S.x,8,Math.max(8,vw-W-8));if(stage)stage.resize()} // K: motion scale (1 = phone, ~0.53 = small desktop bot)
  function place(){el.style.transform='translate3d('+S.x.toFixed(1)+'px,'+S.lift.toFixed(1)+'px,0)'}
- function setAct(a,ms){S.wake=0;S.act=a;S.actUntil=ms?T()+ms:0;if(stage)stage.act(a)} // any new act cancels a pending wake-and-open
+ function setAct(a,ms){if(S.hide&&a!=='hide'){S.hide=null;S.lift=0;S.x=clamp(S.x,8,Math.max(8,vw-W-8))}S.wake=0;S.act=a;S.actUntil=ms?T()+ms:0;if(stage)stage.act(a)} // any new act cancels a pending wake-and-open and any in-flight hide
 
  // ---- speech bubble ----
  function placeBubble(){
@@ -814,8 +814,8 @@ RB=(function(){
   const shadow=new T3.Mesh(new T3.PlaneGeometry(1.0,.55),new T3.MeshBasicMaterial({map:BT,transparent:true,depthWrite:false}));
   shadow.rotation.x=-Math.PI/2;shadow.position.y=.003;shadow.visible=false;scene.add(shadow);
   const root=new T3.Group(),lookG=new T3.Group();root.rotation.order='YXZ';root.add(lookG);scene.add(root);
-  const AX=new T3.Vector3(1,0,0),AY=new T3.Vector3(0,1,0),_q=new T3.Quaternion(),_ax=new T3.Vector3(),_v=new T3.Vector3();
-  let ready=false,model=null,mixer=null,clips={},actions={},cur=null,curName='',bones={},parts=[],phys='none',deathAt=0,bumpAt=0,rebuildT0=0,lastBump=0,napB=0;
+  const AX=new T3.Vector3(1,0,0),AY=new T3.Vector3(0,1,0),AZ=new T3.Vector3(0,0,1),_q=new T3.Quaternion(),_ax=new T3.Vector3(),_v=new T3.Vector3();
+  let ready=false,model=null,mixer=null,clips={},actions={},cur=null,curName='',bones={},parts=[],phys='none',deathAt=0,bumpAt=0,rebuildT0=0,lastBump=0,napB=0,airB=0,airSL=1,airSR=-1,airTorsoQ=null;
 
   function getAct(k){if(!clips[k])return null;let a=actions[k];if(!a){a=mixer.clipAction(clips[k]);actions[k]=a}return a}
   function fadeTo(k,o){
@@ -834,7 +834,7 @@ RB=(function(){
    model.scale.setScalar(s);model.position.set(-c.x*s,-box.min.y*s,-c.z*s);model.updateMatrixWorld(true);
    // re-colour every mesh with the emerald PBR palette; capture rest pose + visual centre for dismantling
    model.traverse(o=>{
-    if(o.isBone){if(o.name==='Neck')bones.neck=o;else if(o.name==='Head')bones.head=o;return}
+    if(o.isBone){const n=o.name;if(n==='Neck')bones.neck=o;else if(n==='Head')bones.head=o;else if(n==='UpperArm.L')bones.armL=o;else if(n==='UpperArm.R')bones.armR=o;else if(n==='LowerArm.L')bones.foreL=o;else if(n==='LowerArm.R')bones.foreR=o;else if(n==='UpperLeg.L')bones.thighL=o;else if(n==='UpperLeg.R')bones.thighR=o;else if(n==='LowerLeg.L')bones.shinL=o;else if(n==='LowerLeg.R')bones.shinR=o;else if(n==='Torso')bones.torso=o;return}
     if(!o.isMesh)return;
     const src=Array.isArray(o.material)?o.material:[o.material];
     const conv=m=>{const b=(MAT[m&&m.name]||MAT.Main).clone();if(o.isSkinnedMesh)b.skinning=true;return b};
@@ -884,17 +884,20 @@ RB=(function(){
   // grabbed by the pointer: freeze the Jump clip at its airborne apex so the bot dangles
   function grab(){
    if(!ready||phys==='scatter'||phys==='rebuild')return;
-   deathAt=0;phys='drag';shadow.visible=false;
+   deathAt=0;phys='drag';shadow.visible=false;airB=0;airTorsoQ=bones.torso?bones.torso.quaternion.clone():null;
+   root.updateMatrixWorld(true);const wp=new T3.Vector3();
+   if(bones.armL){bones.armL.getWorldPosition(wp);airSL=wp.x<0?-1:1}if(bones.armR){bones.armR.getWorldPosition(wp);airSR=wp.x<0?-1:1}
    const a=getAct('Jump');if(!a)return;
    a.reset();a.enabled=true;a.setLoop(T3.LoopOnce,1);a.clampWhenFinished=true;a.setEffectiveTimeScale(1);a.setEffectiveWeight(1);a.time=a.getClip().duration*.5;a.paused=true;a.play();
    if(cur&&cur!==a)cur.crossFadeTo(a,.07,false);
    cur=a;curName='Jump';
   }
   function release(){if(phys!=='drag')return;phys='fall';if(cur&&curName==='Jump')cur.paused=false}
+  function abort(){if(phys!=='drag'&&phys!=='fall')return;phys='normal';shadow.visible=true;airB=0;if(cur&&curName==='Jump')cur.paused=false;fadeTo('Idle',{fade:.15})}
   function bump(){bumpAt=T()}
   function breakApart(power,drift){
    if(!ready||phys==='scatter'||phys==='rebuild')return;
-   const pw=clamp(power||1,.8,1.4),dr=clamp(drift||0,-2.2,2.2);phys='scatter';deathAt=0;shadow.visible=false;root.updateMatrixWorld(true);
+   const pw=clamp(power||1,.8,1.4),dr=clamp(drift||0,-2.2,2.2);phys='scatter';deathAt=0;airB=0;shadow.visible=false;root.updateMatrixWorld(true);
    parts.forEach(pt=>{
     const m=pt.mesh,c=pt.localCenter.clone().applyMatrix4(m.matrixWorld),wq=m.getWorldQuaternion(new T3.Quaternion()),side=c.x>=0?1:-1,j=()=>rnd(-1,1);
     let piv=pt.pivot;if(!piv){piv=pt.pivot=new T3.Group();scene.add(piv)}
@@ -987,7 +990,7 @@ RB=(function(){
     if(pt.pivot){pt.pivot.visible=false;if(pt.pivot.parent)pt.pivot.parent.remove(pt.pivot)}
     if(pt.shadow)pt.shadow.visible=false;pt.body=null;
    }
-   phys='normal';shadow.visible=true;deathAt=0;root.updateMatrixWorld(true);
+   phys='normal';shadow.visible=true;deathAt=0;airB=0;root.updateMatrixWorld(true);
    fadeTo('Idle',{fade:.22});
   }
   function rebuildStep(n){
@@ -1015,16 +1018,32 @@ RB=(function(){
    if(mixer)mixer.update(dt);
    if(bones.neck){bones.neck.rotateOnWorldAxis(AY,S.headX*.28);if(napB>.002)bones.neck.rotateOnWorldAxis(AX,.14*napB)}
    if(bones.head)bones.head.rotateOnWorldAxis(AX,S.headY*.13+.4*napB-.1*S.lean);
+   // held up in the air (or dropping): arms and legs paddle, the torso twists and the head scans the ground below
+   const airTo=phys==='drag'||phys==='fall'?1:0;airB+=(airTo-airB)*Math.min(1,dt*(airTo?10:12));
+   if(airB>.002){
+    const t=n*.001,s=Math.sin,az=airB;
+    if(bones.armL){bones.armL.rotateOnWorldAxis(AZ,airSL*(.6+.34*s(t*11))*az);bones.armL.rotateOnWorldAxis(AX,s(t*8)*.22*az)}
+    if(bones.armR){bones.armR.rotateOnWorldAxis(AZ,airSR*(.6+.34*s(t*11+2.2))*az);bones.armR.rotateOnWorldAxis(AX,s(t*8+2.6)*.22*az)}
+    if(bones.foreL)bones.foreL.rotateOnWorldAxis(AX,s(t*13)*.5*az);
+    if(bones.foreR)bones.foreR.rotateOnWorldAxis(AX,s(t*13+2.4)*.5*az);
+    if(bones.thighL)bones.thighL.rotateOnWorldAxis(AX,s(t*9)*.46*az);
+    if(bones.thighR)bones.thighR.rotateOnWorldAxis(AX,-s(t*9)*.46*az);
+    if(bones.shinL)bones.shinL.rotateOnWorldAxis(AX,(.38+.32*s(t*9+1.1))*az);
+    if(bones.shinR)bones.shinR.rotateOnWorldAxis(AX,(.38+.32*s(t*9+1.1+3.14))*az);
+    if(bones.torso&&airTorsoQ){bones.torso.quaternion.copy(airTorsoQ);bones.torso.rotateOnWorldAxis(AY,s(t*6)*.13*az)}
+    if(bones.head){bones.head.rotateOnWorldAxis(AX,.12*az);bones.head.rotateOnWorldAxis(AY,s(t*4.6)*.26*az)}
+   }
    root.rotation.y+=(S.yawT-root.rotation.y)*Math.min(1,dt*8);
    root.rotation.z+=(S.rollT-root.rotation.z)*Math.min(1,dt*10);
    lookG.rotation.x+=((S.pitchT-S.lean*.34)-lookG.rotation.x)*Math.min(1,dt*(S.lean>.02?11:6));
+   lookG.rotation.z+=((airB>0?Math.sin(n*.0052)*.085*airB:0)-lookG.rotation.z)*Math.min(1,dt*9); // gentle pendulum sway while airborne
    if(shadow.visible){
     const bp=clamp(1-(n-bumpAt)/240,0,1);shadow.scale.setScalar(1+bp*.18);shadow.material.opacity=1-bp*.25;
     shadow.position.x=0;shadow.position.z=.02;
    }
    renderer.render(scene,camera);
   }
-  return {mount:mount,resize:resize,act:act,grab:grab,release:release,bump:bump,breakApart:breakApart,rebuild:rebuild,finishRebuild:finishRebuild,update:update,
+  return {mount:mount,resize:resize,act:act,grab:grab,release:release,abort:abort,bump:bump,breakApart:breakApart,rebuild:rebuild,finishRebuild:finishRebuild,update:update,
    get phys(){return phys},get clip(){return curName},get tris(){return renderer.info.render.triangles},get parts(){return parts.length}};
  }
  // ---- roaming, scrolling, idle actions ----
@@ -1044,32 +1063,57 @@ RB=(function(){
   return out;
  }
  function blocked(x,obs){for(const o of obs||S.obs){if(x+W>o[0]&&x<o[1])return true}return false}
+ function trackSegs(obs){ // free stretches of the floor line for the bot: a control [l,r] blocks every x whose box would overlap it
+  const minX=8,maxX=Math.max(8,vw-W-8),bl=[],segs=[];let cur=minX;
+  if(maxX<=minX)return [[minX,maxX]];
+  for(const o of obs||S.obs||[]){const a=Math.max(minX,o[0]-W),b=Math.min(maxX,o[1]);if(b>a)bl.push([a,b])}
+  bl.sort((p,q)=>p[0]-q[0]);
+  for(const [a,b] of bl){if(a>cur+.5)segs.push([cur,a]);if(b>cur)cur=b}
+  if(cur<maxX-.5)segs.push([cur,maxX]);
+  return segs;
+ }
+ function freeSeg(x,obs){ // the free stretch nearest to x (null when controls cover the whole floor)
+  const segs=trackSegs(obs);if(!segs.length)return null;let best=segs[0],bd=1e9;
+  for(const s of segs){const d=x<s[0]?s[0]-x:(x>s[1]?x-s[1]:0);if(d<bd-.01||(Math.abs(d-bd)<.01&&(s[1]-s[0])>(best[1]-best[0]))){bd=d;best=s}}
+  return best;
+ }
+ function edgeX(side,obs){ // a clear standing spot at the left or right end of the floor, never on top of a fixed control
+  const minX=8,maxX=Math.max(8,vw-W-8),segs=trackSegs(obs);
+  if(!segs.length)return side<0?minX:maxX;
+  return side<0?segs[0][0]:segs[segs.length-1][1];
+ }
  function beginWalk(to,n,speed){
   S.roamX0=S.x;S.roamDX=to-S.x;S.roamDur=Math.max(60,Math.abs(S.roamDX)/speed*1000);S.roamT0=n;S.roamUntil=n+S.roamDur;S.dir=S.roamDX>0?1:-1;
+  S.roamEsc=blocked(S.x,S.obs); // already standing over a control (e.g. after a scroll): this walk is allowed to step off it
   setAct('walk',S.roamDur+220);
  }
  function startIdleAct(n,quiet){
   const minX=8,maxX=Math.max(8,vw-W-8);
-  if(!quiet&&Math.random()<.5){ // half of the idle beats are a short stroll to somewhere new
+  if(!quiet&&Math.random()<.5){ // half of the idle beats are a short stroll to somewhere new on the clear stretch of floor nearest to us
    S.obs=scanObstacles();
-   const span=maxX-minX,minD=34+10*K;let dir=Math.random()<.5?-1:1,dist=Math.min(rnd(120,420)*K+26,span),end=S.x;
-   for(let k=0;k<3;k++){
-    end=S.x;const step=dir*10;
-    while(Math.abs(end+step-S.x)<=dist){const nx=clamp(end+step,minX,maxX);if(nx===end||blocked(nx,S.obs))break;end=nx}
-    if(Math.abs(end-S.x)>=minD)break;dir=-dir;
+   const seg=freeSeg(S.x,S.obs);
+   if(seg){
+    const lo=seg[0],hi=seg[1],from=clamp(S.x,lo,hi),span=hi-lo,minD=34+10*K;
+    let dir=Math.random()<.5?-1:1,dist=Math.min(rnd(120,420)*K+26,span),end=from;
+    for(let k=0;k<3&&span>0;k++){
+     end=from;const step=dir*10;
+     while(Math.abs(end+step-from)<=dist){const nx=clamp(end+step,lo,hi);if(nx===end)break;end=nx}
+     if(Math.abs(end-from)>=minD)break;dir=-dir;
+    }
+    if(Math.abs(end-S.x)>=minD){beginWalk(end,n,rnd(66,96)*K);return}
    }
-   if(Math.abs(end-S.x)>=minD){beginWalk(end,n,rnd(66,96)*K);return}
   }
   const list=quiet?CHAT_ACTS:ACTS;
   let a,tries=0;do{a=pick(list)[0];tries++}while((a===S.lastAct||(a==='death'&&(n-S.lastDeath<45000||S.lastAct==='think')))&&tries<30);S.lastAct=a;
   if(a==='hide'){if(quiet)return;startHide(n);return}
-  if(a==='death'){setAct('death',0);return}
+  if(a==='death'){setAct('death',2600);return}
   setAct(a,ACT_MS[a]);
  }
  // hides behind the screen edge on the side it is nearest to, then jumps in from the opposite side and waves hello
  function hideOffX(side){return side<0?-(W+6):vw+6}
  function startHide(n){
-  const side=(S.x+W*.5)<vw*.5?-1:1,minX=8,maxX=Math.max(8,vw-W-8),edge=side<0?minX:maxX;
+  S.obs=scanObstacles();
+  const side=(S.x+W*.5)<vw*.5?-1:1,edge=edgeX(side,S.obs);
   hideBubble();S.lookHold=0;S.roamUntil=0;setAct('hide',0);
   S.hide={side:side,phase:'toEdge',t0:n,x0:S.x,x1:edge,dur:clamp(Math.abs(edge-S.x)/(200*K+40)*1000,160,1400)};
   S.face=side;S.dir=side;
@@ -1089,8 +1133,8 @@ RB=(function(){
   if(h.phase==='out'){
    const p=clamp((n-h.t0)/h.dur,0,1);S.x=h.x0+(h.x1-h.x0)*ease(p);place();
    if(p<1)return;
-   const ns=-h.side,minX=8,maxX=Math.max(8,vw-W-8); // hidden behind that edge: pop out from the opposite side, jumping in
-   h.side=ns;h.phase='in';h.t0=n;h.dur=470;h.x0=hideOffX(ns);h.x1=ns<0?minX:maxX;h.arc=66*K+26;S.face=-ns;S.x=h.x0;S.lift=0;if(stage)stage.act('jump');place();return;
+   const ns=-h.side;S.obs=scanObstacles(); // hidden behind that edge: pop out from the opposite side, jumping in onto clear floor
+   h.side=ns;h.phase='in';h.t0=n;h.dur=470;h.x0=hideOffX(ns);h.x1=edgeX(ns,S.obs);h.arc=66*K+26;S.face=-ns;S.x=h.x0;S.lift=0;if(stage)stage.act('jump');place();return;
   }
   if(h.phase==='in'){
    const p=clamp((n-h.t0)/h.dur,0,1),e=ease(p);S.x=h.x0+(h.x1-h.x0)*e;S.lift=-Math.sin(Math.PI*e)*h.arc;place();
@@ -1103,6 +1147,7 @@ RB=(function(){
  function steer(n,dt){
   const minX=8,maxX=Math.max(8,vw-W-8);
   if(S.mode!=='live')return;
+  if(S.act!=='hide'){S.lift=0;if(S.x<minX)S.x=minX;else if(S.x>maxX)S.x=maxX} // never left off-screen or hanging in mid-air outside a hide
   if(S.chat||S.low){
    if(S.chat&&S.dockX!=null&&vw>820&&!S.paused){const tx=clamp(S.dockX,minX,maxX);S.x+=(tx-S.x)*Math.min(1,dt*5);if(Math.abs(tx-S.x)<.6)S.x=tx}
    place();return
@@ -1111,15 +1156,14 @@ RB=(function(){
   if(n>S.obsAt){S.obsAt=n+700;S.obs=scanObstacles()}
   if(S.act==='walk'){
    if(S.roamDur>0&&n<=S.roamUntil){
-    const p=clamp((n-S.roamT0)/S.roamDur,0,1),tx=clamp(S.roamX0+S.roamDX*p,minX,maxX);
-    if(blocked(tx,S.obs)){S.roamUntil=n}else S.x=tx;
+    const p=clamp((n-S.roamT0)/S.roamDur,0,1),tx=clamp(S.roamX0+S.roamDX*p,minX,maxX),bl=blocked(tx,S.obs);
+    if(bl&&!S.roamEsc){S.roamUntil=n}else{if(!bl)S.roamEsc=false;S.x=tx} // only an obstacle ahead stops a walk; one that starts on a control keeps going until clear
    }
    S.face=S.roamDX>=0?1:-1;place();return;
   }
-  if(S.act==='idle'&&S.obs.length&&blocked(S.x,S.obs)&&n>S.stepAt){ // a control scrolled under us: hop aside on foot
-   S.stepAt=n+1900;const from=S.x;let dest=0;
-   for(const c of [S.x+W+34,S.x-W-34,S.x+2*(W+34),S.x-2*(W+34)]){const q=clamp(c,minX,maxX);if(Math.abs(q-from)>24&&!blocked(q,S.obs)){dest=q;break}}
-   if(dest){beginWalk(dest,n,235*K)}
+  if(S.act==='idle'&&S.obs.length&&blocked(S.x,S.obs)&&n>S.stepAt){ // a control scrolled under us, or we ended up beside one: step off it to the nearest clear floor
+   S.stepAt=n+1700;const seg=freeSeg(S.x,S.obs);
+   if(seg){const dest=clamp(S.x,seg[0],seg[1]);if(Math.abs(dest-S.x)>3)beginWalk(dest,n,235*K)}
   }
   place();
  }
@@ -1166,7 +1210,7 @@ RB=(function(){
   if(S.act==='entrance'&&n>S.ent0+920){setAct('idle');S.nextActAt=n+800;return}
   if(S.act==='nap'&&S.actUntil&&n>S.actUntil){setAct('standing',420);S.nextActAt=n+700;return} // a doze on its own: wake up, carry on
   if(S.act==='sit'&&S.actUntil&&n>S.actUntil){S.actUntil=0;setAct('standing',520);S.nextActAt=n+600;return}
-  if(S.act!=='idle'&&S.act!=='walk'&&S.act!=='entrance'&&S.act!=='sit'&&S.act!=='nap'&&S.act!=='death'&&S.act!=='hide'&&S.actUntil&&n>S.actUntil){setAct(S.paused?'sit':'idle');S.nextActAt=n+(S.chat?rnd(700,1500):rnd(250,850));return}
+  if(S.act!=='idle'&&S.act!=='walk'&&S.act!=='entrance'&&S.act!=='sit'&&S.act!=='nap'&&S.act!=='hide'&&S.actUntil&&n>S.actUntil){setAct(S.paused?'sit':'idle');S.nextActAt=n+(S.chat?rnd(700,1500):rnd(250,850));return}
   // with the chat open on desktop the bot stays docked beside the box: it keeps doing stationary acts there, never walks
   const chatDock=!!(S.chat&&S.dockX!=null);
   if(S.act==='idle'&&!S.paused&&!S.low&&n>S.nextActAt&&!bubble.classList.contains('on')&&(!AGENT.classList.contains('on')||chatDock))startIdleAct(n,chatDock);
@@ -1209,6 +1253,7 @@ RB=(function(){
   const dt=Math.min(.05,Math.max(.001,(ts-last)/1000));last=ts;
   const n=T();
   if(n>S.lowAt){S.lowAt=n+180;syncLow()}
+  if(S.mode==='drag'&&!S.drag){S.mode='fall';S.vy=0;S.vx=0;S.bounces=0;if(stage)stage.release()} // orphaned drag: let it fall and dismantle like any drop
   simulate(n,dt);
   steer(n,dt);
   acts(n);
@@ -1240,7 +1285,7 @@ RB=(function(){
   if(S.mode!=='drag'||!S.drag||e.pointerId!==S.drag.id)return;
   const d=S.drag,n=T(),dt=Math.max(8,n-d.lt)/1000,dx=e.clientX-d.x,dy=e.clientY-d.y;
   d.x=e.clientX;d.y=e.clientY;d.lt=n;
-  if(!d.moved&&Math.hypot(e.clientX-d.x0,e.clientY-d.y0)>6){d.moved=true;S.wake=0} // a real drag cancels a pending wake-and-open
+  if(!d.moved&&Math.hypot(e.clientX-d.x0,e.clientY-d.y0)>6){d.moved=true;S.wake=0;say(pick(['Whoa! Put me down!','Hey — I can fly!','Careful up there!','Airborne!']),{auto:true,ms:1600})} // a real drag cancels a pending wake-and-open
   const nx=clamp(d.sx+(e.clientX-d.x0),8,Math.max(8,vw-W-8)),ny=Math.min(0,d.sy+(e.clientY-d.y0));
   d.vx=d.vx*.55+((nx-S.x)/dt)*.45;d.vy=d.vy*.55+((ny-S.lift)/dt)*.45;
   S.x=nx;S.lift=ny;place();
@@ -1260,6 +1305,7 @@ RB=(function(){
   S.act='drag';if(stage)stage.release();place();
  }
  function onPointer(e){
+  if(S.mode==='drag'&&S.drag&&e.pointerType==='mouse'&&!(e.buttons&1)){endDrag(null,false);return} // the release happened where we could not hear it: let go and drop
   if(e.pointerType==='touch'||reduceNow)return; // fingers tap and drag; only a mouse cursor is glanced at
   const n=T();S.px=e.clientX;S.py=e.clientY;S.ptrT=n; // just remember where the pointer is; lookTick() decides when to glance
   if(n<S.giggleAt||S.mode!=='live'||S.act!=='idle'||S.chat||S.paused||AGENT.classList.contains('on'))return;
@@ -1332,6 +1378,8 @@ RB=(function(){
  char.addEventListener('pointermove',pm);
  char.addEventListener('pointerup',e=>endDrag(e,false));
  char.addEventListener('pointercancel',e=>endDrag(e,true));
+ addEventListener('pointerup',e=>{if(S.mode==='drag')endDrag(e,false)},true); // the button can come up anywhere on the page: still let go of the bot
+ addEventListener('pointercancel',e=>{if(S.mode==='drag')endDrag(e,true)},true);
  char.addEventListener('lostpointercapture',()=>{if(S.mode==='drag')endDrag(null,false)});
  addEventListener('blur',()=>{if(S.mode==='drag')endDrag(null,false)}); // alt-tab mid-drag: let go of the bot instead of freezing it in the air
  char.addEventListener('click',e=>{e.preventDefault();const own=ownPtr;ownPtr=false;if(own)return;touchBot(e.detail===0)}); // Enter/Space opens at once
@@ -1340,8 +1388,8 @@ RB=(function(){
  addEventListener('resize',()=>{measure();if(S.chat)S.dockX=vw>820?Math.max(8,vw-460-W-14):null;if(reduceNow){place();syncLow()}if(stage)stage.resize();placeBubble()},{passive:true});
  addEventListener('scroll',onScroll,{passive:true});
  addEventListener('pointermove',onPointer,{passive:true});
- document.addEventListener('click',e=>{const a=e.target.closest('#secs .acc');if(!a||S.chat||S.paused||reduceNow||S.low||S.mode!=='live')return;setTimeout(()=>{if(a.classList.contains('open')){setAct('jump',840)}},70)});
- try{const mq=matchMedia('(prefers-reduced-motion:reduce)');const onMq=()=>{reduceNow=mq.matches;if(reduceNow){stop();if(stage&&(S.mode==='drag'||S.mode==='fall'))stage.act('idle');if(S.mode==='drag'||S.mode==='fall'){S.mode='live';S.drag=null;char.classList.remove('rb-grab')}S.act='idle';S.lift=0;S.hide=null;S.wake=0;S.lean=0;if(zzz){zzz.classList.remove('on')}S.zzOn=false;el.classList.remove('rb-webgl');place();syncLow()}else{S.low=false;el.classList.remove('rb-low');if(stage)el.classList.add('rb-webgl');else loadStage();measure();place();start()}};if(mq.addEventListener)mq.addEventListener('change',onMq)}catch(_){}
+ document.addEventListener('click',e=>{const a=e.target.closest('#secs .acc');if(!a||S.chat||S.paused||reduceNow||S.low||S.mode!=='live'||S.act==='hide'||S.wake)return;setTimeout(()=>{if(a.classList.contains('open')&&S.act==='idle'&&S.mode==='live'){setAct('jump',840)}},70)});
+ try{const mq=matchMedia('(prefers-reduced-motion:reduce)');const onMq=()=>{reduceNow=mq.matches;if(reduceNow){stop();if(stage&&(S.mode==='drag'||S.mode==='fall'))stage.abort();if(S.mode==='drag'||S.mode==='fall'){S.mode='live';S.drag=null;char.classList.remove('rb-grab')}S.act='idle';S.lift=0;S.hide=null;S.wake=0;S.lean=0;if(zzz){zzz.classList.remove('on')}S.zzOn=false;el.classList.remove('rb-webgl');place();syncLow()}else{S.low=false;el.classList.remove('rb-low');if(stage)el.classList.add('rb-webgl');else loadStage();measure();place();start()}};if(mq.addEventListener)mq.addEventListener('change',onMq)}catch(_){}
  function boot(){
   S.lastY=scrollY;measure();
   if(reduceNow){S.act='idle';place();syncLow();setTimeout(greet,500);return}

@@ -40,15 +40,20 @@ companion** they can chat with about Ravi's services, projects, skills, experien
   pointer still interacts with it as below. When the pointer comes to rest the robot glances at it with one
   small, smoothed head turn (at most once per resting spot; a moving cursor is never chased) and its body never
   spins to follow the pointer.
-  It hops aside from buttons and links, pauses sitting when roaming is paused, points to the Contact section
+  It steps around the buttons and links in its band — the fixed "Guided tour" button included — and steps off any
+  control that scrolls under it, so it never parks on top of one and its walks are never cancelled. Roaming can be
+  paused (it sits while paused), it points to the Contact section
   (with a short tip when it won't cover the contact cards) and reacts to opened projects. Resting the cursor on
   the robot for a moment earns a wave (or a thumbs up) and a line of small talk, at most once every ~24 s. Press
-  and drag the robot to pick it up (it dangles and tilts with the drag); release it and it falls with gravity,
-  bounces, breaks into its 19 parts — which tumble, bounce, roll and knock into each other — and puts itself back
-  together with a short quip. Flick it sideways to throw it: it flies with the throw's momentum, bounces off the
+  and drag the robot to pick it up (it hangs from the pointer like it is airborne: arms and legs paddle, its torso
+  twists and it scans the ground below while tilting with the drag). Release it anywhere and it always falls with
+  gravity, bounces, breaks into its 19 parts — which tumble, bounce, roll and knock into each other — and puts
+  itself back together with a short quip (if the release happens outside the page, it is still let go and
+  dismantles as usual). Flick it sideways to throw it: it flies with the throw's momentum, bounces off the
   side of the viewport and the floor, shatters harder on impact, and every piece keeps drifting in the throw's
   direction. A plain click, tap, Enter or Space still opens the companion chat: a tap makes the bot lean back in
-  surprise for a moment, then the chat opens (tapping again mid-lean, or pressing Enter/Space, opens it at once).
+  surprise for a moment, then the chat opens (tapping again mid-lean, or pressing Enter/Space, opens it at once;
+  dragging it away during that lean turns the tap into a normal pick-up).
   While the chat is open on desktop the robot stays docked beside the chat box and keeps performing stationary
   actions there — waves, thumbs up, nods, shakes, punches, jumps, a dance, a think and a short doze — without
   walking around or wandering off; on phones the chat sheet covers it as before.
