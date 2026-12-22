@@ -412,6 +412,7 @@ body.pg #secs .sh,body.pg .nf h2{display:none}
 }
 /* ---------- companion robot ---------- */
 .rb{position:fixed;left:0;bottom:env(safe-area-inset-bottom,0px);z-index:22;width:93px;pointer-events:none;transform:translate3d(24px,0,0);will-change:transform}
+.rb.rb-perch{z-index:31} /* perched up on the surname in the hero (on phones that sits over the top bar) */
 .rb-char{position:relative;display:block;width:93px;height:111px;padding:0;margin:0;border:0;background:none;pointer-events:auto;cursor:grab;border-radius:10px;-webkit-tap-highlight-color:transparent;touch-action:none;-webkit-user-select:none;user-select:none}
 .rb-char.rb-grab{cursor:grabbing}
 .rb-zzz{position:absolute;left:62%;bottom:calc(100% - 10px);display:flex;gap:1px;align-items:flex-end;pointer-events:none;opacity:0;z-index:2;color:#16ad70;font-weight:800;font-size:10px;line-height:1;letter-spacing:.02em;text-shadow:0 1px 0 rgba(255,255,255,.55)}
@@ -421,6 +422,13 @@ body.pg #secs .sh,body.pg .nf h2{display:none}
 .rb-zzz.on i:nth-child(2){animation-delay:.32s;font-size:.82em}
 .rb-zzz.on i:nth-child(3){animation-delay:.64s;font-size:.68em}
 @keyframes rbZzz{0%{opacity:0;transform:translate(0,4px) scale(.7)}22%{opacity:1}70%{opacity:.9}100%{opacity:0;transform:translate(9px,-15px) scale(1.08)}}
+.rb-dizzy{position:absolute;left:50%;top:-15px;width:54px;height:30px;margin-left:-27px;pointer-events:none;opacity:0;z-index:2;transition:opacity .16s var(--ez)}
+.rb-dizzy.on{opacity:1}
+.rb-dz-o{position:absolute;left:50%;top:50%;width:0;height:0;animation:rbDizzy .95s linear infinite}
+.rb-dz-o span{position:absolute;left:0;top:0;width:0;height:0;transform:rotate(var(--a)) translateY(-12px)}
+.rb-dz-o svg{display:block;width:12px;height:12px;margin:-6px 0 0 -6px;fill:#f4b02a;stroke:#7a4a00;stroke-width:1.3;stroke-linejoin:round;filter:drop-shadow(0 1px 0 rgba(255,255,255,.7));animation:rbDizzyR .95s linear infinite}
+@keyframes rbDizzy{to{transform:rotate(360deg)}}
+@keyframes rbDizzyR{from{transform:rotate(0)}to{transform:rotate(-360deg)}}
 .rb-poster,.rb-canvas{position:absolute;left:50%;bottom:-13px;width:167px;height:140px;margin-left:-83.5px;pointer-events:none}
 .rb-poster{-webkit-user-drag:none;user-select:none;transition:opacity .3s var(--ez)}
 .rb-canvas{width:167px;height:140px;opacity:0;transition:opacity .32s var(--ez)}
@@ -459,6 +467,9 @@ body.rb-chat .rb{pointer-events:none}
 @media(max-width:820px){
  .rb{width:112px}
  .rb-zzz{font-size:13px;bottom:calc(100% - 16px);left:60%}
+ .rb-dizzy{top:-6px;width:66px;height:36px;margin-left:-33px}
+ .rb-dz-o span{transform:rotate(var(--a)) translateY(-15px)}
+ .rb-dz-o svg{width:15px;height:15px;margin:-7.5px 0 0 -7.5px}
  .rb-char{width:112px;height:150px}
  .rb-poster,.rb-canvas{bottom:-16px;width:225px;height:189px;margin-left:-112.5px}
  body.rb-chat .rb{opacity:0}
@@ -495,7 +506,7 @@ MARKUP = r"""
 <main id="main" tabindex="-1">
  <header class="hero" id="home">
   <div class="h-copy">
-   <h1>Ravi Dhiman</h1>
+   <h1>Ravi <span id="rbSurname">Dhiman</span></h1>
    <p class="role">I build <span id="ty"></span></p>
    <p class="lead">AI/ML and full-stack developer turning data into products people enjoy using. Explore my work, or ask my companion anything.</p>
    <div class="cta">
@@ -555,6 +566,7 @@ MARKUP = r"""
   <canvas class="rb-canvas" width="300" height="252" aria-hidden="true"></canvas>
  </button>
  <span class="rb-zzz" id="rbZzz" aria-hidden="true"><i>Z</i><i>z</i><i>z</i></span>
+ <span class="rb-dizzy" id="rbDizzy" aria-hidden="true"><span class="rb-dz-o"><span style="--a:0deg"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 2l2.5 6.3L21 9.5l-5 4.3 1.6 6.9L12 17.2l-5.6 3.5L8 13.8 3 9.5l6.5-1.2z"/></svg></span><span style="--a:120deg"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 2l2.5 6.3L21 9.5l-5 4.3 1.6 6.9L12 17.2l-5.6 3.5L8 13.8 3 9.5l6.5-1.2z"/></svg></span><span style="--a:240deg"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 2l2.5 6.3L21 9.5l-5 4.3 1.6 6.9L12 17.2l-5.6 3.5L8 13.8 3 9.5l6.5-1.2z"/></svg></span></span></span>
 </div>
 
 <div class="ov" id="modal" role="dialog" aria-modal="true" aria-label="Admin login"><div class="box"><h3>Admin login</h3><p>The admin dashboard needs the backend and its API. It is not connected in this preview, so no login is possible here.</p><button class="btn p" id="xModal" type="button">OK</button></div></div>
@@ -710,23 +722,26 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-agent]');i
 
 // ---- Robot companion: WebGL character, roaming, pointer look, drag-to-dismantle ----
 RB=(function(){
- const el=$('#rb'),char=$('#rbChar'),bubble=$('#rbBubble'),rbTxt=$('#rbTxt'),rbActs=$('#rbActs'),rbBX=$('#rbBX'),cv=char?char.querySelector('.rb-canvas'):null,zzz=$('#rbZzz');
+ const el=$('#rb'),char=$('#rbChar'),bubble=$('#rbBubble'),rbTxt=$('#rbTxt'),rbActs=$('#rbActs'),rbBX=$('#rbBX'),cv=char?char.querySelector('.rb-canvas'):null,zzz=$('#rbZzz'),dizzy=$('#rbDizzy');
  if(!el||!char||!cv)return null;
+ const dizzyOn=v=>{if(dizzy)dizzy.classList.toggle('on',!!v)};
  const foot=$('#main footer');
  const clamp=(v,a,b)=>v<a?a:v>b?b:v, rnd=(a,b)=>a+Math.random()*(b-a);
  const ease=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
  const T=()=>performance.now();
  const ASSET='/assets/companion/';
- const REBUILD_MS=1040, FALL_G=3000;
+ const REBUILD_MS=1040, FALL_G=3000, SIT_MS=1500, DIZZY_MS=2400;
  let W=59,K=.53,vw=innerWidth,raf=0,last=0,pausedTab=false,reduceNow=reduce,ownPtr=false;
  let stage=null,stageFailed=false;
- const S={x:12,lift:0,vy:0,vx:0,bounces:0,dir:1,face:1,act:'idle',actUntil:0,paused:false,chat:0,low:false,dockX:null,ent0:T(),mode:'live',
+ const S={x:12,lift:0,vy:0,vx:0,bounces:0,dir:1,face:1,act:'idle',actUntil:0,paused:false,chat:0,low:false,dockX:null,mode:'live',
   roamUntil:0,roamDir:1,roamSpeed:0,roamX0:0,roamDX:0,roamDur:0,roamT0:0,scrollUntil:0,nextActAt:T()+1400,lastAct:'',lookHold:0,lookTX:0,lookTY:0,headX:0,headY:0,px:-1,py:-1,ptrT:-1e9,aimT:-1,aimNext:0,nextHoverT:0,quip:0,wallAt:0,giggleAt:T()+12000,wake:0,wakeAt:0,ch:111,
   yawT:0,pitchT:0,rollT:0,lean:0,zzOn:false,hide:null,talkUntil:0,bubbleUntil:0,lastTip:-1e9,tips:{},curSec:'',pointed:0,pointT0:0,secCheck:0,obs:[],obsAt:0,stepAt:0,
-  bubbleAuto:false,lowAt:0,lastY:scrollY,deathT0:0,brokenAt:0,rebuildAt:0,drag:null,drags:0,dismantles:0,rebuilt:0,lastDeath:-1e9};
+  bubbleAuto:false,lowAt:0,lastY:scrollY,deathT0:0,brokenAt:0,rebuildAt:0,drag:null,drags:0,dismantles:0,rebuilt:0,lastDeath:-1e9,
+  ent:null,entBranch:'',welcome:false,nextLookAt:0};
  function measure(){W=el.offsetWidth||93;K=clamp(W/112,.28,1);S.ch=char.offsetHeight||111;vw=innerWidth;S.x=clamp(S.x,8,Math.max(8,vw-W-8));if(stage)stage.resize()} // K: motion scale (1 = phone, ~0.53 = small desktop bot)
  function place(){el.style.transform='translate3d('+S.x.toFixed(1)+'px,'+S.lift.toFixed(1)+'px,0)'}
- function setAct(a,ms){if(S.hide&&a!=='hide'){S.hide=null;S.lift=0;S.x=clamp(S.x,8,Math.max(8,vw-W-8))}S.wake=0;S.act=a;S.actUntil=ms?T()+ms:0;if(stage)stage.act(a)} // any new act cancels a pending wake-and-open and any in-flight hide
+ function cancelEnt(){if(!S.ent)return;S.ent=null;dizzyOn(false);if(stage)stage.perch(false)} // cancel the load-in routine (perched on the surname)
+ function setAct(a,ms){if(S.ent&&a!=='entrance'){cancelEnt();S.lift=0;S.x=clamp(S.x,8,Math.max(8,vw-W-8))}if(S.hide&&a!=='hide'){S.hide=null;S.lift=0;S.x=clamp(S.x,8,Math.max(8,vw-W-8))}S.wake=0;S.act=a;S.actUntil=ms?T()+ms:0;if(stage)stage.act(a)} // any new act cancels a pending wake-and-open, the perched load-in and any in-flight hide
 
  // ---- speech bubble ----
  function placeBubble(){
@@ -753,7 +768,7 @@ RB=(function(){
  const TIP={about:'Want to know more about me?',skills:'Curious about my tech stack?',projects:'Want a quick tour of my projects?',experience:"I can tell you about Ravi's internships.",education:"Need Ravi's education details?",research:'Ravi has a published research paper too.',contact:'Want to get in touch? I can point the way.'};
  function sectionTick(n){
   if(n<S.secCheck+300)return;S.secCheck=n;
-  if(S.chat||S.paused||n<S.scrollUntil+160)return; // wait until scrolling has settled
+  if(S.chat||S.paused||S.ent||n<S.scrollUntil+160)return; // wait until scrolling has settled (and never interrupt the load-in on the surname)
   let cur='';
   for(const e of document.querySelectorAll('#secs section')){const r=e.getBoundingClientRect();if(r.top<innerHeight*.6&&r.bottom>innerHeight*.28)cur=e.id}
   if(!cur)return;
@@ -815,7 +830,7 @@ RB=(function(){
   shadow.rotation.x=-Math.PI/2;shadow.position.y=.003;shadow.visible=false;scene.add(shadow);
   const root=new T3.Group(),lookG=new T3.Group();root.rotation.order='YXZ';root.add(lookG);scene.add(root);
   const AX=new T3.Vector3(1,0,0),AY=new T3.Vector3(0,1,0),AZ=new T3.Vector3(0,0,1),_q=new T3.Quaternion(),_ax=new T3.Vector3(),_v=new T3.Vector3();
-  let ready=false,model=null,mixer=null,clips={},actions={},cur=null,curName='',bones={},parts=[],phys='none',deathAt=0,bumpAt=0,rebuildT0=0,lastBump=0,napB=0,airB=0,airSL=1,airSR=-1,airTorsoQ=null;
+  let ready=false,model=null,mixer=null,clips={},actions={},cur=null,curName='',bones={},parts=[],phys='none',deathAt=0,bumpAt=0,rebuildT0=0,lastBump=0,napB=0,airB=0,airSL=1,airSR=-1,airTorsoQ=null,perched=false;
 
   function getAct(k){if(!clips[k])return null;let a=actions[k];if(!a){a=mixer.clipAction(clips[k]);actions[k]=a}return a}
   function fadeTo(k,o){
@@ -857,10 +872,10 @@ RB=(function(){
   function act(name){
    if(!ready||!mixer)return;
    if(phys==='scatter'||phys==='rebuild'||phys==='fall')return;
-   if(phys==='drag'){if(name==='drag')return;phys='normal';shadow.visible=true}
+   if(phys==='drag'){if(name==='drag')return;phys='normal';perched=false;shadow.visible=true}
    deathAt=0;
    switch(name){
-    case 'entrance':fadeTo('Jump',{once:true,fade:.1});break;
+    case 'entrance':fadeTo('Sitting',{once:true,fade:.2});break;
     case 'wave':fadeTo('Wave',{once:true,fade:.18});break;
     case 'happy':fadeTo('ThumbsUp',{once:true,fade:.14});break;
     case 'point':fadeTo('Wave',{once:true,fade:.2});break;
@@ -893,7 +908,8 @@ RB=(function(){
    cur=a;curName='Jump';
   }
   function release(){if(phys!=='drag')return;phys='fall';if(cur&&curName==='Jump')cur.paused=false}
-  function abort(){if(phys!=='drag'&&phys!=='fall')return;phys='normal';shadow.visible=true;airB=0;if(cur&&curName==='Jump')cur.paused=false;fadeTo('Idle',{fade:.15})}
+  function abort(){if(phys!=='drag'&&phys!=='fall')return;phys='normal';perched=false;shadow.visible=true;airB=0;if(cur&&curName==='Jump')cur.paused=false;fadeTo('Idle',{fade:.15})}
+  function perch(v){perched=!!v;el.classList.toggle('rb-perch',perched);if(phys==='normal')shadow.visible=!perched} // no floor shadow while sitting up on the surname
   function bump(){bumpAt=T()}
   function breakApart(power,drift){
    if(!ready||phys==='scatter'||phys==='rebuild')return;
@@ -990,7 +1006,7 @@ RB=(function(){
     if(pt.pivot){pt.pivot.visible=false;if(pt.pivot.parent)pt.pivot.parent.remove(pt.pivot)}
     if(pt.shadow)pt.shadow.visible=false;pt.body=null;
    }
-   phys='normal';shadow.visible=true;deathAt=0;airB=0;root.updateMatrixWorld(true);
+   phys='normal';perched=false;shadow.visible=true;deathAt=0;airB=0;root.updateMatrixWorld(true);
    fadeTo('Idle',{fade:.22});
   }
   function rebuildStep(n){
@@ -1033,6 +1049,11 @@ RB=(function(){
     if(bones.torso&&airTorsoQ){bones.torso.quaternion.copy(airTorsoQ);bones.torso.rotateOnWorldAxis(AY,s(t*6)*.13*az)}
     if(bones.head){bones.head.rotateOnWorldAxis(AX,.12*az);bones.head.rotateOnWorldAxis(AY,s(t*4.6)*.26*az)}
    }
+   if(S.act==='entrance'&&S.ent&&S.ent.phase==='dizzy'){ // vertigo: the head lolls in slow circles while the body sways
+    const t=n*.001;
+    if(bones.neck)bones.neck.rotateOnWorldAxis(AZ,Math.sin(t*7.5)*.2);
+    if(bones.head){bones.head.rotateOnWorldAxis(AY,Math.sin(t*6)*.5);bones.head.rotateOnWorldAxis(AZ,Math.sin(t*7.5+1)*.28)}
+   }
    root.rotation.y+=(S.yawT-root.rotation.y)*Math.min(1,dt*8);
    root.rotation.z+=(S.rollT-root.rotation.z)*Math.min(1,dt*10);
    lookG.rotation.x+=((S.pitchT-S.lean*.34)-lookG.rotation.x)*Math.min(1,dt*(S.lean>.02?11:6));
@@ -1043,7 +1064,7 @@ RB=(function(){
    }
    renderer.render(scene,camera);
   }
-  return {mount:mount,resize:resize,act:act,grab:grab,release:release,abort:abort,bump:bump,breakApart:breakApart,rebuild:rebuild,finishRebuild:finishRebuild,update:update,
+  return {mount:mount,resize:resize,act:act,grab:grab,release:release,abort:abort,perch:perch,bump:bump,breakApart:breakApart,rebuild:rebuild,finishRebuild:finishRebuild,update:update,
    get phys(){return phys},get clip(){return curName},get tris(){return renderer.info.render.triangles},get parts(){return parts.length}};
  }
  // ---- roaming, scrolling, idle actions ----
@@ -1081,6 +1102,62 @@ RB=(function(){
   const minX=8,maxX=Math.max(8,vw-W-8),segs=trackSegs(obs);
   if(!segs.length)return side<0?minX:maxX;
   return side<0?segs[0][0]:segs[segs.length-1][1];
+ }
+ // ---- load-in routine: the bot sits on the surname, then (at random) either gets dizzy or walks off the edge of the name,
+ // falls to the floor, breaks into its parts and puts itself back together before roaming normally ----
+ function surnameRect(){
+  let s=document.getElementById('rbSurname');
+  if(!s){ // the content layer rewrites the heading text now and then: re-wrap the last word (the surname) so the bot always has its seat
+   const h=document.querySelector('.hero h1')||document.querySelector('h1');if(!h)return null;
+   const m=String(h.textContent||'').match(/^(.*\S)\s+(\S+)\s*$/);if(!m)return null;
+   s=document.createElement('span');s.id='rbSurname';s.textContent=m[2];h.textContent=m[1]+' ';h.appendChild(s);
+  }
+  const r=s.getBoundingClientRect();return r.width>4&&r.height>4?r:null;
+ }
+ function startEntrance(){
+  const sn=surnameRect();if(!sn)return false;
+  S.ent={phase:'sit',t0:T(),branch:'',side:0,x0:0,x1:0,dur:0};
+  S.entBranch='';S.x=clamp(sn.left+sn.width/2-W/2,8,Math.max(8,vw-W-8));S.lift=clamp(sn.top-innerHeight,6+S.ch-innerHeight,-6);place();
+  setAct('entrance',0);if(stage){stage.act('entrance');stage.perch(true)}
+  return true;
+ }
+ function entFall(n,side,vx){
+  cancelEnt();S.mode='fall';S.vy=-90;S.vx=(side||1)*vx;S.bounces=0;S.wallAt=0;S.face=side<0?-1:1;S.lift=Math.min(S.lift,0);
+  if(stage){stage.perch(false);stage.grab();stage.release()} // falling clip + flailing limbs on the way down
+  place();
+ }
+ function entTick(n){
+  const e=S.ent;if(!e){setAct('idle');return}
+  const sn=surnameRect(),minX=8,maxX=Math.max(8,vw-W-8);
+  if(e.phase==='sit'||e.phase==='dizzy'||e.phase==='walk'){
+   if(sn){S.lift=clamp(sn.top-innerHeight,6+S.ch-innerHeight,-6);if(e.phase!=='walk')S.x=clamp(sn.left+sn.width/2-W/2,minX,maxX)} // rides the surname top through scrolls and resizes
+   place();
+  }
+  if(e.phase==='sit'){
+   const rdy=stageFailed||(stage&&stage.phys!=='none')||n-e.t0>6500; // wait for the 3D bot to arrive (or give up waiting) before starting the sitting beat
+   if(rdy&&!e.armed&&n-e.t0<6500){e.armed=true;e.t0=n}
+   if(n-e.t0>=SIT_MS&&rdy){
+    e.branch=e.branch||(Math.random()<.5?'dizzy':'walk');S.entBranch=e.branch;e.t0=n;
+    if(e.branch==='dizzy'){e.phase='dizzy';dizzyOn(true);if(stage)stage.act('sit')}
+    else{
+     e.phase='walk';e.side=Math.random()<.5?-1:1;S.face=e.side;e.x0=S.x;
+     e.x1=clamp(sn?(e.side>0?sn.right-W*.3:sn.left-W*.7):S.x,minX,maxX); // walks until most of it hangs over the end of the name
+     e.dur=clamp(Math.abs(e.x1-e.x0)/(150*K+30)*1000,650,2800);
+     if(stage)stage.act('walk');
+    }
+   }
+   return;
+  }
+  if(e.phase==='dizzy'){
+   if(n-e.t0>=DIZZY_MS)entFall(n,Math.random()<.5?-1:1,rnd(70,140)); // topples off sideways, still dizzy
+   return;
+  }
+  if(e.phase==='walk'){
+   const p=clamp((n-e.t0)/Math.max(1,e.dur),0,1);S.x=e.x0+(e.x1-e.x0)*ease(p);place();
+   if(p>=1)entFall(n,e.side,rnd(120,210)); // steps past the edge of the surname and drops
+   return;
+  }
+  entFall(n,1,90);
  }
  function beginWalk(to,n,speed){
   S.roamX0=S.x;S.roamDX=to-S.x;S.roamDur=Math.max(60,Math.abs(S.roamDX)/speed*1000);S.roamT0=n;S.roamUntil=n+S.roamDur;S.dir=S.roamDX>0?1:-1;
@@ -1147,7 +1224,7 @@ RB=(function(){
  function steer(n,dt){
   const minX=8,maxX=Math.max(8,vw-W-8);
   if(S.mode!=='live')return;
-  if(S.act!=='hide'){S.lift=0;if(S.x<minX)S.x=minX;else if(S.x>maxX)S.x=maxX} // never left off-screen or hanging in mid-air outside a hide
+  if(S.act!=='hide'&&S.act!=='entrance'){S.lift=0;if(S.x<minX)S.x=minX;else if(S.x>maxX)S.x=maxX} // never left off-screen or hanging in mid-air outside a hide or the perched load-in
   if(S.chat||S.low){
    if(S.chat&&S.dockX!=null&&vw>820&&!S.paused){const tx=clamp(S.dockX,minX,maxX);S.x+=(tx-S.x)*Math.min(1,dt*5);if(Math.abs(tx-S.x)<.6)S.x=tx}
    place();return
@@ -1179,8 +1256,10 @@ RB=(function(){
   }
  }
  function rebuilt(n){
-  S.mode='live';S.rebuilt++;S.act='idle';S.actUntil=0;S.nextActAt=n+rnd(600,1300);S.lookHold=0;S.roamUntil=0;S.scrollUntil=0;
+  S.mode='live';S.rebuilt++;S.act='idle';S.actUntil=0;S.nextActAt=n+rnd(600,1300);S.lookHold=0;S.roamUntil=0;S.scrollUntil=0;S.nextLookAt=n+rnd(2400,5200);
+  cancelEnt();
   if(stage)stage.finishRebuild();
+  if(S.welcome){S.welcome=false;if(!S.chat&&!S.low)greetShow();return} // first visit: the welcome comes once the bot is back on its feet
   if(!S.chat&&S.dismantles<=4&&!AGENT.classList.contains('on'))say(pick(['Good as new!','Right. Where was I?','Back in one piece!']),{auto:true,ms:2600});
  }
  function simulate(n,dt){
@@ -1205,9 +1284,9 @@ RB=(function(){
   if(!live)return;
   // tapped: the lean-back is over, open the chat
   if(S.wake===1&&n>=S.wakeAt){S.wake=0;openChatClick();return}
+  if(S.act==='entrance'){entTick(n);return}
   if(S.act==='hide'){hideTick(n);return}
   if(S.act==='walk'&&n>S.roamUntil){setAct('idle');S.nextActAt=n+rnd(200,700);return}
-  if(S.act==='entrance'&&n>S.ent0+920){setAct('idle');S.nextActAt=n+800;return}
   if(S.act==='nap'&&S.actUntil&&n>S.actUntil){setAct('standing',420);S.nextActAt=n+700;return} // a doze on its own: wake up, carry on
   if(S.act==='sit'&&S.actUntil&&n>S.actUntil){S.actUntil=0;setAct('standing',520);S.nextActAt=n+600;return}
   if(S.act!=='idle'&&S.act!=='walk'&&S.act!=='entrance'&&S.act!=='sit'&&S.act!=='nap'&&S.act!=='hide'&&S.actUntil&&n>S.actUntil){setAct(S.paused?'sit':'idle');S.nextActAt=n+(S.chat?rnd(700,1500):rnd(250,850));return}
@@ -1223,28 +1302,33 @@ RB=(function(){
    const i=S.quip++,wave=i%3!==2;setAct(wave?'wave':'thumbs',1750);
    say(HOVER_QUIPS[i%HOVER_QUIPS.length],{auto:true,ms:4800});
   }
-  // Glance at where the pointer came to rest: one smooth head turn for a resting cursor, never a chase.
-  if(calm&&S.px>=0&&n-S.ptrT>260){ // only a pointer that has come to rest is looked at
-   if(S.aimT!==S.ptrT&&n>=S.aimNext){ // once per resting spot, and never more than once every 1.3 s
-    S.aimT=S.ptrT;S.aimNext=n+1300;
+  // Head turns are occasional, never a constant swivel: every few seconds the bot either glances at a cursor that has come to rest
+  // or looks off to a random side, holds it for a moment, then faces front again. In between, the head stays still.
+  if(calm&&n>=S.nextLookAt){
+   if(S.px>=0&&n-S.ptrT>850&&S.aimT!==S.ptrT&&Math.random()<.6){
+    S.aimT=S.ptrT;
     S.lookTX=clamp((S.px-(S.x+W*.5))/(260*K+46),-1,1);
     S.lookTY=clamp((S.py-(innerHeight-S.ch*.56))/(215*K+40),-1,1);
+   }else{
+    const sd=Math.random()<.5?-1:1,m=Math.random();S.aimT=S.ptrT;S.lookTX=sd*(.4+m*.45);S.lookTY=-.26+m*.35;
    }
-   if(S.aimT===S.ptrT)S.lookHold=n+2100; // it is still resting where we glanced: keep watching it
+   S.lookHold=n+rnd(1100,1700);S.nextLookAt=S.lookHold+rnd(3600,7200);
   }
   const glance=calm&&n<S.lookHold;
-  let lx=0,ly=0,base=0;
-  if(S.act==='walk'||(S.act==='hide'&&S.hide&&(S.hide.phase==='toEdge'||S.hide.phase==='out')))base=S.face*1.08;
-  if(S.act==='point'){lx=.85;ly=-.55;base=.35}
+  let lx=0,ly=0,yaw=0;
+  if(S.act==='walk'||(S.act==='hide'&&S.hide&&(S.hide.phase==='toEdge'||S.hide.phase==='out'))||(S.act==='entrance'&&S.ent&&S.ent.phase==='walk'))yaw=S.face*1.08; // the body turns toward where it walks; the head stays forward
+  if(S.act==='point'){lx=.85;ly=-.55;yaw=.35}
   else if(glance){lx=S.lookTX;ly=S.lookTY}
   else if(S.act==='think'&&live){lx=-.5;ly=-.4}
+  else if(S.act==='entrance'&&S.ent&&S.ent.phase==='dizzy'){lx=Math.sin(n*.0075)*.5;ly=-.15}
   const leanTo=S.act==='lean'?1:0;S.lean+=(leanTo-S.lean)*Math.min(1,dt*(leanTo?13:5.5)); // startled lean-back on tap; 0 otherwise
   const k=Math.min(1,dt*(glance?4.2:3.4));
   S.headX+=(clamp(lx,-1,1)-S.headX)*k;S.headY+=(clamp(ly,-1,1)-S.headY)*k;
-  S.yawT=S.chat?0:clamp(base,-1.45,1.45); // the body only turns to face where it walks (or points); the pointer never spins it
+  S.yawT=S.chat?0:clamp(yaw,-1.45,1.45); // the body only turns to face where it walks (or points); the pointer never spins it
   S.pitchT=S.chat?0:(S.act==='think'?-.04:S.headY*.075);
   if(S.mode==='drag')S.rollT=clamp(-(S.drag?S.drag.vx:0)*.00038,-.26,.26)+Math.sin(n*.006)*.025;
   else if(S.mode==='fall')S.rollT=clamp(-S.vx*.00026,-.3,.3);
+  else if(S.act==='entrance'&&S.ent&&S.ent.phase==='dizzy')S.rollT=Math.sin(n*.0085)*.13;
   else S.rollT=0;
  }
  function frame(ts){
@@ -1276,6 +1360,7 @@ RB=(function(){
  function pd(e){
   if(e.pointerType==='mouse'&&e.button!==0)return;
   if(!canGrab())return;
+  if(S.ent)cancelEnt(); // grabbing it off the surname simply picks it up from where it sits
   S.drag={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,sx:S.x,sy:S.lift,moved:false,t0:T(),lt:T(),vx:0,vy:0};
   S.mode='drag';S.roamUntil=0;S.scrollUntil=0;S.lookHold=0;S.hide=null;S.drags++;
   ownPtr=true;try{char.setPointerCapture(e.pointerId)}catch(_){}
@@ -1321,7 +1406,7 @@ RB=(function(){
  }
 
  // ---- chat hooks ----
- function onChatOpen(){S.chat=1;S.wake=0;S.hide=null;S.lift=0;S.x=clamp(S.x,8,Math.max(8,vw-W-8));document.body.classList.add('rb-chat');hideBubble();S.low=false;el.classList.remove('rb-low');S.roamUntil=0;S.scrollUntil=0;S.lookHold=0;S.nextActAt=T()+1600;if(reduceNow)return;setAct('happy',900);S.dockX=vw>820?Math.max(8,vw-460-W-14):null}
+ function onChatOpen(){S.chat=1;S.wake=0;S.hide=null;if(S.ent){cancelEnt();if(S.act==='entrance'){S.act='idle';if(stage)stage.act('idle')}}S.lift=0;S.x=clamp(S.x,8,Math.max(8,vw-W-8));document.body.classList.add('rb-chat');hideBubble();S.low=false;el.classList.remove('rb-low');S.roamUntil=0;S.scrollUntil=0;S.lookHold=0;S.nextActAt=T()+1600;if(reduceNow)return;setAct('happy',900);S.dockX=vw>820?Math.max(8,vw-460-W-14):null}
  function onChatClose(){if(!S.chat)return;S.chat=0;document.body.classList.remove('rb-chat');S.dockX=null;S.scrollUntil=0;if(!reduceNow)setAct('wave',1600)}
  function onChatMin(){S.chat=0;document.body.classList.remove('rb-chat');S.dockX=null;if(reduceNow)return;setAct('happy',900);setTimeout(()=>{if(!S.chat&&!AGENT.classList.contains('on'))say("I'll be right here if you need me.",{ms:6000,acts:[{label:'Resume chat',pri:true,act:openAgent}]})},1400)}
  function onThink(){if(reduceNow)return;S.talkUntil=0;setAct('think',30000)}
@@ -1339,11 +1424,14 @@ RB=(function(){
  }
 
  // ---- welcome ----
- function greet(){
-  if(S.chat||S.low)return;
+ function greetCheck(){ // once per ~20 hours: remember that this visit has been greeted
   let seen=0;try{seen=+(localStorage.getItem('rd_rb_hello')||0)}catch(_){}
-  if(Date.now()-seen<20*3600*1000)return;
+  if(Date.now()-seen<20*3600*1000)return false;
   try{localStorage.setItem('rd_rb_hello',String(Date.now()))}catch(_){}
+  return true;
+ }
+ function greetShow(){
+  if(S.chat||S.low)return;
   if(!reduceNow)setAct('wave',2800);
   say("Hey there! I'm Ravi's little AI assistant. Want to explore his projects, skills or experience?",{auto:true,ms:16000,acts:[
    {label:'Projects',pri:true,q:AG_ASK.projects,topic:'projects'},
@@ -1360,7 +1448,7 @@ RB=(function(){
   try{stage=makeStage()}catch(_){return failStage()}
   let loader;try{loader=new window.THREE.GLTFLoader()}catch(_){return failStage()}
   loader.load(ASSET+'robot.glb',function(g){
-   try{stage.mount(g);measure();stage.resize();if(!reduceNow){stage.act(S.act==='drag'?'idle':S.act);el.classList.add('rb-webgl')}}catch(_){failStage()}
+   try{stage.mount(g);measure();stage.resize();if(!reduceNow){const a=S.act==='drag'?'idle':S.act;stage.act(a==='entrance'?(S.ent&&S.ent.phase==='walk'?'walk':'entrance'):a);if(S.act==='entrance'&&S.ent)stage.perch(true);el.classList.add('rb-webgl')}}catch(_){failStage()}
   },undefined,failStage);
  }
  function loadStage(){
@@ -1389,11 +1477,13 @@ RB=(function(){
  addEventListener('scroll',onScroll,{passive:true});
  addEventListener('pointermove',onPointer,{passive:true});
  document.addEventListener('click',e=>{const a=e.target.closest('#secs .acc');if(!a||S.chat||S.paused||reduceNow||S.low||S.mode!=='live'||S.act==='hide'||S.wake)return;setTimeout(()=>{if(a.classList.contains('open')&&S.act==='idle'&&S.mode==='live'){setAct('jump',840)}},70)});
- try{const mq=matchMedia('(prefers-reduced-motion:reduce)');const onMq=()=>{reduceNow=mq.matches;if(reduceNow){stop();if(stage&&(S.mode==='drag'||S.mode==='fall'))stage.abort();if(S.mode==='drag'||S.mode==='fall'){S.mode='live';S.drag=null;char.classList.remove('rb-grab')}S.act='idle';S.lift=0;S.hide=null;S.wake=0;S.lean=0;if(zzz){zzz.classList.remove('on')}S.zzOn=false;el.classList.remove('rb-webgl');place();syncLow()}else{S.low=false;el.classList.remove('rb-low');if(stage)el.classList.add('rb-webgl');else loadStage();measure();place();start()}};if(mq.addEventListener)mq.addEventListener('change',onMq)}catch(_){}
+ try{const mq=matchMedia('(prefers-reduced-motion:reduce)');const onMq=()=>{reduceNow=mq.matches;if(reduceNow){stop();if(stage&&(S.mode==='drag'||S.mode==='fall'))stage.abort();if(S.mode==='drag'||S.mode==='fall'){S.mode='live';S.drag=null;char.classList.remove('rb-grab')}if(S.ent){cancelEnt();if(stage)stage.act('idle')}S.act='idle';S.lift=0;S.hide=null;S.wake=0;S.lean=0;if(zzz){zzz.classList.remove('on')}S.zzOn=false;el.classList.remove('rb-webgl');place();syncLow()}else{S.low=false;el.classList.remove('rb-low');if(stage)el.classList.add('rb-webgl');else loadStage();measure();place();start()}};if(mq.addEventListener)mq.addEventListener('change',onMq)}catch(_){}
  function boot(){
   S.lastY=scrollY;measure();
-  if(reduceNow){S.act='idle';place();syncLow();setTimeout(greet,500);return}
-  S.x=clamp(vw*.05,8,Math.max(8,vw-W-8));place();S.ent0=T();setAct('entrance',920);start();setTimeout(greet,980);loadStage();
+  if(reduceNow){S.act='idle';place();syncLow();setTimeout(()=>{if(greetCheck())greetShow()},500);return}
+  S.welcome=greetCheck();S.nextLookAt=T()+rnd(2500,5000);
+  if(!startEntrance()){S.x=clamp(vw*.05,8,Math.max(8,vw-W-8));place();setAct('idle',0);S.nextActAt=T()+rnd(700,1300);setTimeout(()=>{if(S.welcome){S.welcome=false;greetShow()}},900)}
+  start();loadStage();
  }
  setTimeout(boot,0);
  return {onChatOpen,onChatClose,onChatMin,onThink,onAnswer,togglePause,setAct,say,hideBubble,get state(){return S},get el(){return el},get ready(){return !!(stage&&stage.phys!=='none')},get info(){return stage?{phys:stage.phys,clip:stage.clip,parts:stage.parts,tris:stage.tris}:null}};

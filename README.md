@@ -29,17 +29,22 @@ companion** they can chat with about Ravi's services, projects, skills, experien
   `assets/companion/`. The libraries and the model load lazily after the page is idle, and a static poster
   render stands in until they are ready, when scripts/WebGL are unavailable, or under `prefers-reduced-motion`.
   On desktop the robot itself is 100 px tall (a 93×111 px button box over a 167×140 px canvas rendered at 3×);
-  on phones it is slightly bigger (112×150 px box, 225×189 px canvas) for a comfortable touch target. It enters, jumps, waves and greets
-  first-time visitors once per ~20 hours, then stays on screen for the whole visit — the very bottom of the page
-  included — roaming the bottom band with all 14 animation clips: idle sway, walk, wave, thumbs up, nod yes, shake
+  on phones it is slightly bigger (112×150 px box, 225×189 px canvas) for a comfortable touch target. On every
+  page load it first sits on the surname in the hero heading. After a short sit, one of two things happens, picked
+  at random each time: either a vertigo sign (three stars circling above its head) appears while it sways and its
+  head lolls, or it stands up and walks along the name to one end (left or right at random) and tips off the edge.
+  Either way it falls to the ground, bounces, breaks into its parts and puts itself back together, then jumps,
+  waves and greets first-time visitors once per ~20 hours and stays on screen for the whole visit — the very bottom
+  of the page included — roaming the bottom band with all 14 animation clips: idle sway, walk, wave, thumbs up, nod yes, shake
   no, punch, jump, dance, a short doze, sit and stand back up, think, and an occasional death pratfall. During a
   doze a little floating "Zzz" drifts up above its head. Every so often it plays hide-and-seek with the screen
   edge: it walks to whichever side it is nearest to at that moment, waves goodbye, slips behind that edge, then
   jumps back in from the opposite side, waves hello and carries on. Scrolling never makes it run off or drop an
   action in progress: it keeps doing its thing (section tips simply wait for scrolling to settle), while the
-  pointer still interacts with it as below. When the pointer comes to rest the robot glances at it with one
-  small, smoothed head turn (at most once per resting spot; a moving cursor is never chased) and its body never
-  spins to follow the pointer.
+  pointer still interacts with it as below. Its head stays still most of the time and turns only occasionally:
+  every few seconds it takes one small, smoothed glance — at a cursor that has come to rest, or off to a random
+  side — holds it for a moment, then faces front again. A moving cursor is never chased and its body never spins
+  to follow the pointer.
   It steps around the buttons and links in its band — the fixed "Guided tour" button included — and steps off any
   control that scrolls under it, so it never parks on top of one and its walks are never cancelled. Roaming can be
   paused (it sits while paused), it points to the Contact section
