@@ -30,10 +30,9 @@ companion** they can chat with about Ravi's services, projects, skills, experien
   render stands in until they are ready, when scripts/WebGL are unavailable, or under `prefers-reduced-motion`.
   On desktop the robot itself is 100 px tall (a 93×111 px button box over a 167×140 px canvas rendered at 3×);
   on phones it is slightly bigger (112×150 px box, 225×189 px canvas) for a comfortable touch target. On every
-  page load it first sits on the surname in the hero heading. After a short sit, one of two things happens, picked
-  at random each time: either a vertigo sign (three stars circling above its head) appears while it sways and its
-  head lolls, or it stands up and walks along the name to one end (left or right at random) and tips off the edge.
-  Either way it falls to the ground, bounces, breaks into its parts and puts itself back together, then jumps,
+  page load it first sits on the letter "m" of "Dhiman" in the hero heading with its legs dangling in front of
+  the letter and waves hello while seated. It then stands up, walks along the name in one direction only, toward
+  the final "n", and steps off the end. It falls to the ground, bounces, breaks into its parts and puts itself back together, then jumps,
   waves and greets first-time visitors once per ~20 hours and stays on screen for the whole visit — the very bottom
   of the page included — roaming the bottom band with all 14 animation clips: idle sway, walk, wave, thumbs up, nod yes, shake
   no, punch, jump, dance, a short doze, sit and stand back up, think, and an occasional death pratfall. During a

@@ -322,13 +322,6 @@ body.pg #secs .sh,body.pg .nf h2{display:none}
 .rb-zzz.on i:nth-child(2){animation-delay:.32s;font-size:.82em}
 .rb-zzz.on i:nth-child(3){animation-delay:.64s;font-size:.68em}
 @keyframes rbZzz{0%{opacity:0;transform:translate(0,4px) scale(.7)}22%{opacity:1}70%{opacity:.9}100%{opacity:0;transform:translate(9px,-15px) scale(1.08)}}
-.rb-dizzy{position:absolute;left:50%;top:-15px;width:54px;height:30px;margin-left:-27px;pointer-events:none;opacity:0;z-index:2;transition:opacity .16s var(--ez)}
-.rb-dizzy.on{opacity:1}
-.rb-dz-o{position:absolute;left:50%;top:50%;width:0;height:0;animation:rbDizzy .95s linear infinite}
-.rb-dz-o span{position:absolute;left:0;top:0;width:0;height:0;transform:rotate(var(--a)) translateY(-12px)}
-.rb-dz-o svg{display:block;width:12px;height:12px;margin:-6px 0 0 -6px;fill:#f4b02a;stroke:#7a4a00;stroke-width:1.3;stroke-linejoin:round;filter:drop-shadow(0 1px 0 rgba(255,255,255,.7));animation:rbDizzyR .95s linear infinite}
-@keyframes rbDizzy{to{transform:rotate(360deg)}}
-@keyframes rbDizzyR{from{transform:rotate(0)}to{transform:rotate(-360deg)}}
 .rb-poster,.rb-canvas{position:absolute;left:50%;bottom:-13px;width:167px;height:140px;margin-left:-83.5px;pointer-events:none}
 .rb-poster{-webkit-user-drag:none;user-select:none;transition:opacity .3s var(--ez)}
 .rb-canvas{width:167px;height:140px;opacity:0;transition:opacity .32s var(--ez)}
@@ -367,9 +360,6 @@ body.rb-chat .rb{pointer-events:none}
 @media(max-width:820px){
  .rb{width:112px}
  .rb-zzz{font-size:13px;bottom:calc(100% - 16px);left:60%}
- .rb-dizzy{top:-6px;width:66px;height:36px;margin-left:-33px}
- .rb-dz-o span{transform:rotate(var(--a)) translateY(-15px)}
- .rb-dz-o svg{width:15px;height:15px;margin:-7.5px 0 0 -7.5px}
  .rb-char{width:112px;height:150px}
  .rb-poster,.rb-canvas{bottom:-16px;width:225px;height:189px;margin-left:-112.5px}
  body.rb-chat .rb{opacity:0}
@@ -465,7 +455,6 @@ body.rb-chat .rb{pointer-events:none}
   <canvas class="rb-canvas" width="300" height="252" aria-hidden="true"></canvas>
  </button>
  <span class="rb-zzz" id="rbZzz" aria-hidden="true"><i>Z</i><i>z</i><i>z</i></span>
- <span class="rb-dizzy" id="rbDizzy" aria-hidden="true"><span class="rb-dz-o"><span style="--a:0deg"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 2l2.5 6.3L21 9.5l-5 4.3 1.6 6.9L12 17.2l-5.6 3.5L8 13.8 3 9.5l6.5-1.2z"/></svg></span><span style="--a:120deg"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 2l2.5 6.3L21 9.5l-5 4.3 1.6 6.9L12 17.2l-5.6 3.5L8 13.8 3 9.5l6.5-1.2z"/></svg></span><span style="--a:240deg"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 2l2.5 6.3L21 9.5l-5 4.3 1.6 6.9L12 17.2l-5.6 3.5L8 13.8 3 9.5l6.5-1.2z"/></svg></span></span></span>
 </div>
 
 <div class="ov" id="modal" role="dialog" aria-modal="true" aria-label="Admin login"><div class="box"><h3>Admin login</h3><p>The admin dashboard needs the backend and its API. It is not connected in this preview, so no login is possible here.</p><button class="btn p" id="xModal" type="button">OK</button></div></div>
@@ -721,25 +710,24 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-agent]');i
 
 // ---- Robot companion: WebGL character, roaming, pointer look, drag-to-dismantle ----
 RB=(function(){
- const el=$('#rb'),char=$('#rbChar'),bubble=$('#rbBubble'),rbTxt=$('#rbTxt'),rbActs=$('#rbActs'),rbBX=$('#rbBX'),cv=char?char.querySelector('.rb-canvas'):null,zzz=$('#rbZzz'),dizzy=$('#rbDizzy');
+ const el=$('#rb'),char=$('#rbChar'),bubble=$('#rbBubble'),rbTxt=$('#rbTxt'),rbActs=$('#rbActs'),rbBX=$('#rbBX'),cv=char?char.querySelector('.rb-canvas'):null,zzz=$('#rbZzz');
  if(!el||!char||!cv)return null;
- const dizzyOn=v=>{if(dizzy)dizzy.classList.toggle('on',!!v)};
  const foot=$('#main footer');
  const clamp=(v,a,b)=>v<a?a:v>b?b:v, rnd=(a,b)=>a+Math.random()*(b-a);
  const ease=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
  const T=()=>performance.now();
  const ASSET='/assets/companion/';
- const REBUILD_MS=1040, FALL_G=3000, SIT_MS=1500, DIZZY_MS=2400;
+ const REBUILD_MS=1040, FALL_G=3000, SIT_MS=2100, STAND_MS=520;
  let W=59,K=.53,vw=innerWidth,raf=0,last=0,pausedTab=false,reduceNow=reduce,ownPtr=false;
  let stage=null,stageFailed=false;
  const S={x:12,lift:0,vy:0,vx:0,bounces:0,dir:1,face:1,act:'idle',actUntil:0,paused:false,chat:0,low:false,dockX:null,mode:'live',
   roamUntil:0,roamDir:1,roamSpeed:0,roamX0:0,roamDX:0,roamDur:0,roamT0:0,scrollUntil:0,nextActAt:T()+1400,lastAct:'',lookHold:0,lookTX:0,lookTY:0,headX:0,headY:0,px:-1,py:-1,ptrT:-1e9,aimT:-1,aimNext:0,nextHoverT:0,quip:0,wallAt:0,giggleAt:T()+12000,wake:0,wakeAt:0,ch:111,
   yawT:0,pitchT:0,rollT:0,lean:0,zzOn:false,hide:null,talkUntil:0,bubbleUntil:0,lastTip:-1e9,tips:{},curSec:'',pointed:0,pointT0:0,secCheck:0,obs:[],obsAt:0,stepAt:0,
   bubbleAuto:false,lowAt:0,lastY:scrollY,deathT0:0,brokenAt:0,rebuildAt:0,drag:null,drags:0,dismantles:0,rebuilt:0,lastDeath:-1e9,
-  ent:null,entBranch:'',welcome:false,nextLookAt:0};
+  ent:null,welcome:false,nextLookAt:0};
  function measure(){W=el.offsetWidth||93;K=clamp(W/112,.28,1);S.ch=char.offsetHeight||111;vw=innerWidth;S.x=clamp(S.x,8,Math.max(8,vw-W-8));if(stage)stage.resize()} // K: motion scale (1 = phone, ~0.53 = small desktop bot)
  function place(){el.style.transform='translate3d('+S.x.toFixed(1)+'px,'+S.lift.toFixed(1)+'px,0)'}
- function cancelEnt(){if(!S.ent)return;S.ent=null;dizzyOn(false);if(stage)stage.perch(false)} // cancel the load-in routine (perched on the surname)
+ function cancelEnt(){if(!S.ent)return;S.ent=null;if(stage)stage.perch(false)} // cancel the load-in routine (perched on the surname)
  function setAct(a,ms){if(S.ent&&a!=='entrance'){cancelEnt();S.lift=0;S.x=clamp(S.x,8,Math.max(8,vw-W-8))}if(S.hide&&a!=='hide'){S.hide=null;S.lift=0;S.x=clamp(S.x,8,Math.max(8,vw-W-8))}S.wake=0;S.act=a;S.actUntil=ms?T()+ms:0;if(stage)stage.act(a)} // any new act cancels a pending wake-and-open, the perched load-in and any in-flight hide
 
  // ---- speech bubble ----
@@ -848,7 +836,7 @@ RB=(function(){
    model.scale.setScalar(s);model.position.set(-c.x*s,-box.min.y*s,-c.z*s);model.updateMatrixWorld(true);
    // re-colour every mesh with the emerald PBR palette; capture rest pose + visual centre for dismantling
    model.traverse(o=>{
-    if(o.isBone){const n=o.name;if(n==='Neck')bones.neck=o;else if(n==='Head')bones.head=o;else if(n==='UpperArm.L')bones.armL=o;else if(n==='UpperArm.R')bones.armR=o;else if(n==='LowerArm.L')bones.foreL=o;else if(n==='LowerArm.R')bones.foreR=o;else if(n==='UpperLeg.L')bones.thighL=o;else if(n==='UpperLeg.R')bones.thighR=o;else if(n==='LowerLeg.L')bones.shinL=o;else if(n==='LowerLeg.R')bones.shinR=o;else if(n==='Torso')bones.torso=o;return}
+    if(o.isBone){const n=o.name.replace(/\./g,'');if(n==='Neck')bones.neck=o;else if(n==='Head')bones.head=o;else if(n==='UpperArmL')bones.armL=o;else if(n==='UpperArmR')bones.armR=o;else if(n==='LowerArmL')bones.foreL=o;else if(n==='LowerArmR')bones.foreR=o;else if(n==='UpperLegL')bones.thighL=o;else if(n==='UpperLegR')bones.thighR=o;else if(n==='LowerLegL')bones.shinL=o;else if(n==='LowerLegR')bones.shinR=o;else if(n==='Torso'||n==='Torso_1')bones.torso=o;return} // GLTFLoader strips dots from bone names (UpperArm.R -> UpperArmR)
     if(!o.isMesh)return;
     const src=Array.isArray(o.material)?o.material:[o.material];
     const conv=m=>{const b=(MAT[m&&m.name]||MAT.Main).clone();if(o.isSkinnedMesh)b.skinning=true;return b};
@@ -1048,10 +1036,10 @@ RB=(function(){
     if(bones.torso&&airTorsoQ){bones.torso.quaternion.copy(airTorsoQ);bones.torso.rotateOnWorldAxis(AY,s(t*6)*.13*az)}
     if(bones.head){bones.head.rotateOnWorldAxis(AX,.12*az);bones.head.rotateOnWorldAxis(AY,s(t*4.6)*.26*az)}
    }
-   if(S.act==='entrance'&&S.ent&&S.ent.phase==='dizzy'){ // vertigo: the head lolls in slow circles while the body sways
-    const t=n*.001;
-    if(bones.neck)bones.neck.rotateOnWorldAxis(AZ,Math.sin(t*7.5)*.2);
-    if(bones.head){bones.head.rotateOnWorldAxis(AY,Math.sin(t*6)*.5);bones.head.rotateOnWorldAxis(AZ,Math.sin(t*7.5+1)*.28)}
+   if(S.act==='entrance'&&S.ent&&S.ent.phase==='sit'&&S.ent.wv>.002){ // seated hello: the right arm lifts and waves while the Sitting clip keeps the legs dangling
+    const t=n*.001,wv=S.ent.wv;
+    if(bones.armR)bones.armR.rotateOnWorldAxis(AZ,-1.9*wv);
+    if(bones.foreR)bones.foreR.rotateOnWorldAxis(AZ,(-.8+Math.sin(t*9.5)*.42)*wv);
    }
    root.rotation.y+=(S.yawT-root.rotation.y)*Math.min(1,dt*8);
    root.rotation.z+=(S.rollT-root.rotation.z)*Math.min(1,dt*10);
@@ -1102,8 +1090,8 @@ RB=(function(){
   if(!segs.length)return side<0?minX:maxX;
   return side<0?segs[0][0]:segs[segs.length-1][1];
  }
- // ---- load-in routine: the bot sits on the surname, then (at random) either gets dizzy or walks off the edge of the name,
- // falls to the floor, breaks into its parts and puts itself back together before roaming normally ----
+ // ---- load-in routine: the bot sits on the "m" of the surname with its legs dangling in front of the letter,
+ // waves hello while seated, then stands, walks along the name toward the "n" and falls off the end ----
  function surnameRect(){
   let s=document.getElementById('rbSurname');
   if(!s){ // the content layer rewrites the heading text now and then: re-wrap the last word (the surname) so the bot always has its seat
@@ -1113,10 +1101,23 @@ RB=(function(){
   }
   const r=s.getBoundingClientRect();return r.width>4&&r.height>4?r:null;
  }
+ function charRect(s,i){ // bounds of a single character, measured without disturbing the heading's text flow
+  const w=document.createTreeWalker(s,NodeFilter.SHOW_TEXT,null,false);let nd,pos=0;
+  while((nd=w.nextNode())){const len=nd.nodeValue.length;if(i>=pos&&i<pos+len){const rg=document.createRange();rg.setStart(nd,i-pos);rg.setEnd(nd,i-pos+1);return rg.getBoundingClientRect()}pos+=len}
+  return null;
+ }
+ function surnameParts(){ // the "m" the bot perches on and the "n" it walks toward
+  const sn=surnameRect();if(!sn)return null;
+  const s=document.getElementById('rbSurname');if(!s)return {sn:sn,m:null,n:null};
+  const low=String(s.textContent||'').toLowerCase(),mi=low.indexOf('m'),ni=low.lastIndexOf('n');
+  return {sn:sn,m:mi>=0?charRect(s,mi):null,n:ni>=0?charRect(s,ni):null};
+ }
+ function entLifts(){return {min:6+S.ch-innerHeight,max:-6}}
  function startEntrance(){
-  const sn=surnameRect();if(!sn)return false;
-  S.ent={phase:'sit',t0:T(),branch:'',side:0,x0:0,x1:0,dur:0};
-  S.entBranch='';S.x=clamp(sn.left+sn.width/2-W/2,8,Math.max(8,vw-W-8));S.lift=clamp(sn.top-innerHeight,6+S.ch-innerHeight,-6);place();
+  const p=surnameParts();if(!p)return false;
+  const m=p.m||p.sn,over=clamp(m.height*.28,8,40),b=entLifts();
+  S.ent={phase:'sit',t0:T(),x0:0,x1:0,dur:0,armed:false,wv:0};
+  S.x=clamp((m.left+m.right)/2-W/2,8,Math.max(8,vw-W-8));S.lift=clamp(m.top+over-innerHeight,b.min,b.max);place();
   setAct('entrance',0);if(stage){stage.act('entrance');stage.perch(true)}
   return true;
  }
@@ -1127,33 +1128,35 @@ RB=(function(){
  }
  function entTick(n){
   const e=S.ent;if(!e){setAct('idle');return}
-  const sn=surnameRect(),minX=8,maxX=Math.max(8,vw-W-8);
-  if(e.phase==='sit'||e.phase==='dizzy'||e.phase==='walk'){
-   if(sn){S.lift=clamp(sn.top-innerHeight,6+S.ch-innerHeight,-6);if(e.phase!=='walk')S.x=clamp(sn.left+sn.width/2-W/2,minX,maxX)} // rides the surname top through scrolls and resizes
+  const p=surnameParts(),minX=8,maxX=Math.max(8,vw-W-8),b=entLifts();
+  if(p){
+   const m=p.m||p.sn,over=clamp(m.height*.28,8,40);
+   const sitLift=clamp(m.top+over-innerHeight,b.min,b.max),nameLift=clamp(p.sn.top-innerHeight,b.min,b.max);
+   if(e.phase==='sit'){S.x=clamp((m.left+m.right)/2-W/2,minX,maxX);S.lift=sitLift} // stays centred on the "m" through scrolls and resizes
+   else if(e.phase==='stand'){const q=clamp((n-e.t0)/STAND_MS,0,1);S.lift=sitLift+(nameLift-sitLift)*ease(q)} // rises from its seat to its feet on the name
+   else if(e.phase==='walk')S.lift=nameLift;
    place();
   }
   if(e.phase==='sit'){
    const rdy=stageFailed||(stage&&stage.phys!=='none')||n-e.t0>6500; // wait for the 3D bot to arrive (or give up waiting) before starting the sitting beat
    if(rdy&&!e.armed&&n-e.t0<6500){e.armed=true;e.t0=n}
-   if(n-e.t0>=SIT_MS&&rdy){
-    e.branch=e.branch||(Math.random()<.5?'dizzy':'walk');S.entBranch=e.branch;e.t0=n;
-    if(e.branch==='dizzy'){e.phase='dizzy';dizzyOn(true);if(stage)stage.act('sit')}
-    else{
-     e.phase='walk';e.side=Math.random()<.5?-1:1;S.face=e.side;e.x0=S.x;
-     e.x1=clamp(sn?(e.side>0?sn.right-W*.3:sn.left-W*.7):S.x,minX,maxX); // walks until most of it hangs over the end of the name
-     e.dur=clamp(Math.abs(e.x1-e.x0)/(150*K+30)*1000,650,2800);
-     if(stage)stage.act('walk');
-    }
+   const t=n-e.t0;
+   e.wv=rdy?clamp(Math.min((t-520)/240,(SIT_MS-280-t)/240),0,1):0; // seated hello wave fades in and out inside the sitting beat
+   if(t>=SIT_MS&&rdy){e.phase='stand';e.t0=n;e.wv=0;if(stage)stage.act('standing')} // up on its feet, then a single walk to the "n"
+   return;
+  }
+  if(e.phase==='stand'){
+   if(n-e.t0>=STAND_MS){
+    e.phase='walk';e.t0=n;e.x0=S.x;S.face=1;
+    const target=p&&p.n?p.n.left+p.n.width/2-W/2:(p?p.sn.right-W*.3:S.x); // only ever toward the "n" (never the opposite way)
+    e.x1=clamp(target,minX,maxX);e.dur=clamp(Math.abs(e.x1-e.x0)/(150*K+30)*1000,520,2400);
+    if(stage)stage.act('walk');
    }
    return;
   }
-  if(e.phase==='dizzy'){
-   if(n-e.t0>=DIZZY_MS)entFall(n,Math.random()<.5?-1:1,rnd(70,140)); // topples off sideways, still dizzy
-   return;
-  }
   if(e.phase==='walk'){
-   const p=clamp((n-e.t0)/Math.max(1,e.dur),0,1);S.x=e.x0+(e.x1-e.x0)*ease(p);place();
-   if(p>=1)entFall(n,e.side,rnd(120,210)); // steps past the edge of the surname and drops
+   const q=clamp((n-e.t0)/Math.max(1,e.dur),0,1);S.x=e.x0+(e.x1-e.x0)*ease(q);place();
+   if(q>=1)entFall(n,1,rnd(120,190)); // steps off the far end of the name and drops
    return;
   }
   entFall(n,1,90);
@@ -1319,7 +1322,6 @@ RB=(function(){
   if(S.act==='point'){lx=.85;ly=-.55;yaw=.35}
   else if(glance){lx=S.lookTX;ly=S.lookTY}
   else if(S.act==='think'&&live){lx=-.5;ly=-.4}
-  else if(S.act==='entrance'&&S.ent&&S.ent.phase==='dizzy'){lx=Math.sin(n*.0075)*.5;ly=-.15}
   const leanTo=S.act==='lean'?1:0;S.lean+=(leanTo-S.lean)*Math.min(1,dt*(leanTo?13:5.5)); // startled lean-back on tap; 0 otherwise
   const k=Math.min(1,dt*(glance?4.2:3.4));
   S.headX+=(clamp(lx,-1,1)-S.headX)*k;S.headY+=(clamp(ly,-1,1)-S.headY)*k;
@@ -1327,7 +1329,6 @@ RB=(function(){
   S.pitchT=S.chat?0:(S.act==='think'?-.04:S.headY*.075);
   if(S.mode==='drag')S.rollT=clamp(-(S.drag?S.drag.vx:0)*.00038,-.26,.26)+Math.sin(n*.006)*.025;
   else if(S.mode==='fall')S.rollT=clamp(-S.vx*.00026,-.3,.3);
-  else if(S.act==='entrance'&&S.ent&&S.ent.phase==='dizzy')S.rollT=Math.sin(n*.0085)*.13;
   else S.rollT=0;
  }
  function frame(ts){
