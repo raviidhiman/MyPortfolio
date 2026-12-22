@@ -18,9 +18,13 @@ companion** they can chat with about Ravi's services, projects, skills, experien
 
 * **Design:** a light "field notebook" look (drafting-paper background, ink text, red-pencil margin numerals) with
   Bricolage Grotesque, Instrument Sans and JetBrains Mono, served from Google Fonts. Asymmetric hero with a
-  project-notebook figure drawn in code (illustrative sample data for the Remote Job Market Pipeline project),
-  numbered sections separated by hairlines, a scroll-progress bar, and a quiet top navigation.
-* **Accessibility:** skip link, visible focus rings, 24px+ targets (dots 24px, buttons 40-48px), a single `h1` per
+  project-notebook figure drawn in code that shows all five projects one after another — it advances every 5 s
+  (sample chart figures are illustrative), with numbered dots, previous/next arrows and a pause/play button; it
+  pauses while hovered, while a control has keyboard focus, while scrolled off screen or when the tab is hidden,
+  and under `prefers-reduced-motion` it stays put and only moves when a dot or arrow is pressed. The card keeps
+  one steady height so cycling never shifts the hero.
+  Numbered sections separated by hairlines, a scroll-progress bar, and a quiet top navigation.
+* **Accessibility:** skip link, visible focus rings, 24px+ targets (section dots 24px, notebook controls 28-32px, buttons 40-48px), a single `h1` per
   page (section pages use the page title), focus trap + focus return for the menu drawer and the chat dialog,
   Escape to close, `aria-current` on the section dots, and full `prefers-reduced-motion` support. No looping
   background animation, gradient text, glow or particle canvas.

@@ -229,6 +229,35 @@ h1{font-size:clamp(2.75rem,7vw,5.4rem);line-height:1;margin:0 0 20px;letter-spac
 .ship b{display:block;font:600 13.5px/1.3 var(--f-disp);color:var(--ink)}
 .ship span{display:block;font:400 11.5px/1.4 var(--f-mono);color:var(--mut)}
 .bench figcaption{margin-top:14px;font:400 11px/1.4 var(--f-mono);color:var(--mut)}
+/* project notebook slideshow: one project at a time, auto-advancing with dots, arrows and a pause control */
+.bench .bctl{display:flex;align-items:center;gap:6px}
+.bench .no{min-width:52px;text-align:right;font-variant-numeric:tabular-nums}
+.bk-btn{display:inline-grid;place-items:center;width:28px;height:28px;padding:0;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink2);cursor:pointer;
+  transition:border-color .18s var(--ez),color .18s var(--ez),background-color .18s var(--ez)}
+.bk-btn:hover{border-color:var(--ink);color:var(--ink);background:rgba(20,32,29,.05)}
+.bk-btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.bk-btn svg{width:14px;height:14px;display:block}
+.bk-btn .ic-play{display:none}
+#bkPause[aria-pressed="true"] .ic-play{display:block}
+#bkPause[aria-pressed="true"] .ic-pause{display:none}
+.bk-btn[hidden]{display:none}
+.bench-view{position:relative}
+.bench-slide{display:none}
+.bench-slide.on{display:block;animation:bkIn .34s var(--ez) both}
+.bench-view.measuring .bench-slide{display:block;animation:none}
+@keyframes bkIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 11.5px/1.2 var(--f-mono);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:6px 10px}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 7px}
+.flow .fx{display:inline-flex;align-items:center;gap:7px} /* arrow stays glued to the step it leads into when the row wraps */
+.flow .fl{font:500 12px/1.2 var(--f-mono);color:var(--ink);background:var(--paper);border:1px solid var(--line2);border-radius:8px;padding:7px 10px}
+.flow .ar{color:var(--mut);font:500 12px/1 var(--f-mono)}
+.bench-dots{display:flex;justify-content:center;gap:0;margin-top:10px}
+.bench-dots button{position:relative;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
+.bench-dots button::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--line2);transition:background-color .18s var(--ez),transform .18s var(--ez)}
+.bench-dots button:hover::before{background:var(--ink2)}
+.bench-dots button[aria-current="true"]::before{background:var(--red);transform:scale(1.25)}
+.bench-dots button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 @media(max-width:900px){
  .hero{grid-template-columns:minmax(0,1fr);gap:40px;min-height:0;padding:104px 0 48px}
  .bench{max-width:560px}
@@ -236,6 +265,10 @@ h1{font-size:clamp(2.75rem,7vw,5.4rem);line-height:1;margin:0 0 20px;letter-spac
 @media(max-width:400px){
  .bench{padding:18px 16px 16px 38px}
  .bench::before{left:20px}
+ .bench-top{flex-wrap:wrap;row-gap:6px}
+ .bk-btn{width:32px;height:32px}
+ .bench .no{min-width:46px}
+ .flow .fl{padding:6px 8px;font-size:11.5px}
  .bstep .sn{left:-24px;width:14px}
  .bar{grid-template-columns:84px minmax(0,1fr) 24px;gap:8px}
  .mini{font-size:12px}
@@ -511,10 +544,17 @@ MARKUP = r"""
    <div class="soc" id="soc"></div>
    <div id="exp" hidden></div>
   </div>
-  <figure class="bench" aria-labelledby="benchCap">
-   <div class="bench-top"><span>Project notebook</span><span class="no">01 / 05</span></div>
-   <div class="bench-h" id="benchTitle">Remote Job Market Pipeline</div>
-   <p class="bench-sub">Collects remote job listings and presents them in a Streamlit dashboard.</p>
+  <figure class="bench" id="bench" aria-label="Project notebook">
+   <div class="bench-top"><span>Project notebook</span><span class="bctl">
+    <button class="bk-btn" id="bkPrev" type="button" aria-label="Previous project"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <span class="no" id="bkNo" aria-hidden="true">01 / 05</span>
+    <button class="bk-btn" id="bkNext" type="button" aria-label="Next project"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button class="bk-btn" id="bkPause" type="button" aria-label="Pause project slideshow" aria-pressed="false"><svg class="ic-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.6" height="14" rx="1"/><rect x="13.4" y="5" width="3.6" height="14" rx="1"/></svg><svg class="ic-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
+   </span></div>
+   <div class="bench-view" id="bkView">
+   <article class="bench-slide on" data-cap="Illustrative sample data from the Remote Job Market Pipeline project.">
+    <div class="bench-h">Remote Job Market Pipeline</div>
+    <p class="bench-sub">Collects remote job listings and presents them in a Streamlit dashboard.</p>
    <div class="bstep"><span class="sn" aria-hidden="true">1</span><span class="bl">Collect</span>
     <table class="mini">
      <thead><tr><th scope="col">Role</th><th scope="col">Location</th><th scope="col" class="r">Salary</th></tr></thead>
@@ -536,7 +576,77 @@ MARKUP = r"""
    <div class="bstep"><span class="sn" aria-hidden="true">3</span><span class="bl">Ship</span>
     <div class="ship"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8.5h18M7 21h10"/></svg><div><b>Streamlit dashboard</b><span>Python &middot; n8n &middot; PostgreSQL &middot; AWS EC2</span></div></div>
    </div>
-   <figcaption id="benchCap">Illustrative sample data from the Remote Job Market Pipeline project.</figcaption>
+  </article>
+  <article class="bench-slide" hidden data-cap="Illustrative sample data from the Olist Brazilian E-commerce Analytics project.">
+   <div class="bench-h">Olist Brazilian E-commerce Analytics</div>
+   <p class="bench-sub">PostgreSQL and Python analysis with a three-page Power BI dashboard.</p>
+   <div class="bstep"><span class="sn" aria-hidden="true">1</span><span class="bl">Ingest</span>
+    <div class="flow"><span class="fl">Olist order data</span><span class="fx"><span class="ar" aria-hidden="true">&rarr;</span><span class="fl">PostgreSQL / pgAdmin</span></span><span class="fx"><span class="ar" aria-hidden="true">&rarr;</span><span class="fl">Python analysis</span></span></div>
+   </div>
+   <div class="bstep"><span class="sn" aria-hidden="true">2</span><span class="bl">Segment</span>
+    <div class="bars" role="img" aria-label="Illustrative sample of RFM customer segments: Champions 38, Loyal 24, At risk 19, Hibernating 11.">
+     <div class="bar hi"><span>Champions</span><span class="tr"><i style="width:100%"></i></span><b>38</b></div>
+     <div class="bar"><span>Loyal</span><span class="tr"><i style="width:63%"></i></span><b>24</b></div>
+     <div class="bar"><span>At risk</span><span class="tr"><i style="width:50%"></i></span><b>19</b></div>
+     <div class="bar"><span>Hibernating</span><span class="tr"><i style="width:29%"></i></span><b>11</b></div>
+    </div>
+   </div>
+   <div class="bstep"><span class="sn" aria-hidden="true">3</span><span class="bl">Ship</span>
+    <div class="ship"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8.5h18M7 21h10"/></svg><div><b>Three-page Power BI dashboard</b><span>PostgreSQL &middot; pgAdmin &middot; Python &middot; Power BI</span></div></div>
+   </div>
+  </article>
+  <article class="bench-slide" hidden data-cap="Stack and flow summarised from Ravi's ThreadSource — B2B Textile Marketplace project.">
+   <div class="bench-h">ThreadSource &mdash; B2B Textile Marketplace</div>
+   <p class="bench-sub">Marketplace for textile buyers and sellers.</p>
+   <div class="bstep"><span class="sn" aria-hidden="true">1</span><span class="bl">Trade</span>
+    <div class="flow"><span class="fl">Seller lists fabric</span><span class="fx"><span class="ar" aria-hidden="true">&rarr;</span><span class="fl">Buyer signs up (OTP email)</span></span><span class="fx"><span class="ar" aria-hidden="true">&rarr;</span><span class="fl">Razorpay checkout (test mode)</span></span></div>
+   </div>
+   <div class="bstep"><span class="sn" aria-hidden="true">2</span><span class="bl">Trust</span>
+    <div class="chips"><span class="chip">Buyer &amp; seller roles</span><span class="chip">JWT + bcrypt</span><span class="chip">OTP email verification</span><span class="chip">Cloudinary media</span><span class="chip">Brevo email</span></div>
+   </div>
+   <div class="bstep"><span class="sn" aria-hidden="true">3</span><span class="bl">Ship</span>
+    <div class="ship"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8.5h18M7 21h10"/></svg><div><b>MERN marketplace with role-based access</b><span>React &middot; Vite &middot; Tailwind &middot; Node.js &middot; Express &middot; MongoDB Atlas &middot; Mongoose</span></div></div>
+   </div>
+  </article>
+  <article class="bench-slide" hidden data-cap="Research project on stroke-risk prediction — not a clinical diagnostic tool.">
+   <div class="bench-h">Brain Stroke Risk Prediction</div>
+   <p class="bench-sub">Comparative analysis of machine-learning algorithms for stroke-risk prediction.</p>
+   <div class="bstep"><span class="sn" aria-hidden="true">1</span><span class="bl">Prepare</span>
+    <div class="flow"><span class="fl">Preprocessing</span><span class="fx"><span class="ar" aria-hidden="true">&rarr;</span><span class="fl">EDA</span></span><span class="fx"><span class="ar" aria-hidden="true">&rarr;</span><span class="fl">Feature engineering</span></span></div>
+   </div>
+   <div class="bstep"><span class="sn" aria-hidden="true">2</span><span class="bl">Compare</span>
+    <div class="chips"><span class="chip">Logistic Regression</span><span class="chip">Random Forest</span><span class="chip">SVM</span></div>
+   </div>
+   <div class="bstep"><span class="sn" aria-hidden="true">3</span><span class="bl">Evaluate</span>
+    <div class="chips"><span class="chip">Accuracy</span><span class="chip">Precision</span><span class="chip">Recall</span><span class="chip">F1</span><span class="chip">ROC-AUC</span></div>
+   </div>
+   <div class="bstep"><span class="sn" aria-hidden="true">4</span><span class="bl">Note</span>
+    <div class="ship"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8.5h18M7 21h10"/></svg><div><b>Research project</b><span>Comparative ML study &middot; not a clinical diagnostic tool</span></div></div>
+   </div>
+  </article>
+  <article class="bench-slide" hidden data-cap="Stack and flow summarised from Ravi's Liverr — Freelance Marketplace project.">
+   <div class="bench-h">Liverr &mdash; Freelance Marketplace</div>
+   <p class="bench-sub">Full-stack freelance marketplace.</p>
+   <div class="bstep"><span class="sn" aria-hidden="true">1</span><span class="bl">Marketplace</span>
+    <div class="flow"><span class="fl">Freelancers offer services</span><span class="fx"><span class="ar" aria-hidden="true">&rarr;</span><span class="fl">Clients browse &amp; hire</span></span><span class="fx"><span class="ar" aria-hidden="true">&rarr;</span><span class="fl">Payments with Razorpay</span></span></div>
+   </div>
+   <div class="bstep"><span class="sn" aria-hidden="true">2</span><span class="bl">Secure</span>
+    <div class="chips"><span class="chip">JWT auth</span><span class="chip">Security middleware</span><span class="chip">Brevo email</span><span class="chip">MongoDB Atlas</span></div>
+   </div>
+   <div class="bstep"><span class="sn" aria-hidden="true">3</span><span class="bl">Ship</span>
+    <div class="ship"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8.5h18M7 21h10"/></svg><div><b>Freelance marketplace on the MERN stack</b><span>React 18 &middot; Vite &middot; React Router &middot; Tailwind &middot; Node.js &middot; Express &middot; Mongoose</span></div></div>
+   </div>
+  </article>
+  </div>
+  <div class="bench-dots" id="bkDots" role="group" aria-label="Choose project">
+   <button type="button" aria-label="Show project 1 of 5: Remote Job Market Pipeline" aria-current="true"></button>
+   <button type="button" aria-label="Show project 2 of 5: Olist Brazilian E-commerce Analytics" aria-current="false"></button>
+   <button type="button" aria-label="Show project 3 of 5: ThreadSource B2B Textile Marketplace" aria-current="false"></button>
+   <button type="button" aria-label="Show project 4 of 5: Brain Stroke Risk Prediction" aria-current="false"></button>
+   <button type="button" aria-label="Show project 5 of 5: Liverr Freelance Marketplace" aria-current="false"></button>
+  </div>
+  <figcaption id="benchCap">Illustrative sample data from the Remote Job Market Pipeline project.</figcaption>
+  <span class="sr-only" id="bkLive" aria-live="polite"></span>
   </figure>
  </header>
  <div id="pagebar" hidden><button class="pb" id="pbBack" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Back</button><h1 class="pgh" id="pgTitle"></h1></div>
@@ -904,7 +1014,8 @@ RB=(function(){
    const pw=clamp(power||1,.8,1.4),dr=clamp(drift||0,-2.2,2.2);phys='scatter';deathAt=0;airB=0;shadow.visible=false;root.updateMatrixWorld(true);
    parts.forEach(pt=>{
     const m=pt.mesh,c=pt.localCenter.clone().applyMatrix4(m.matrixWorld),wq=m.getWorldQuaternion(new T3.Quaternion()),side=c.x>=0?1:-1,j=()=>rnd(-1,1);
-    let piv=pt.pivot;if(!piv){piv=pt.pivot=new T3.Group();scene.add(piv)}
+    let piv=pt.pivot;if(!piv){piv=pt.pivot=new T3.Group()}
+    if(piv.parent!==scene)scene.add(piv);piv.visible=true; // finishRebuild() detaches the pivot groups, so re-attach them on every drop after the first
     piv.position.copy(c);piv.quaternion.copy(wq);piv.scale.setScalar(1);piv.updateMatrixWorld(true);piv.attach(m);
     let vx=0,vy=0,vz=0,sp=3;
     switch(pt.kind){
@@ -919,7 +1030,8 @@ RB=(function(){
      default:vx=side*rnd(.2,.5);vy=rnd(1,1.5);vz=0;sp=rnd(2,4);
     }
     pt.body={vx:vx*pw+dr,vy:vy*pw,vz:vz*pw,wx:j()*sp,wy:j()*sp,wz:j()*sp,r:pt.restR,rest:false}; // dr: throw momentum carries into every piece
-    if(!pt.shadow){pt.shadow=new T3.Mesh(new T3.PlaneGeometry(.36,.2),new T3.MeshBasicMaterial({map:BT,transparent:true,depthWrite:false,opacity:.55}));pt.shadow.rotation.x=-Math.PI/2;scene.add(pt.shadow)}
+    if(!pt.shadow){pt.shadow=new T3.Mesh(new T3.PlaneGeometry(.36,.2),new T3.MeshBasicMaterial({map:BT,transparent:true,depthWrite:false,opacity:.55}));pt.shadow.rotation.x=-Math.PI/2}
+    if(pt.shadow.parent!==scene)scene.add(pt.shadow);
     pt.shadow.visible=true;pt.shadow.position.set(c.x,.004,c.z);
    });
   }
@@ -1491,6 +1603,80 @@ RB=(function(){
 })();
 """
 
+BENCH_JS = r"""
+// ---- hero project notebook: cycles through the five projects, one after another ----
+(function(){
+ const root=$('#bench'),view=$('#bkView');if(!root||!view)return;
+ const slides=Array.from(view.querySelectorAll('.bench-slide')),n=slides.length;if(n<2)return;
+ const dots=Array.from(root.querySelectorAll('#bkDots button')),no=$('#bkNo'),cap=$('#benchCap'),live=$('#bkLive'),pause=$('#bkPause'),prev=$('#bkPrev'),next=$('#bkNext');
+ const caps=slides.map(s=>s.getAttribute('data-cap')||'');
+ const titles=slides.map(s=>{const h=s.querySelector('.bench-h');return h?h.textContent.trim():''});
+ const DELAY=5000;
+ let i=0,timer=0,userPaused=false,hover=false,focused=false,inView=true;
+ const mq=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):null;
+ let calm=!!(mq&&mq.matches);
+ const pad=k=>String(k).padStart(2,'0');
+ function fit(){ // hold the card at the tallest slide so cycling never shifts the hero layout
+  let h=0;const was=slides.map(s=>s.hidden);
+  view.classList.add('measuring');slides.forEach(s=>{s.hidden=false});
+  slides.forEach(s=>{h=Math.max(h,Math.ceil(s.getBoundingClientRect().height))});
+  slides.forEach((s,k)=>{s.hidden=was[k]});
+  view.classList.remove('measuring');view.style.minHeight=h?h+'px':'';
+  if(cap){ // reserve the tallest caption too, so the card never changes height while projects cycle
+   let ch=0,cur=cap.textContent;
+   caps.forEach(c=>{cap.textContent=c;ch=Math.max(ch,Math.ceil(cap.getBoundingClientRect().height))});
+   cap.textContent=cur;cap.style.minHeight=ch?ch+'px':'';
+  }
+ }
+ function sync(){
+  no.textContent=pad(i+1)+' / '+pad(n);
+  dots.forEach((d,k)=>d.setAttribute('aria-current',k===i?'true':'false'));
+  if(cap)cap.textContent=caps[i]||'';
+ }
+ function show(k,announce){
+  k=((k%n)+n)%n;
+  if(k!==i){
+   slides[i].classList.remove('on');slides[i].hidden=true;
+   i=k;
+   slides[i].hidden=false;slides[i].classList.add('on');
+   sync();
+  }
+  if(announce&&live)live.textContent='Showing project '+(i+1)+' of '+n+': '+titles[i];
+ }
+ function canRun(){return !calm&&!userPaused&&!hover&&!focused&&inView&&!document.hidden}
+ function schedule(){clearTimeout(timer);timer=0;if(canRun())timer=setTimeout(function(){show(i+1,false);schedule()},DELAY)}
+ function manual(k){show(k,true);schedule()}
+ function setUserPaused(v){userPaused=!!v;pause.setAttribute('aria-pressed',String(userPaused));pause.setAttribute('aria-label',userPaused?'Play project slideshow':'Pause project slideshow');schedule()}
+ function setCalm(v){calm=!!v;pause.hidden=calm;schedule()}
+ prev.addEventListener('click',()=>manual(i-1));
+ next.addEventListener('click',()=>manual(i+1));
+ dots.forEach((d,k)=>d.addEventListener('click',()=>manual(k)));
+ pause.addEventListener('click',()=>setUserPaused(!userPaused));
+ root.addEventListener('mouseenter',()=>{hover=true;schedule()});
+ root.addEventListener('mouseleave',()=>{hover=false;schedule()});
+ // keyboard focus pauses the rotation; a mouse click that merely leaves focus on a control does not
+ root.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches(':focus-visible')){focused=true;schedule()}});
+ root.addEventListener('focusout',()=>{if(focused){focused=false;schedule()}});
+ root.addEventListener('keydown',e=>{
+  if((e.key!=='ArrowLeft'&&e.key!=='ArrowRight')||e.altKey||e.ctrlKey||e.metaKey)return;
+  e.preventDefault();manual(i+(e.key==='ArrowRight'?1:-1));
+  if(dots.indexOf(document.activeElement)>=0)dots[i].focus(); // keep keyboard focus on the active dot
+ });
+ document.addEventListener('visibilitychange',schedule);
+ if('IntersectionObserver' in window){
+  const io=new IntersectionObserver(es=>{for(const e of es)inView=e.isIntersecting;schedule()},{threshold:.15});
+  io.observe(root);
+ }
+ if(mq){
+  const onMq=e=>setCalm(e.matches);
+  if(mq.addEventListener)mq.addEventListener('change',onMq);else if(mq.addListener)mq.addListener(onMq);
+ }
+ let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(fit,140)},{passive:true});
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit).catch(()=>{});
+ sync();setCalm(calm);fit();schedule();
+})();
+"""
+
 BOOTSTRAP = r"""
 $('#yr').textContent=new Date().getFullYear();
 $('#bWork').onclick=()=>{const t=document.getElementById('projects')?'projects':(S[0]&&S[0].id);t?go(t):scrollTo({top:innerHeight,behavior:reduce?'auto':'smooth'})};
@@ -1532,6 +1718,7 @@ __SETANS__
 __MISC__
 __AGENT__
 __HOME__
+__BENCH__
 __BOOT__
 </script>
 </body>
@@ -1550,6 +1737,7 @@ html = (html.replace('__CSS__', CSS.strip())
             .replace('__MISC__', misc)
             .replace('__AGENT__', AGENT_JS.strip())
             .replace('__HOME__', home)
+            .replace('__BENCH__', BENCH_JS.strip())
             .replace('__BOOT__', BOOTSTRAP))
 
 (root / 'index.html').write_text(html, encoding='utf-8')
