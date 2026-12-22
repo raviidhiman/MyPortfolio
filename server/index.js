@@ -341,7 +341,7 @@ function createApp({ pool, mail, llm = rag.makeLlm() }) {
   }));
   app.get('/:slug', wrap(async (req, res, next) => {
     const r = await q('select slug,title from sections where published and slug=$1', [req.params.slug]); if (!r.rows[0]) return next();
-    const n = await siteName(); sendPage(req, res, { page: r.rows[0].slug, title: r.rows[0].title + ' — ' + n, desc: `${r.rows[0].title} — ${n}. Explore the portfolio or ask his AI companion about Ravi's work.`, urlPath: '/' + r.rows[0].slug });
+    const n = await siteName(); sendPage(req, res, { page: r.rows[0].slug, title: r.rows[0].title + ' — ' + n, desc: `${r.rows[0].title} — ${n}. Explore the portfolio or ask Kookie about Ravi's work.`, urlPath: '/' + r.rows[0].slug });
   }));
   app.use((req, res, next) => { if (req.method !== 'GET' && req.method !== 'HEAD') return next(); res.status(404).type('html').send('<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found</title><link rel="icon" href="/assets/icons/android-chrome-192x192.png"><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#05060f;color:#e8ecff;font:16px system-ui,sans-serif;text-align:center"><div><h1 style="margin:0 0 8px">Page not found</h1><a href="/" style="color:#00e5ff">Back to the portfolio</a></div>'); });
   app.use((err, req, res, next) => {

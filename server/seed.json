@@ -2,7 +2,7 @@
   "settings": {
     "site": {
       "title": "Ravi Dhiman",
-      "description": "Ravi Dhiman — full-stack developer, data analyst and AI/ML enthusiast. Explore the portfolio or ask his AI companion about his work."
+      "description": "Ravi Dhiman — full-stack developer, data analyst and AI/ML enthusiast. Explore the portfolio or ask Kookie about his work."
     },
     "hero": {
       "tag": "Hello, I'm",
@@ -12,7 +12,7 @@
         "data dashboards",
         "full-stack web apps"
       ],
-      "lead": "AI/ML and full-stack developer turning data into products people enjoy using. Explore my work, or ask my companion anything.",
+      "lead": "AI/ML and full-stack developer turning data into products people enjoy using. Explore my work, or ask Kookie anything.",
       "cta": "View my work"
     },
     "socials": [

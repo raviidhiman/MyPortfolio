@@ -41,10 +41,10 @@ render = render.replace(" A=S.map((_,i)=>i*2*Math.PI/S.length);renderSecs();", "
 render = render.replace(" $('#bDrive').firstChild.textContent=(H.cta||'Enter game mode to explore')+' ';\n", "")
 render = render.replace(""" $('#dlinks').innerHTML='<div class="dg">Sections</div>'+(PAGE?it('/','home','Home'):'')+S.map(s=>it('/'+s.id,s.ic,s.title)).join('')+it('/connect','mail','Connect / Reach out')+'<div class="dg">Modes</div><button id="dDrive"><i>'+ico('bolt')+'</i><span>Game mode</span></button>'+(PAGE?'':'<button id="dTour"><i>'+ico('auto')+'</i><span>Guided tour</span></button>')+'<div class="dg">Owner</div><button id="bAdmin"><i>'+ico('briefcase')+'</i><span>Admin Login</span></button>';
  const dt=$('#dTour');if(dt)dt.onclick=()=>tour(true);$('#bAdmin').onclick=()=>{location.href='/admin/'}}""",
-""" $('#dlinks').innerHTML='<div class="dg">Sections</div>'+(PAGE?it('/','home','Home'):'')+S.map(s=>it('/'+s.id,s.ic,s.title)).join('')+it('/connect','mail','Connect / Reach out')+'<div class="dg">Assistant</div><button id="dAgent"><i>'+ico('bolt')+'</i><span>Ask my companion</span></button>'+(PAGE?'':'<button id="dTour"><i>'+ico('auto')+'</i><span>Guided tour</span></button>')+'<div class="dg">Owner</div><button id="bAdmin"><i>'+ico('briefcase')+'</i><span>Admin Login</span></button>';
+""" $('#dlinks').innerHTML='<div class="dg">Sections</div>'+(PAGE?it('/','home','Home'):'')+S.map(s=>it('/'+s.id,s.ic,s.title)).join('')+it('/connect','mail','Connect / Reach out')+'<div class="dg">Help</div><button id="dAgent"><i>'+ico('bolt')+'</i><span>Ask Kookie</span></button>'+(PAGE?'':'<button id="dTour"><i>'+ico('auto')+'</i><span>Guided tour</span></button>')+'<div class="dg">Owner</div><button id="bAdmin"><i>'+ico('briefcase')+'</i><span>Admin Login</span></button>';
  const dt=$('#dTour');if(dt)dt.onclick=()=>tour(true);const da=$('#dAgent');if(da)da.onclick=()=>{closeAll();openAgent()};$('#bAdmin').onclick=()=>{location.href='/admin/'}}""")
 render = render.replace(" if(SET.site){if(!PAGE){document.title=SET.site.title;const m=document.querySelector('meta[name=description]');if(m)m.content=SET.site.description||''}",
-" if(SET.site){const de=(SET.site.description||'').replace(/\\s*(Explore the portfolio or take the wheel in Drive Mode\\.?|Take the wheel[^.]*\\.?|or take the wheel\\.?|or ask (?:the|his) service agent[^.]*\\.?|Ask (?:my|his|the) service agent[^.]*\\.?)/gi,' ').replace(/\\s+/g,' ').trim();if(!PAGE){document.title=SET.site.title;const m=document.querySelector('meta[name=description]');if(m)m.content=de?(/companion/i.test(de)?de:de.replace(/\\.$/,'')+'. Ask his AI companion anything about his work.'):'Ravi Dhiman - AI/ML and full-stack developer.'}")
+" if(SET.site){const de=(SET.site.description||'').replace(/\\s*(Explore the portfolio or take the wheel in Drive Mode\\.?|Take the wheel[^.]*\\.?|or take the wheel\\.?|or ask (?:the|his) service agent[^.]*\\.?|Ask (?:my|his|the) service agent[^.]*\\.?)/gi,' ').replace(/ask (?:his|my|the) (?:AI )?companion/gi,'ask Kookie').replace(/\\b(?:his|my|the) (?:AI )?companion\\b/gi,'Kookie').replace(/\\s+/g,' ').trim();if(!PAGE){document.title=SET.site.title;const m=document.querySelector('meta[name=description]');if(m)m.content=de?(/kookie/i.test(de)?de:de.replace(/\\.$/,'')+'. Ask Kookie anything about his work.'):'Ravi Dhiman - AI/ML and full-stack developer.'}")
 render = render.replace(" $('#soc').innerHTML=(SET.socials||[]).filter(x=>safeUrl(x.url)).map(x=>`<a href=\"${esc(x.url)}\" target=\"_blank\" rel=\"noopener\" aria-label=\"${esc(x.label)}\">${ico(x.icon)}</a>`).join('');",
 " const ss=(SET.socials||[]).filter(x=>safeUrl(x.url)).map(x=>`<a href=\"${esc(x.url)}\" target=\"_blank\" rel=\"noopener\" aria-label=\"${esc(x.label)}\">${ico(x.icon)}</a>`).join('');$('#soc').innerHTML=ss;if($('#soc2'))$('#soc2').innerHTML=ss;")
 render = render.replace("  $('#bDrive').firstChild.textContent=(H.cta||'Enter game mode to explore')+' ';\n", "")
@@ -55,6 +55,12 @@ rag_keep = rag_keep.replace("// ---- RAG search: retrieve from portfolio content
                             "// ---- Companion chat: retrieval over the published portfolio ----")
 rag_keep = rag_keep.rstrip()
 rag_keep = rag_keep.replace("const SYN={", "const SYN={services:'projects skills experience contact hire',service:'projects skills experience contact hire',offer:'projects skills experience contact hire',")
+# The robot is named Kookie: identity questions and anything about the AI/model behind it get one fixed answer,
+# worked out before retrieval so the local fallback never says "Ravi's companion" or names any model.
+KOOKIE_SAY = "I'm Kookie, Ravi's little robot on this portfolio. I can tell you about Ravi's skills, projects, experience, education and how to get in touch. Ask me anything about Ravi's work!"
+KOOKIE_Q = r"/\bkookie\b|\bwho\s+(?:are|r)\s+(?:you|u|ya)\b|\bwho\s+(?:you|u)\s+(?:be|is)\b|^\s*who\s*[?.!]*\s*$|\bwho(?:'s|\s+is)\s+(?:this|talking|speaking)\b|\bwho\s+am\s+i\s+(?:talking|speaking|chatting)\s+(?:to|with)\b|\b(?:who|what)\s+(?:made|built|created|designed|trained|programmed|coded|developed|powers?|runs?|owns|hosts?)\s+(?:you|u)\b|\bwhat\s+(?:are|r)\s+(?:you|u)\s*(?:[?.!]|$)|\bwhat\s+are\s+you\s+(?:exactly|really|supposed|made|built|running|powered|a\b|an\b)|\bwhat(?:'s|\s+is)\s+(?:your|ur)\s+(?:name|model|ai|llm|version|provider|vendor|creator|maker|instructions|purpose)\b|\b(?:your|ur)\s+name\b|\bwhat\s+(?:should|do|can)\s+i\s+call\s+(?:you|u)\b|\bdo\s+you\s+have\s+a\s+name\b|\b(?:are|r)\s+(?:you|u)\s+(?:a\s+|an\s+|the\s+)?(?:kookie|robot|bot|ai|a\.?i\.?|llm|human|real|person|machine|chatbot|assistant|companion|virtual\s+assistant|language\s+model)\b|\b(?:are|r)\s+(?:you|u)\s+(?:alive|conscious|sentient|connected|online|there\s+for\s+real)\b|\b(?:are|r)\s+(?:you|u)\s+(?:using|running|powered\s+by|built\s+(?:with|on|by)|made\s+(?:with|by)|based\s+on|trained\s+(?:on|by)|hosted\s+(?:on|by))\b|\b(?:which|what)\s+(?:ai|llm|model|language\s+model|gpt|chatbot|bot)\s+(?:are\s+you|do\s+you\s+(?:use|run)|are\s+you\s+(?:using|running|built|based|trained)|is\s+this|powers?\s+you|runs?\s+you|is\s+behind|do\s+(?:you|u)\s+(?:use|run)|is\s+(?:this|behind))\b|\b(?:which|what)\s+(?:company|provider|vendor|organisation|organization|startup|llm|ai)\s+(?:made|built|created|owns|runs|hosts|trained|powers|is\s+behind)\s+(?:you|u)\b|\bwhat\s+(?:do\s+(?:you|u)\s+run\s+on|powers?\s+you|runs?\s+you|drives?\s+you|model\s+do\s+(?:you|u)\s+use)\b|\bunder\s+the\s+hood\b|\bhow\s+do\s+(?:you|u)\s+work\s*(?:[?.!]|$)|\bhow\s+old\s+are\s+(?:you|u)\b|\bwhere\s+are\s+(?:you|u)\s+(?:based|located|hosted)\b|\bwhere\s+are\s+(?:you|u)\s+from\s*(?:[?.!]|$)|\b(?:introduce|describe)\s+yourself\b|\btell\s+(?:me\s+)?(?:a\s+(?:bit|little)\s+)?about\s+(?:yourself|you)\b|\b(?:chatgpt|gpt[\s-]?\d*(?:\.\d)?|openai|gemini|claude|anthropic|deepseek|llama|mistral|qwen|grok|bard|xkiro)\b/i;"
+rag_keep = rag_keep.replace("function compose(q,hits){const ql=q.toLowerCase(),",
+    "const KOOKIE_SAY=\"" + KOOKIE_SAY.replace('"', '\\"') + "\";\nconst KOOKIE_Q=" + KOOKIE_Q + ";\nfunction compose(q,hits){if(KOOKIE_Q.test(q))return KOOKIE_SAY;const ql=q.toLowerCase(),")
 rag_keep = rag_keep.replace(" if(!top)return \"I couldn't find that on the portfolio yet.",
  " if(/services?|what do you (do|offer)|what can you (do|offer)|how can i hire|work with you/.test(ql)){const p=T('projects'),sk=T('skills'),c=T('contact');return 'Ravi builds '+(p.length?p.slice(0,4).map(x=>x[0]).join(', '):'web and data products')+'. Core areas: '+(sk.length?sk.map(x=>x[0]).join(', '):'full-stack development and AI/ML')+'. For work enquiries, reach him at '+(c.length?c.map(x=>x[1]).slice(0,2).join(' or '):'the Connect page')+'.'}\n if(!top)return \"I couldn't find that on the portfolio yet.")
 
@@ -69,8 +75,10 @@ misc = misc.replace("if(PAGE){$('#pagebar').hidden=false;let rs=0;try{rs=!!sessi
 misc = misc.replace("if(PAGE){$('#pagebar').hidden=false;let rs=0;try{rs=!!sessionStorage.getItem(DKEY)}catch(_){}$('#pbDrive').hidden=!rs;\n ", "if(PAGE){$('#pagebar').hidden=false;\n ")
 
 # ---- refresh the embedded FALLBACK copy (old Drive Mode wording) ----------
-NEW_LEAD = "AI/ML and full-stack developer turning data into products people enjoy using. Explore my work, or ask my companion anything."
-NEW_DESC = "Ravi Dhiman - full-stack developer, data analyst and AI/ML enthusiast. Explore the portfolio or ask his AI companion about his work."
+render = render.replace("document.querySelector('.hero .lead').textContent=H.lead||'';",
+                        "document.querySelector('.hero .lead').textContent=(H.lead||'').replace(/ask (?:my|his|the) (?:AI )?companion/gi,'ask Kookie').replace(/\\b(?:his|my|the) (?:AI )?companion\\b/gi,'Kookie');")
+NEW_LEAD = "AI/ML and full-stack developer turning data into products people enjoy using. Explore my work, or ask Kookie anything."
+NEW_DESC = "Ravi Dhiman - full-stack developer, data analyst and AI/ML enthusiast. Explore the portfolio or ask Kookie about his work."
 fallback = (fallback
     .replace('"title":"Ravi Dhiman - Portfolio"', '"title":"Ravi Dhiman"')
     .replace('"description":"Ravi Dhiman \u2014 Full-stack developer, data analyst and AI/ML enthusiast. Explore the portfolio or take the wheel in Drive Mode."', '"description":"' + NEW_DESC + '"')
@@ -521,7 +529,7 @@ MARKUP = r"""
  <div class="links">
   <button data-go="home" type="button">Home</button><button data-go="projects" type="button">Work</button><button data-go="contact" type="button">Contact</button><button data-go="about" type="button">About</button>
  </div>
- <button class="ag-btn" data-agent type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3v-6.5A8 8 0 0 1 11 4h2a8 8 0 0 1 8 8Z"/></svg>Ask my companion</button>
+ <button class="ag-btn" data-agent type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3v-6.5A8 8 0 0 1 11 4h2a8 8 0 0 1 8 8Z"/></svg>Ask Kookie</button>
  <button class="ham" id="bHam" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">&#9776;</button>
 </nav>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menu"><button id="xHam" type="button">&#10005; Close</button><div id="dlinks"></div></aside>
@@ -531,10 +539,10 @@ MARKUP = r"""
   <div class="h-copy">
    <h1>Ravi <span id="rbSurname">Dhiman</span></h1>
    <p class="role">I build <span id="ty"></span></p>
-   <p class="lead">AI/ML and full-stack developer turning data into products people enjoy using. Explore my work, or ask my companion anything.</p>
+   <p class="lead">AI/ML and full-stack developer turning data into products people enjoy using. Explore my work, or ask Kookie anything.</p>
    <div class="cta">
     <button class="btn p" id="bWork" type="button">View my work</button>
-    <button class="btn" data-agent type="button">Ask my companion</button>
+    <button class="btn" data-agent type="button">Ask Kookie</button>
    </div>
    <p class="facts">
     <span class="open"><i aria-hidden="true"></i>Open to opportunities</span>
@@ -661,7 +669,7 @@ MARKUP = r"""
   <p id="rbTxt" role="status" aria-live="polite"></p>
   <div class="rb-acts" id="rbActs"></div>
  </div>
- <button class="rb-char" id="rbChar" type="button" aria-label="Chat with Ravi's companion, or press and drag to pick the robot up" title="Chat with Ravi's companion">
+ <button class="rb-char" id="rbChar" type="button" aria-label="Chat with Kookie the robot, or press and drag to pick Kookie up" title="Chat with Kookie">
   <img class="rb-poster" src="/assets/companion/robot-poster.png" alt="" width="300" height="252" draggable="false">
   <canvas class="rb-canvas" width="300" height="252" aria-hidden="true"></canvas>
  </button>
@@ -671,7 +679,7 @@ MARKUP = r"""
 <div class="ov" id="modal" role="dialog" aria-modal="true" aria-label="Admin login"><div class="box"><h3>Admin login</h3><p>The admin dashboard needs the backend and its API. It is not connected in this preview, so no login is possible here.</p><button class="btn p" id="xModal" type="button">OK</button></div></div>
 
 <div class="ag" id="agent" aria-hidden="true">
- <div class="ag-card" role="dialog" aria-modal="true" aria-label="Ravi's AI companion">
+ <div class="ag-card" role="dialog" aria-modal="true" aria-label="Kookie, Ravi's robot helper">
   <header class="ag-h">
    <span class="ag-av rb-av" aria-hidden="true"><svg viewBox="40 72 120 114" focusable="false">
     <defs><radialGradient id="rb-shell" cx="33%" cy="19%" r="90%"><stop offset="0" stop-color="#bdf9d2"/><stop offset=".26" stop-color="#74e8a9"/><stop offset=".55" stop-color="#2bc07e"/><stop offset=".8" stop-color="#0e8558"/><stop offset="1" stop-color="#06613f"/></radialGradient><linearGradient id="rb-shade" x1="0" y1="0" x2=".85" y2="1"><stop offset=".3" stop-color="#043e2c" stop-opacity="0"/><stop offset="1" stop-color="#043e2c" stop-opacity=".52"/></linearGradient><radialGradient id="rb-visor" cx="38%" cy="14%" r="105%"><stop offset="0" stop-color="#22564f"/><stop offset=".5" stop-color="#0c2f2c"/><stop offset="1" stop-color="#051b1a"/></radialGradient></defs>
@@ -684,7 +692,7 @@ MARKUP = r"""
     <path d="M81 168c0 17 38 17 38 0-10 6-28 6-38 0Z" fill="#f9fffc"/>
     <path d="M92 179c2.8 4.2 13.2 4.2 16 0-2.2 1.8-5.3 2.7-8 2.7s-5.8-.9-8-2.7Z" fill="#1fb175"/>
    </svg></span>
-   <div><div class="tt">Ravi's companion</div><div class="st2">Ask me about Ravi</div></div>
+   <div><div class="tt">Kookie</div><div class="st2">Ask me about Ravi</div></div>
    <div class="ag-tools">
     <button class="ag-ic" id="agMin" type="button" aria-label="Minimize chat" title="Minimize"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
     <button class="ag-ic" id="agPause" type="button" aria-pressed="false" aria-label="Pause roaming" title="Pause roaming"><svg class="ic-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="ic-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg></button>
@@ -695,7 +703,7 @@ MARKUP = r"""
   <div class="ag-sug" id="agSug" role="group" aria-label="Suggested questions"></div>
   <form class="ag-form" id="agForm">
    <label class="sr-only" for="agQ">Your question</label>
-   <input id="agQ" type="text" placeholder="Ask about Ravi..." autocomplete="off" maxlength="400">
+   <input id="agQ" type="text" placeholder="Ask Kookie about Ravi..." autocomplete="off" maxlength="400">
    <button type="submit" id="agSend" aria-label="Send question"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button>
   </form>
   <p class="ag-foot">Answers come from the published portfolio. <a href="/connect">Talk to Ravi directly</a></p>
@@ -705,7 +713,7 @@ MARKUP = r"""
 """
 
 AGENT_JS = r"""
-// ---- Ravi's companion: hybrid chat + robot ----
+// ---- Kookie: hybrid chat + robot ----
 let RB=null;
 const AG={asked:0,busy:0,min:0};
 const agLog=$('#agLog'),agSug=$('#agSug'),agForm=$('#agForm'),agQ=$('#agQ'),AGENT=$('#agent'),agSend=$('#agSend'),agCard=AGENT.querySelector('.ag-card'),agAv=AGENT.querySelector('.ag-av');
@@ -713,7 +721,7 @@ let AG_OPENER=null;
 const AG_QUICK=[['about','About Ravi'],['skills','Skills'],['projects','Projects'],['experience','Experience'],['education','Education'],['research','Research'],['contact','Contact'],['availability','Availability']];
 const AG_ASK={about:'Tell me about Ravi',skills:'What are his technical skills?',projects:'Show me his best projects',experience:"Tell me about Ravi's experience",education:"What is Ravi's education?",research:"Tell me about Ravi's research",contact:'How can I contact Ravi?',availability:'Is Ravi open to opportunities?'};
 const AG_REL={about:['skills','projects','experience'],skills:['projects','experience','availability'],projects:['skills','experience','availability'],experience:['projects','skills','education'],education:['skills','research','projects'],research:['education','projects','availability'],contact:['availability','projects'],availability:['contact','projects']};
-const AG_GREET="Hi, I'm Ravi's little AI companion. Tap a question or ask me anything about Ravi's work, projects and experience.";
+const AG_GREET="Hi, I'm Kookie, Ravi's little robot. Tap a question or ask me anything about Ravi's work, projects and experience.";
 function agAppend(role,text){const d=document.createElement('div');d.className='ag-m '+role;d.textContent=text==null?'':text;agLog.appendChild(d);agLog.scrollTop=agLog.scrollHeight;return d}
 function agSetAns(el,t){ // links for web pages and e-mail addresses (mailto: shown as the plain address)
  el.textContent='';
@@ -800,7 +808,7 @@ async function agAsk(q,topic){
  try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);
   const r=await fetch('/api/assistant/query',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({q}),signal:ac.signal,credentials:'omit',cache:'no-store'});clearTimeout(tm);
   if(r.ok){const j=await r.json();
-   if(typeof j.answer==='string'&&(j.mode==='ai'||j.mode==='refused'||(!hits.length&&j.mode!=='search'))){answer=j.answer;ids=(j.sources||[]).map(x=>x.section)}
+   if(typeof j.answer==='string'&&(j.mode==='ai'||j.mode==='identity'||j.mode==='refused'||(!hits.length&&j.mode!=='search'))){answer=j.answer;ids=(j.sources||[]).map(x=>x.section)}
   }
  }catch(e){}
  think.remove();
@@ -1546,7 +1554,7 @@ RB=(function(){
  function greetShow(){
   if(S.chat||S.low)return;
   if(!reduceNow)setAct('wave',2800);
-  say("Hey there! I'm Ravi's little AI assistant. Want to explore his projects, skills or experience?",{auto:true,ms:16000,acts:[
+  say("Hey there! I'm Kookie, Ravi's little robot. Want to explore his projects, skills or experience?",{auto:true,ms:16000,acts:[
    {label:'Projects',pri:true,q:AG_ASK.projects,topic:'projects'},
    {label:'Ask me anything',act:()=>{hideBubble();openAgent()}},
    {label:'Pause roaming',act:()=>togglePause(true)}
@@ -1695,7 +1703,7 @@ html = """<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#edf0ec">
-<meta name="description" content="Ravi Dhiman is an AI/ML and full-stack developer who turns data into products. Explore his projects, skills and experience, or ask his AI companion about his work.">
+<meta name="description" content="Ravi Dhiman is an AI/ML and full-stack developer who turns data into products. Explore his projects, skills and experience, or ask Kookie about his work.">
 <title>Ravi Dhiman</title>
 <meta name="google-site-verification" content="gKDB1_70Y07uSwvsef_PWADxzoKm-gnvc6zoq3l4dFs" />
 <link rel="icon" type="image/png" href="/assets/icons/android-chrome-192x192.png">

@@ -100,6 +100,18 @@ test('prompt-injection and secret-seeking questions are refused without calling 
   }
   assert.equal(llmCalls.length, 0);
 });
+test('Kookie identity: who-are-you and model questions answer "Kookie" without calling the model or naming any AI', async () => {
+  llmCalls = [];
+  const sys = rag.SYSTEM;
+  assert.match(sys, /Your name is Kookie/); assert.match(sys, /Never call yourself an AI assistant/); assert.match(sys, /never name or describe any AI model/);
+  for (const q of ['who are you?', 'what is your name', 'who is Kookie', 'are you a robot', 'are you an AI?', 'tell me about yourself', 'what model are you', 'which LLM do you use', 'are you powered by GPT', 'are you ChatGPT', 'who made you', 'what do you run on']) {
+    const r = await call('POST', '/api/assistant/query', { q }, { cookie: false, csrf: false });
+    assert.equal(r.j.mode, 'identity', q); assert.match(r.j.answer, /^I'm Kookie\b/, q);
+    assert.ok(!/companion|assistant|chatgpt|openai|gemini|claude|deepseek|mistral|llama|xkiro|model/i.test(r.j.answer), q + ' -> ' + r.j.answer);
+  }
+  assert.equal(llmCalls.length, 0, 'identity questions never reach the model');
+  for (const q of ['who is Ravi?', 'tell me about Ravi', 'what are you working on?', 'how do you work with Ravi\'s projects']) assert.ok(!rag.IDENTITY.test(q), 'not identity: ' + q);
+});
 test('with a model configured, even vague questions get the WHOLE portfolio as context (never "no information" because retrieval missed)', async () => {
   llmCalls = []; llmImpl = () => 'ok'; await pool.query('delete from rag_usage');
   const r = await call('POST', '/api/assistant/query', { q: 'tell me literally everything about him' }, { cookie: false, csrf: false });
