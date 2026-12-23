@@ -28,14 +28,16 @@ const str = (v, max, name, req = false) => {
   if (req && !v) throw bad(name + ' is required'); return v;
 };
 const url = (v, name) => { v = str(v, 500, name); if (v && !/^(https?:\/\/[^\s]+|mailto:[^\s@]+@[^\s@]+)$/i.test(v)) throw bad(name + ' must be an http(s) or mailto link'); return v; };
-const color = v => { v = str(v, 7, 'color'); if (!/^#[0-9a-fA-F]{6}$/.test(v)) throw bad('color must look like #00e5ff'); return v; };
+const color = v => { v = str(v, 7, 'color'); if (!/^#[0-9a-fA-F]{6}$/.test(v)) throw bad('color must look like #16ad70'); return v; };
+/* older database copy still says "AI companion"/"Drive Mode": normalise it before it leaves the API */
+const kookieCopy = s => String(s || '').replace(/\s*(Explore the portfolio or take the wheel in Drive Mode\.?|Take the wheel[^.]*\.?|or take the wheel\.?|or ask (?:the|his) service agent[^.]*\.?|Ask (?:my|his|the) service agent[^.]*\.?)/gi, ' ').replace(/ask (?:his|my|the) (?:AI )?companion/gi, 'ask Kookie').replace(/\b(?:his|my|the) (?:AI )?companion\b/gi, 'Kookie').replace(/\s+/g, ' ').trim();
 const icon = v => { v = str(v, 20, 'icon'); if (!/^[a-z]{2,20}$/.test(v)) throw bad('icon is invalid'); return v; };
 const slugify = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
 const sectionIn = (b, partial) => {
   const o = {}, has = k => !partial || b[k] !== undefined;
   if (has('title')) o.title = str(b.title, 60, 'title', true);
   if (has('street')) o.street = str(b.street, 40, 'street name', true);
-  if (has('color')) o.color = color(b.color || '#00e5ff');
+  if (has('color')) o.color = color(b.color || '#16ad70');
   if (has('icon')) o.icon = icon(b.icon || 'folder');
   if (has('layout')) { if (!LAYOUTS.includes(b.layout || 'list')) throw bad('layout is invalid'); o.layout = b.layout || 'list'; }
   if (b.published !== undefined) o.published = !!b.published;
@@ -99,7 +101,10 @@ function createApp({ pool, mail, llm = rag.makeLlm() }) {
     const secs = await q('select id,slug,title,street,color,icon,layout from sections where published order by position,id');
     const its = await q('select i.section_id,i.title,i.body,i.details,i.icon,i.url,i.live_url,i.repo_url,i.doc_url from items i join sections s on s.id=i.section_id where i.published and s.published order by i.position,i.id');
     const sections = secs.rows.map(({ id, ...s }) => ({ ...s, items: its.rows.filter(i => i.section_id === id).map(({ section_id, ...i }) => i) }));
-    res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=300').json({ settings, sections });
+    const cleanSettings = { ...settings };
+    if (cleanSettings.site && cleanSettings.site.description) cleanSettings.site = { ...cleanSettings.site, description: kookieCopy(cleanSettings.site.description) };
+    if (cleanSettings.hero && cleanSettings.hero.lead) cleanSettings.hero = { ...cleanSettings.hero, lead: kookieCopy(cleanSettings.hero.lead) };
+    res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=300').json({ settings: cleanSettings, sections });
   }));
 
   /* ----- admin auth: hashed e-mail, hashed OTP, hashed session token, one session at a time ----- */
@@ -343,7 +348,7 @@ function createApp({ pool, mail, llm = rag.makeLlm() }) {
     const r = await q('select slug,title from sections where published and slug=$1', [req.params.slug]); if (!r.rows[0]) return next();
     const n = await siteName(); sendPage(req, res, { page: r.rows[0].slug, title: r.rows[0].title + ' — ' + n, desc: `${r.rows[0].title} — ${n}. Explore the portfolio or ask Kookie about Ravi's work.`, urlPath: '/' + r.rows[0].slug });
   }));
-  app.use((req, res, next) => { if (req.method !== 'GET' && req.method !== 'HEAD') return next(); res.status(404).type('html').send('<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found</title><link rel="icon" href="/assets/icons/android-chrome-192x192.png"><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#05060f;color:#e8ecff;font:16px system-ui,sans-serif;text-align:center"><div><h1 style="margin:0 0 8px">Page not found</h1><a href="/" style="color:#00e5ff">Back to the portfolio</a></div>'); });
+  app.use((req, res, next) => { if (req.method !== 'GET' && req.method !== 'HEAD') return next(); res.status(404).type('html').send('<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found</title><link rel="icon" href="/assets/icons/android-chrome-192x192.png"><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#eaf3ee;color:#0c2a22;font:16px system-ui,sans-serif;text-align:center"><div><h1 style="margin:0 0 8px">Page not found</h1><a href="/" style="color:#0b7a50">Back to the portfolio</a></div>'); });
   app.use((err, req, res, next) => {
     if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid JSON' });
     if (err.status && err.status < 500) return res.status(err.status).json({ error: err.message });

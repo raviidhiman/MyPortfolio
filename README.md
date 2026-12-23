@@ -16,8 +16,10 @@ they can chat with about Ravi's services, projects, skills, experience and how t
 
 ## The public site
 
-* **Design:** a light "field notebook" look (drafting-paper background, ink text, red-pencil margin numerals) with
-  Bricolage Grotesque, Instrument Sans and JetBrains Mono, served from Google Fonts. Asymmetric hero with a
+* **Design:** one emerald palette across the whole site — public pages, chat panel, `/admin` and the private
+  visitor chat page — a light "field notebook" look in pale mint paper, deep-teal ink and emerald accents
+  (the same emerald as Kookie), with Bricolage Grotesque, Instrument Sans and JetBrains Mono, served from Google
+  Fonts. `/admin` is linked from the menu drawer (Owner → Admin Login) and from the footer "Admin" link. Asymmetric hero with a
   project-notebook figure drawn in code that shows all five projects one after another — it advances every 5 s
   (sample chart figures are illustrative), with numbered dots, previous/next arrows and a pause/play button; it
   pauses while hovered, while a control has keyboard focus, while scrolled off screen or when the tab is hidden,
