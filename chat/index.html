@@ -5,18 +5,18 @@
 <title>Chat — Ravi Dhiman</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="icon" type="image/png" href="/assets/icons/android-chrome-192x192.png">
 <style>
 :root{--bg:#eaf3ee;--s:#f6fbf8;--s2:#dcebe3;--t:#0c2a22;--m:#4f6d63;--cy:#0d6e4c;--vi:#12a06a;--bd:rgba(12,42,34,.2);--line:rgba(12,42,34,.14);--bad:#b3371f;--ok:#0b7a50;
-  --f-disp:"Bricolage Grotesque","Instrument Sans",system-ui,sans-serif;--f-body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:light}
+  --f-disp:"Bricolage Grotesque","Instrument Sans",system-ui,sans-serif;--f-body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;color-scheme:light}
 *{box-sizing:border-box}html,body{height:100%}body{margin:0;background:radial-gradient(920px 540px at 84% -4%,rgba(22,173,112,.13),transparent 62%),radial-gradient(760px 480px at -6% 30%,rgba(195,243,218,.5),transparent 64%),var(--bg);color:var(--t);font:16px/1.55 var(--f-body);-webkit-font-smoothing:antialiased}
 button,textarea{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
 .wrap{height:100%;height:100dvh;max-width:720px;margin:0 auto;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 14px env(safe-area-inset-bottom,0px)}
 header{display:flex;align-items:center;gap:12px;padding:14px 2px;border-bottom:1px solid var(--line)}
 header a.back{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--bd);border-radius:50%;background:var(--s);color:var(--t);flex:none;transition:border-color .2s,color .2s}header a.back:hover{border-color:var(--cy);color:var(--cy)}
-header h1{margin:0;font-family:var(--f-disp);font-size:18px;font-weight:600;letter-spacing:-.01em;line-height:1.2;color:var(--t)}header small{display:block;color:var(--m);font-size:13px;font-weight:400}
-.st{margin-left:auto;padding:3px 12px;border-radius:999px;font-size:12px;border:1px solid var(--bd);color:var(--m);white-space:nowrap}.st.open{border-color:rgba(11,122,80,.5);color:var(--ok)}.st.closed{border-color:rgba(179,55,31,.5);color:var(--bad)}
+header h1{margin:0;font-family:var(--f-disp);font-size:20px;font-weight:650;letter-spacing:-.025em;line-height:1.15;color:var(--t)}header h1::before{content:"Direct line";display:block;margin-bottom:5px;font:500 10px/1 var(--f-mono);letter-spacing:.15em;text-transform:uppercase;color:var(--cy)}header small{display:block;color:var(--m);font-size:13px;font-weight:400;letter-spacing:0}
+.st{margin-left:auto;padding:4px 12px;border-radius:999px;font:500 10.5px/1.3 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--bd);color:var(--m);white-space:nowrap}.st.open{border-color:rgba(11,122,80,.5);color:var(--ok);background:rgba(18,160,106,.08)}.st.closed{border-color:rgba(179,55,31,.5);color:var(--bad)}
 #log{flex:1;overflow-y:auto;padding:16px 2px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
 .empty{margin:auto;color:var(--m);text-align:center;max-width:320px}
 .bub{max-width:84%;padding:9px 14px;border-radius:16px;background:var(--s);border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
@@ -25,7 +25,8 @@ header h1{margin:0;font-family:var(--f-disp);font-size:18px;font-weight:600;lett
 .note{margin:6px 0;padding:10px 14px;border-radius:12px;text-align:center;font-size:14px}.note.err{background:rgba(179,55,31,.10);border:1px solid rgba(179,55,31,.4)}.note.closed{background:var(--s2);border:1px solid var(--line);color:var(--m)}
 form{display:flex;gap:10px;align-items:flex-end;padding:12px 0 14px;border-top:1px solid var(--line)}form[hidden]{display:none}
 textarea{flex:1;min-height:46px;max-height:140px;resize:none;background:var(--s);border:1px solid var(--bd);border-radius:14px;padding:11px 14px;color:var(--t)}textarea:focus{border-color:var(--cy);outline:0;box-shadow:0 0 0 3px rgba(13,110,76,.14)}
-.send{flex:none;height:46px;padding:0 22px;border-radius:999px;border:1px solid var(--cy);background:var(--cy);color:#f6fbf8;font-weight:600;cursor:pointer;transition:background .2s}.send:hover:not(:disabled){background:#0a5439;border-color:#0a5439}.send:disabled{opacity:.5;cursor:not-allowed}
+.send{flex:none;height:46px;padding:0 22px;border-radius:10px;border:1px solid var(--cy);background:var(--cy);color:#f6fbf8;font-weight:600;cursor:pointer;box-shadow:0 14px 24px -18px rgba(13,110,76,.85);transition:background .2s}.send:hover:not(:disabled){background:#0a5439;border-color:#0a5439}.send:disabled{opacity:.5;cursor:not-allowed}
+textarea{border-radius:12px}
 </style></head><body>
 <div class="wrap">
  <header><a class="back" href="/" aria-label="Back to the portfolio" title="Back to the portfolio"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
