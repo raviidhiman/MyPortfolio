@@ -321,7 +321,8 @@ function createApp({ pool, mail, llm = rag.makeLlm() }) {
   /* ----- static site + one page per section ----- */
   app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
   app.use('/admin', express.static(path.join(ROOT, 'admin')));
-  app.get('/favicon.ico', (req, res) => res.set('Cache-Control', 'public, max-age=86400').sendFile(path.join(ROOT, 'assets', 'icons', 'android-chrome-192x192.png')));
+  app.get('/favicon.ico', (req, res) => res.type('image/x-icon').set('Cache-Control', 'public, max-age=86400').sendFile(path.join(ROOT, 'assets', 'icons', 'favicon.ico')));
+  app.get('/apple-touch-icon.png', (req, res) => res.set('Cache-Control', 'public, max-age=86400').sendFile(path.join(ROOT, 'assets', 'icons', 'apple-touch-icon.png')));
   app.use('/assets', express.static(path.join(ROOT, 'assets'), { maxAge: '30d', immutable: true }));
   const attr = t => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   const indexSrc = () => fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
@@ -348,7 +349,7 @@ function createApp({ pool, mail, llm = rag.makeLlm() }) {
     const r = await q('select slug,title from sections where published and slug=$1', [req.params.slug]); if (!r.rows[0]) return next();
     const n = await siteName(); sendPage(req, res, { page: r.rows[0].slug, title: r.rows[0].title + ' — ' + n, desc: `${r.rows[0].title} — ${n}. Explore the portfolio or ask Kookie about Ravi's work.`, urlPath: '/' + r.rows[0].slug });
   }));
-  app.use((req, res, next) => { if (req.method !== 'GET' && req.method !== 'HEAD') return next(); res.status(404).type('html').send('<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found</title><link rel="icon" href="/assets/icons/android-chrome-192x192.png"><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#eaf3ee;color:#0c2a22;font:16px system-ui,sans-serif;text-align:center"><div><h1 style="margin:0 0 8px">Page not found</h1><a href="/" style="color:#0b7a50">Back to the portfolio</a></div>'); });
+  app.use((req, res, next) => { if (req.method !== 'GET' && req.method !== 'HEAD') return next(); res.status(404).type('html').send('<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found</title><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32x32.png"><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#eaf3ee;color:#0c2a22;font:16px system-ui,sans-serif;text-align:center"><div><h1 style="margin:0 0 8px">Page not found</h1><a href="/" style="color:#0b7a50">Back to the portfolio</a></div>'); });
   app.use((err, req, res, next) => {
     if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid JSON' });
     if (err.status && err.status < 500) return res.status(err.status).json({ error: err.message });

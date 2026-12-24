@@ -9,7 +9,11 @@
 <meta name="description" content="Ravi Dhiman is an AI/ML and full-stack developer who turns data into products. Explore his projects, skills and experience, or ask Kookie about his work.">
 <title>Ravi Dhiman</title>
 <meta name="google-site-verification" content="gKDB1_70Y07uSwvsef_PWADxzoKm-gnvc6zoq3l4dFs" />
-<link rel="icon" type="image/png" href="/assets/icons/android-chrome-192x192.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/android-chrome-192x192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
 <link rel="preload" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" as="style">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
@@ -343,8 +347,11 @@ body.pg #secs .sh,body.pg .nf h2{display:none}
  .ag-card{width:100%;height:88svh;max-height:88svh;border-radius:16px 16px 0 0;border-left:0;border-right:0;border-bottom:0}
 }
 /* ---------- companion robot ---------- */
-.rb{position:fixed;left:0;bottom:env(safe-area-inset-bottom,0px);z-index:22;width:93px;pointer-events:none;transform:translate3d(24px,0,0);will-change:transform}
+.rb{position:fixed;left:0;bottom:env(safe-area-inset-bottom,0px);z-index:22;width:93px;pointer-events:none;transform:translate3d(24px,0,0);will-change:transform;transition:opacity .42s var(--ez)}
 .rb.rb-perch{z-index:31} /* perched up on the surname in the hero (on phones that sits over the top bar) */
+/* held back (invisible, inert) until the first-visit photo intro has fully contracted back into the avatar; then it fades in and starts */
+.rb.rb-hold{opacity:0;visibility:hidden}
+.rb.rb-hold .rb-char{pointer-events:none}
 .rb-char{position:relative;display:block;width:93px;height:111px;padding:0;margin:0;border:0;background:none;pointer-events:auto;cursor:grab;border-radius:10px;-webkit-tap-highlight-color:transparent;touch-action:none;-webkit-user-select:none;user-select:none}
 .rb-char.rb-grab{cursor:grabbing}
 .rb-zzz{position:absolute;left:62%;bottom:calc(100% - 10px);display:flex;gap:1px;align-items:flex-end;pointer-events:none;opacity:0;z-index:2;color:#16ad70;font-weight:800;font-size:10px;line-height:1;letter-spacing:.02em;text-shadow:0 1px 0 rgba(255,255,255,.55)}
@@ -606,17 +613,19 @@ body.logo-intro-on .brand .bn{opacity:0}
 .logo-intro.on::before{opacity:1}
 .logo-intro.done::before{opacity:0}
 .logo-intro.done .liq{display:none}
-.photo-lb{position:fixed;inset:0;z-index:85}
+/* the viewer is NOT fullscreen: the container only catches clicks outside the photo; it is transparent. The photo itself
+   always expands into the top-left quadrant (same target as the automatic intro) and stays there until closed. */
+.photo-lb{position:fixed;inset:0;z-index:85;background:transparent}
 .photo-lb[hidden]{display:none}
-.lb-bg{position:absolute;inset:0;z-index:0;background:rgba(8,30,24,.66);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;pointer-events:none;will-change:opacity}
+.lb-glow{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;will-change:opacity;background:radial-gradient(circle 42vmin at 25% 25%,rgba(246,251,248,.95),rgba(234,243,238,.66) 55%,rgba(234,243,238,0) 100%)}
 .photo-lb .liq{z-index:1;pointer-events:auto}
 .photo-lb.closing .liq{pointer-events:none}
-.lb-cap{position:absolute;z-index:2;left:50%;top:80%;margin:0;transform:translateX(-50%);font:500 11px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:#e9f8f0;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .3s ease}
+.lb-cap{position:absolute;z-index:2;left:25%;top:25%;margin:0;transform:translateX(-50%);font:500 11px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .3s ease}
 .photo-lb.settled .lb-cap{opacity:1}
-.lb-x{position:absolute;z-index:2;top:max(16px,env(safe-area-inset-top,0px));right:18px;width:44px;height:44px;display:grid;place-items:center;border:1px solid rgba(246,251,248,.4);border-radius:50%;background:rgba(12,42,34,.45);color:#f6fbf8;font-size:15px;line-height:1;cursor:pointer;opacity:0;transition:background-color .18s,border-color .18s,opacity .4s ease}
+.lb-x{position:absolute;z-index:2;left:50%;top:16px;width:44px;height:44px;display:grid;place-items:center;border:1px solid rgba(18,160,106,.45);border-radius:50%;background:rgba(246,251,248,.9);color:var(--ink);font-size:15px;line-height:1;cursor:pointer;opacity:0;box-shadow:0 4px 14px -6px rgba(12,42,34,.35);transition:background-color .18s,border-color .18s,opacity .4s ease}
 .photo-lb.on .lb-x{opacity:1}
 .photo-lb.closing .lb-x{opacity:0;pointer-events:none}
-.lb-x:hover{background:rgba(12,42,34,.75);border-color:#f6fbf8}
+.lb-x:hover{background:#fff;border-color:#12a06a}
 /* admin link in the top bar */
 .nav-adm{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:10px;font-size:14px;font-weight:500;color:var(--ink2);text-decoration:none;white-space:nowrap;transition:background-color .18s var(--ez),color .18s var(--ez)}
 .nav-adm:hover{color:var(--ink);background:rgba(12,42,34,.07)}
@@ -778,12 +787,12 @@ body.logo-intro-on .brand .bn{opacity:0}
 <div id="dots" role="navigation" aria-label="Sections"></div><div id="toast" role="status" aria-live="polite"></div>
 <div class="logo-intro" id="logoIntro" aria-hidden="true"><div class="liq" id="introLiq"><img src="/assets/ravi-portrait.png" alt="" width="512" height="512" draggable="false"></div></div>
 <div class="photo-lb" id="photoLb" role="dialog" aria-modal="true" aria-label="Ravi Dhiman's photo" hidden>
- <div class="lb-bg" aria-hidden="true"></div>
+ <div class="lb-glow" aria-hidden="true"></div>
  <button class="lb-x" id="photoLbX" type="button" aria-label="Close photo">&#10005;</button>
  <div class="liq" id="lbLiq"><img src="/assets/ravi-portrait.png" alt="Ravi Dhiman" width="512" height="512" draggable="false"></div>
  <p class="lb-cap" id="photoLbCap">Ravi Dhiman</p>
 </div>
-<div class="rb" id="rb">
+<div class="rb rb-hold" id="rb">
  <div class="rb-bubble" id="rbBubble">
   <button class="rb-bx" id="rbBX" type="button" aria-label="Dismiss message">&#10005;</button>
   <p id="rbTxt" role="status" aria-live="polite"></p>
@@ -1081,11 +1090,11 @@ RB=(function(){
   roamUntil:0,roamDir:1,roamSpeed:0,roamX0:0,roamDX:0,roamDur:0,roamT0:0,scrollUntil:0,nextActAt:T()+1400,lastAct:'',lookHold:0,lookTX:0,lookTY:0,headX:0,headY:0,px:-1,py:-1,ptrT:-1e9,aimT:-1,aimNext:0,nextHoverT:0,quip:0,wallAt:0,giggleAt:T()+12000,wake:0,wakeAt:0,ch:111,
   yawT:0,pitchT:0,rollT:0,lean:0,zzOn:false,hide:null,talkUntil:0,bubbleUntil:0,lastTip:-1e9,tips:{},curSec:'',pointed:0,pointT0:0,secCheck:0,obs:[],obsAt:0,stepAt:0,
   bubbleAuto:false,lowAt:0,lastY:scrollY,deathT0:0,brokenAt:0,rebuildAt:0,drag:null,drags:0,dismantles:0,rebuilt:0,lastDeath:-1e9,
-  ent:null,anchor:null,welcome:false,nextLookAt:0};
+  ent:null,anchor:null,welcome:false,nextLookAt:0,started:false,actT0:0};
  function measure(){W=el.offsetWidth||93;K=clamp(W/112,.28,1);S.ch=char.offsetHeight||111;vw=innerWidth;S.x=clamp(S.x,8,Math.max(8,vw-W-8));if(stage)stage.resize()} // K: motion scale (1 = phone, ~0.53 = small desktop bot)
  function place(){el.style.transform='translate3d('+S.x.toFixed(1)+'px,'+S.lift.toFixed(1)+'px,0)'}
  function cancelEnt(){if(!S.ent)return;S.ent=null;S.anchor=null;dizzyOn(false);if(stage)stage.perch(false)} // cancel the load-in routine (perched on the surname)
- function setAct(a,ms){if(S.ent&&a!=='entrance'){cancelEnt();S.lift=0;S.x=clamp(S.x,8,Math.max(8,vw-W-8))}if(S.hide&&a!=='hide'){S.hide=null;S.lift=0;S.x=clamp(S.x,8,Math.max(8,vw-W-8))}S.wake=0;S.act=a;S.actUntil=ms?T()+ms:0;if(stage)stage.act(a)} // any new act cancels a pending wake-and-open, the perched load-in and any in-flight hide
+ function setAct(a,ms){if(S.ent&&a!=='entrance'){cancelEnt();S.lift=0;S.x=clamp(S.x,8,Math.max(8,vw-W-8))}if(S.hide&&a!=='hide'){S.hide=null;S.lift=0;S.x=clamp(S.x,8,Math.max(8,vw-W-8))}S.wake=0;S.act=a;S.actT0=T();S.actUntil=ms?T()+ms:0;if(stage)stage.act(a)} // any new act cancels a pending wake-and-open, the perched load-in and any in-flight hide
 
  // ---- speech bubble ----
  function placeBubble(){
@@ -1173,8 +1182,8 @@ RB=(function(){
   const shadow=new T3.Mesh(new T3.PlaneGeometry(1.0,.55),new T3.MeshBasicMaterial({map:BT,transparent:true,depthWrite:false}));
   shadow.rotation.x=-Math.PI/2;shadow.position.y=.003;shadow.visible=false;scene.add(shadow);
   const root=new T3.Group(),lookG=new T3.Group();root.rotation.order='YXZ';root.add(lookG);scene.add(root);
-  const AX=new T3.Vector3(1,0,0),AY=new T3.Vector3(0,1,0),AZ=new T3.Vector3(0,0,1),_q=new T3.Quaternion(),_ax=new T3.Vector3(),_v=new T3.Vector3();
-  let ready=false,model=null,mixer=null,clips={},actions={},cur=null,curName='',bones={},parts=[],phys='none',deathAt=0,bumpAt=0,rebuildT0=0,lastBump=0,napB=0,airB=0,airSL=1,airSR=-1,airTorsoQ=null,perched=false;
+  const AX=new T3.Vector3(1,0,0),AY=new T3.Vector3(0,1,0),AZ=new T3.Vector3(0,0,1),_q=new T3.Quaternion(),_ax=new T3.Vector3(),_v=new T3.Vector3(),_pq=new T3.Quaternion(),_hq=new T3.Quaternion(),_dq=new T3.Quaternion(),_he=new T3.Euler();
+  let ready=false,model=null,mixer=null,clips={},actions={},cur=null,curName='',bones={},parts=[],phys='none',deathAt=0,bumpAt=0,rebuildT0=0,lastBump=0,napB=0,airB=0,airSL=1,airSR=-1,airTorsoQ=null,perched=false,hpNow=0,dbgHead={yaw:0,pitch:0,roll:0};
 
   function getAct(k){if(!clips[k])return null;let a=actions[k];if(!a){a=mixer.clipAction(clips[k]);actions[k]=a}return a}
   function fadeTo(k,o){
@@ -1193,7 +1202,7 @@ RB=(function(){
    model.scale.setScalar(s);model.position.set(-c.x*s,-box.min.y*s,-c.z*s);model.updateMatrixWorld(true);
    // re-colour every mesh with the emerald PBR palette; capture rest pose + visual centre for dismantling
    model.traverse(o=>{
-    if(o.isBone){const n=o.name.replace(/\./g,'');if(n==='Neck')bones.neck=o;else if(n==='Head')bones.head=o;else if(n==='UpperArmL')bones.armL=o;else if(n==='UpperArmR')bones.armR=o;else if(n==='LowerArmL')bones.foreL=o;else if(n==='LowerArmR')bones.foreR=o;else if(n==='UpperLegL')bones.thighL=o;else if(n==='UpperLegR')bones.thighR=o;else if(n==='LowerLegL')bones.shinL=o;else if(n==='LowerLegR')bones.shinR=o;else if(n==='Torso'||n==='Torso_1')bones.torso=o;return} // GLTFLoader strips dots from bone names (UpperArm.R -> UpperArmR)
+    if(o.isBone){const n=o.name.replace(/\./g,'');if(n==='Neck'){bones.neck=o;bones.neckQ=o.quaternion.clone()}else if(n==='Head'){bones.head=o;bones.headQ=o.quaternion.clone()}else if(n==='UpperArmL')bones.armL=o;else if(n==='UpperArmR')bones.armR=o;else if(n==='LowerArmL')bones.foreL=o;else if(n==='LowerArmR')bones.foreR=o;else if(n==='UpperLegL')bones.thighL=o;else if(n==='UpperLegR')bones.thighR=o;else if(n==='LowerLegL')bones.shinL=o;else if(n==='LowerLegR')bones.shinR=o;else if(n==='Torso'||n==='Torso_1')bones.torso=o;return} // GLTFLoader strips dots from bone names (UpperArm.R -> UpperArmR)
     if(!o.isMesh)return;
     const src=Array.isArray(o.material)?o.material:[o.material];
     const conv=m=>{const b=(MAT[m&&m.name]||MAT.Main).clone();if(o.isSkinnedMesh)b.skinning=true;return b};
@@ -1207,6 +1216,9 @@ RB=(function(){
    g.animations.forEach(cl=>{clips[cl.name.replace(/^.*\|/,'').replace(/^Robot_/,'')]=cl});
    mixer=new T3.AnimationMixer(model);
    fadeTo('Idle',{fade:0});shadow.visible=true;phys='normal';ready=true;
+   if(bones.head&&bones.torso){ // rest head orientation in the torso frame: the baseline for the X-axis-only head check
+    root.updateMatrixWorld(true);bones.torso.getWorldQuaternion(_pq);bones.head.getWorldQuaternion(_hq);bones.headR0i=_pq.clone().invert().multiply(_hq).invert();
+   }
   }
   function resize(){
    const w=cv.clientWidth||300,h=cv.clientHeight||252,dpr=w<200?3:Math.min(window.devicePixelRatio||1,2); // the shrunken desktop bot renders at 3x so its ~105px canvas stays crisp
@@ -1376,11 +1388,9 @@ RB=(function(){
     if((a==='idle'||a==='think')&&curName!=='Idle')fadeTo('Idle',{fade:.22});
     if(a==='death'&&deathAt&&n>deathAt+1780){deathAt=0;breakNow(n);return}
    }
-   const na=S.act==='nap'?1:0;napB+=(na-napB)*Math.min(1,dt*(na?3.2:5.5)); // 0..1 dozing blend: the head nods onto the chest while sitting
+   const na=S.act==='nap'?1:0;napB+=(na-napB)*Math.min(1,dt*(na?3.2:5.5)); // 0..1 dozing blend (a soft X-axis breathing tilt only)
    if(mixer)mixer.update(dt);
-   if(bones.neck){bones.neck.rotateOnWorldAxis(AY,S.headX*.28);if(napB>.002)bones.neck.rotateOnWorldAxis(AX,.14*napB)}
-   if(bones.head)bones.head.rotateOnWorldAxis(AX,S.headY*.13+.4*napB-.1*S.lean);
-   // held up in the air (or dropping): arms and legs paddle, the torso twists and the head scans the ground below
+   // held up in the air (or dropping): arms and legs paddle; the head stays on the X axis
    const airTo=phys==='drag'||phys==='fall'?1:0;airB+=(airTo-airB)*Math.min(1,dt*(airTo?10:12));
    if(airB>.002){
     const t=n*.001,s=Math.sin,az=airB;
@@ -1392,23 +1402,31 @@ RB=(function(){
     if(bones.thighR)bones.thighR.rotateOnWorldAxis(AX,-s(t*9)*.46*az);
     if(bones.shinL)bones.shinL.rotateOnWorldAxis(AX,(.38+.32*s(t*9+1.1))*az);
     if(bones.shinR)bones.shinR.rotateOnWorldAxis(AX,(.38+.32*s(t*9+1.1+3.14))*az);
-    if(bones.torso&&airTorsoQ){bones.torso.quaternion.copy(airTorsoQ);bones.torso.rotateOnWorldAxis(AY,s(t*6)*.13*az)}
-    if(bones.head){bones.head.rotateOnWorldAxis(AX,.12*az);bones.head.rotateOnWorldAxis(AY,s(t*4.6)*.26*az)}
+    if(bones.torso&&airTorsoQ)bones.torso.quaternion.copy(airTorsoQ);
    }
    if(S.act==='entrance'&&S.ent&&S.ent.phase==='sit'&&S.ent.wv>.002){ // seated hello: the right arm lifts and waves while the Sitting clip keeps the legs dangling
     const t=n*.001,wv=S.ent.wv;
     if(bones.armR)bones.armR.rotateOnWorldAxis(AZ,-1.9*wv);
     if(bones.foreR)bones.foreR.rotateOnWorldAxis(AZ,(-.8+Math.sin(t*9.5)*.42)*wv);
    }
-   if(S.act==='entrance'&&S.ent&&S.ent.phase==='dizzy'){ // vertigo: the head lolls in slow circles while the body sways, stars orbiting overhead
-    const t=n*.001;
-    if(bones.neck)bones.neck.rotateOnWorldAxis(AZ,Math.sin(t*7.5)*.2);
-    if(bones.head){bones.head.rotateOnWorldAxis(AY,Math.sin(t*6)*.5);bones.head.rotateOnWorldAxis(AZ,Math.sin(t*7.5+1)*.28)}
-   }
+   // ---- HEAD: STRICTLY THE X AXIS ONLY. Every clip-driven neck/head rotation is wiped each frame (the Idle clip alone
+   // swings the head ~28 degrees left/right, Dance and Death turn it further) and replaced with one small pitch around X:
+   // only a gentle look up, never yaw, never roll, and never a stare down at the floor. The neck stays at its rest pose. ----
+   if(bones.neck&&bones.neckQ)bones.neck.quaternion.copy(bones.neckQ);
+   let hp=-clamp(-S.headY,0,1)*.16; // upward glance only (the smoothed vertical look); a low pointer/glance leaves the head level
+   if(S.act==='think')hp-=.05;
+   if(S.act==='yes'){const yt=(n-(S.actT0||n))*.001,fade=clamp((S.actUntil-n)/260,0,1)*clamp(yt/.14,0,1);hp=(-.045+Math.sin(yt*10.5)*.085)*fade} // yes: a nod on X only
+   if(S.act==='nap')hp-=napB*(.07+.025*Math.sin(n*.0021)); // dozing: eases gently back, never drops onto the chest
+   if(S.act==='entrance'&&S.ent&&S.ent.phase==='dizzy'){const t=n*.001,dz=clamp((n-S.ent.t0)/300,0,1);hp+=(Math.sin(t*7.5)*.07-.04)*dz} // vertigo: soft X sway
+   if(airB>.002)hp+=airB*(-.05+Math.sin(n*.008)*.04);
+   hp=clamp(hp,-.2,.02); // hard cap: never more than ~1 degree below level
+   if(bones.head){if(bones.headQ)bones.head.quaternion.copy(bones.headQ);bones.head.rotateOnWorldAxis(AX,hp)}
    root.rotation.y+=(S.yawT-root.rotation.y)*Math.min(1,dt*8);
    root.rotation.z+=(S.rollT-root.rotation.z)*Math.min(1,dt*10);
    lookG.rotation.x+=((S.pitchT-S.lean*.34)-lookG.rotation.x)*Math.min(1,dt*(S.lean>.02?11:6));
    lookG.rotation.z+=((airB>0?Math.sin(n*.0052)*.085*airB:0)-lookG.rotation.z)*Math.min(1,dt*9); // gentle pendulum sway while airborne
+   // debug read-out: head rotation relative to the torso (delta from rest), so tests can assert X-axis-only and never down
+   if(bones.head&&bones.torso&&bones.headR0i&&bones.headQ){root.updateMatrixWorld(true);bones.torso.getWorldQuaternion(_pq);bones.head.getWorldQuaternion(_hq);_pq.invert();_dq.copy(_pq).multiply(_hq).multiply(bones.headR0i);_he.setFromQuaternion(_dq,'YXZ');dbgHead.yaw=_he.y;dbgHead.pitch=_he.x;dbgHead.roll=_he.z;hpNow=hp}
    if(shadow.visible){
     const bp=clamp(1-(n-bumpAt)/240,0,1);shadow.scale.setScalar(1+bp*.18);shadow.material.opacity=1-bp*.25;
     shadow.position.x=0;shadow.position.z=.02;
@@ -1416,7 +1434,8 @@ RB=(function(){
    renderer.render(scene,camera);
   }
   return {mount:mount,resize:resize,act:act,grab:grab,release:release,abort:abort,perch:perch,bump:bump,breakApart:breakApart,rebuild:rebuild,finishRebuild:finishRebuild,update:update,
-   get phys(){return phys},get clip(){return curName},get tris(){return renderer.info.render.triangles},get parts(){return parts.length}};
+   get phys(){return phys},get clip(){return curName},get tris(){return renderer.info.render.triangles},get parts(){return parts.length},
+   get headDbg(){return {yaw:dbgHead.yaw,pitch:dbgHead.pitch,roll:dbgHead.roll,applied:hpNow}}};
  }
  // ---- roaming, scrolling, idle actions ----
  const ACTS=[['wave',11],['thumbs',10],['yes',10],['no',10],['punch',10],['jump',11],['dance',11],['nap',6],['sit',5],['death',3],['think',5],['hide',13]];
@@ -1691,33 +1710,32 @@ RB=(function(){
    const i=S.quip++,wave=i%3!==2;setAct(wave?'wave':'thumbs',1750);
    say(HOVER_QUIPS[i%HOVER_QUIPS.length],{auto:true,ms:4800});
   }
-  // Head turns are occasional, never a constant swivel: every few seconds the bot either glances at a cursor that has come to rest
-  // or looks off to a random side, holds it for a moment, then faces front again. In between, the head stays still.
+  // Head moves are occasional and VERTICAL ONLY: every few seconds the bot takes one small, slow upward glance — toward
+  // a resting cursor above it, or just up — holds it for a moment, then levels off again. It never turns its head left or
+  // right (no yaw, no roll) and never looks down; between glances the head stays level and still.
   if(calm&&n>=S.nextLookAt){
-   if(S.px>=0&&n-S.ptrT>850&&S.aimT!==S.ptrT&&Math.random()<.6){
-    S.aimT=S.ptrT;
-    S.lookTX=clamp((S.px-(S.x+W*.5))/(260*K+46),-1,1);
-    S.lookTY=clamp((S.py-(innerHeight-S.ch*.56))/(215*K+40),-1,1);
-   }else{
-    const sd=Math.random()<.5?-1:1,m=Math.random();S.aimT=S.ptrT;S.lookTX=sd*(.4+m*.45);S.lookTY=-.26+m*.35;
-   }
+   const above=S.px>=0&&n-S.ptrT>850&&S.aimT!==S.ptrT&&S.py<innerHeight-S.ch*.6;
+   S.aimT=S.ptrT;S.lookTX=0;
+   if(above&&Math.random()<.6)S.lookTY=-clamp((innerHeight-S.ch*.56-S.py)/(215*K+40),.12,1);
+   else S.lookTY=-(.16+Math.random()*.42);
    S.lookHold=n+rnd(1100,1700);S.nextLookAt=S.lookHold+rnd(3600,7200);
   }
   const glance=calm&&n<S.lookHold;
-  let lx=0,ly=0,yaw=0;
-  if(S.act==='walk'||(S.act==='hide'&&S.hide&&(S.hide.phase==='toEdge'||S.hide.phase==='out'))||(S.act==='entrance'&&S.ent&&S.ent.phase==='walk'))yaw=S.face*1.08; // the body turns toward where it walks; the head stays forward
-  if(S.act==='point'){lx=.85;ly=-.55;yaw=.35}
-  else if(glance){lx=S.lookTX;ly=S.lookTY}
-  else if(S.act==='think'&&live){lx=-.5;ly=-.4}
-  else if(S.act==='entrance'&&S.ent&&S.ent.phase==='dizzy'){lx=Math.sin(n*.0075)*.5;ly=-.15}
+  let ly=0,yaw=0;
+  if(S.act==='walk'||(S.act==='hide'&&S.hide&&(S.hide.phase==='toEdge'||S.hide.phase==='out'))||(S.act==='entrance'&&S.ent&&S.ent.phase==='walk'))yaw=S.face*1.08; // the body turns toward where it walks; the head still faces forward
+  if(S.act==='point'){ly=-.55;yaw=.35}
+  else if(glance)ly=S.lookTY;
+  else if(S.act==='think'&&live)ly=-.4;
+  else if(S.act==='entrance'&&S.ent&&S.ent.phase==='dizzy')ly=-.15;
   const leanTo=S.act==='lean'?1:0;S.lean+=(leanTo-S.lean)*Math.min(1,dt*(leanTo?13:5.5)); // startled lean-back on tap; 0 otherwise
   const k=Math.min(1,dt*(glance?4.2:3.4));
-  S.headX+=(clamp(lx,-1,1)-S.headX)*k;S.headY+=(clamp(ly,-1,1)-S.headY)*k;
-  S.yawT=S.chat?0:clamp(yaw,-1.45,1.45); // the body only turns to face where it walks (or points); the pointer never spins it
-  S.pitchT=S.chat?0:(S.act==='think'?-.04:S.headY*.075);
+  S.headX+=(0-S.headX)*k;S.headY+=(clamp(ly,-1,0)-S.headY)*k; // horizontal state is pinned to 0; vertical is clamped to "level or up"
+  S.yawT=S.chat?0:clamp(yaw,-1.45,1.45); // the body only angles toward where it walks (or points); the pointer never spins it
+  S.pitchT=S.chat?0:(S.act==='think'?-.04:Math.min(0,S.headY)*.05); // the body only ever tips slightly back with an upward glance, never forward/down
   if(S.mode==='drag')S.rollT=clamp(-(S.drag?S.drag.vx:0)*.00038,-.26,.26)+Math.sin(n*.006)*.025;
   else if(S.mode==='fall')S.rollT=clamp(-S.vx*.00026,-.3,.3);
   else if(S.act==='entrance'&&S.ent&&S.ent.phase==='dizzy')S.rollT=Math.sin(n*.0085)*.13;
+  else if(S.act==='no'&&S.actT0){const yt=(n-S.actT0)*.001,rem=S.actUntil?clamp((S.actUntil-n)/240,0,1):1;S.rollT=Math.sin(yt*11)*.115*clamp(yt/.14,0,1)*rem} // "no": a quick side-to-side body sway; the head itself never turns sideways
   else S.rollT=0;
  }
  function frame(ts){
@@ -1869,14 +1887,21 @@ RB=(function(){
  document.addEventListener('click',e=>{const a=e.target.closest('#secs .acc');if(!a||S.chat||S.paused||reduceNow||S.low||S.mode!=='live'||S.act==='hide'||S.wake)return;setTimeout(()=>{if(a.classList.contains('open')&&S.act==='idle'&&S.mode==='live'){setAct('jump',840)}},70)});
  try{const mq=matchMedia('(prefers-reduced-motion:reduce)');const onMq=()=>{reduceNow=mq.matches;if(reduceNow){stop();if(stage&&(S.mode==='drag'||S.mode==='fall'))stage.abort();if(S.mode==='drag'||S.mode==='fall'){S.mode='live';S.drag=null;char.classList.remove('rb-grab')}if(S.ent){cancelEnt();if(stage)stage.act('idle')}S.act='idle';S.lift=0;S.hide=null;S.wake=0;S.lean=0;if(zzz){zzz.classList.remove('on')}S.zzOn=false;el.classList.remove('rb-webgl');place();syncLow()}else{S.low=false;el.classList.remove('rb-low');if(stage)el.classList.add('rb-webgl');else loadStage();measure();place();start()}};if(mq.addEventListener)mq.addEventListener('change',onMq)}catch(_){}
  function boot(){
+  if(S.started)return;S.started=true;
+  el.classList.remove('rb-hold'); // reveal the bot only now (the first-visit photo intro has fully contracted back into the avatar)
   S.lastY=scrollY;measure();
   if(reduceNow){S.act='idle';place();syncLow();setTimeout(()=>{if(greetCheck())greetShow()},500);return}
   S.welcome=greetCheck();S.nextLookAt=T()+rnd(2500,5000);
   if(!startEntrance()){S.x=clamp(vw*.05,8,Math.max(8,vw-W-8));place();setAct('idle',0);S.nextActAt=T()+rnd(700,1300);setTimeout(()=>{if(S.welcome){S.welcome=false;greetShow()}},900)}
   start();loadStage();
  }
- setTimeout(boot,0);
- return {onChatOpen,onChatClose,onChatMin,onThink,onAnswer,togglePause,setAct,say,hideBubble,get state(){return S},get el(){return el},get ready(){return !!(stage&&stage.phys!=='none')},get info(){return stage?{phys:stage.phys,clip:stage.clip,parts:stage.parts,tris:stage.tris}:null}};
+ // first visit: stay held (invisible, no entrance, no stage) until the liquid photo intro has completely contracted back into
+ // the avatar, then start immediately. When the intro is skipped (already seen, reduced motion, no intro) boot right away.
+ setTimeout(function(){
+  const g=window.RD_INTRO;
+  if(g&&g.active)g.cbs.push(boot);else boot();
+ },0);
+ return {onChatOpen,onChatClose,onChatMin,onThink,onAnswer,togglePause,setAct,say,hideBubble,get state(){return S},get el(){return el},get ready(){return !!(stage&&stage.phys!=='none')},get info(){return stage?{phys:stage.phys,clip:stage.clip,parts:stage.parts,tris:stage.tris,head:stage.headDbg}:null}};
 })();
 // ---- Home interactions ----
 const RO=FALLBACK.settings.hero.phrases.slice();let ri=0,ci=0,dl=0;
@@ -1965,9 +1990,10 @@ document.addEventListener('pointermove',e=>{const rw=e.target.closest&&e.target.
 })();
 // ---- brand logo: liquid-morph (water-drop) portrait, shared by two independent behaviours ----
 // 1) automatic intro (first visit only): avatar -> slow liquid expansion -> complete photo in the top-left quadrant ->
-//    ~2.5 s still pause -> exact reverse liquid contraction -> original circular avatar. Never opens the fullscreen viewer.
-// 2) manual click on the avatar: avatar -> same liquid expansion -> fullscreen viewer (dark blurred backdrop, stays open) ->
-//    close (X / click outside / Escape) -> exact reverse liquid contraction -> original circular avatar.
+//    ~2.5 s still pause -> exact reverse liquid contraction -> original circular avatar. Never opens the viewer.
+// 2) manual click on the avatar: avatar -> same liquid expansion -> the photo in the top-left quadrant ONLY (never
+//    fullscreen, the rest of the page stays visible; it stays open until closed) -> close (X / click outside / Escape) ->
+//    exact reverse liquid contraction -> original circular avatar.
 (function(){
  const btn=document.getElementById('logoBtn'),lb=document.getElementById('photoLb'),lbX=document.getElementById('photoLbX');
  if(!btn)return;
@@ -1976,22 +2002,22 @@ document.addEventListener('pointermove',e=>{const rw=e.target.closest&&e.target.
  let calm=!!(mq&&mq.matches);
  const ease=function(t){t=t<0?0:t>1?1:t;return .5-.5*Math.cos(Math.PI*t)};
  let introEl=document.getElementById('logoIntro'),introLiq=document.getElementById('introLiq');
- const lbLiq=document.getElementById('lbLiq'),cap=document.getElementById('photoLbCap'),lbBgEl=lb?lb.querySelector('.lb-bg'):null;
+ const lbLiq=document.getElementById('lbLiq'),cap=document.getElementById('photoLbCap'),lbGlow=lb?lb.querySelector('.lb-glow'):null;
  let seen=false;try{seen=localStorage.getItem('rd_logo_intro_v1')==='1'}catch(_){}
  const intro={on:false,phase:'',t0:0,raf:0,rm:0,pop:0};
  let lbState='closed',lbRaf=0,lbT0=0,lbFrom=1,lbE=0,lbExp=LBEXP,lbCon=LBCON,lastFocus=null,prevOverflow='';
+ // tiny handshake with the robot companion: while gate.active is true the photo intro is still expanding/holding/contracting,
+ // so the robot stays held back; as soon as the drop has fully landed back on the avatar (introDone) its boot callbacks run.
+ const gate=window.RD_INTRO=window.RD_INTRO||{active:false,done:false,cbs:[]};
+ function introDone(){gate.active=false;gate.done=true;const q=gate.cbs.splice(0);for(let i=0;i<q.length;i++){try{q[i]()}catch(_){}}}
 
  function avatarRect(){const r=btn.getBoundingClientRect(),w=r.width||32;return {cx:r.left+r.width/2,cy:r.top+r.height/2,s:w}}
  function quadRect(){ // the complete round photo (a circle), centred in the top-left quarter and sized to sit inside it
   const vw=innerWidth||document.documentElement.clientWidth,vh=innerHeight||document.documentElement.clientHeight,qw=vw/2,qh=vh/2;
   const s=Math.max(120,Math.min(qw*.92,qh*.92));
-  return {cx:qw/2,cy:qh/2,s:s};
+  return {cx:qw/2,cy:qh/2,s:s,qw:qw,qh:qh};
  }
- function fullRect(){ // fullscreen viewer: the complete round photo as large as the viewport allows, centred
-  const vw=innerWidth||document.documentElement.clientWidth,vh=innerHeight||document.documentElement.clientHeight;
-  const s=Math.max(180,Math.min(vw*.86,vh*.86));
-  return {cx:vw/2,cy:vh/2,s:s};
- }
+ function viewRect(){return quadRect()} // manual viewer target = the same top-left quadrant, never fullscreen
  // e = 0 is the circular avatar, e = 1 is the target circle. Moves/scales the square layer (transform only, GPU friendly) and
  // makes the round cutout behave like a drop: the border-radius stays a circle (50%) but the four corner arcs drift
  // asymmetrically (between ~46% and ~54%, never squaring off) and the drop stretches slightly along its travel, then relaxes
@@ -2026,6 +2052,7 @@ document.addEventListener('pointermove',e=>{const rw=e.target.closest&&e.target.
   if(el){el.classList.remove('on');el.classList.add('done');intro.rm=setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},700)}
   btn.classList.remove('logo-pop');void btn.offsetWidth;btn.classList.add('logo-pop');
   intro.pop=setTimeout(function(){btn.classList.remove('logo-pop')},700);
+  introDone(); // the photo is fully contracted: release anything waiting on the intro (the robot's load-in)
  }
  function introFrame(now){
   if(!intro.on)return;
@@ -2046,12 +2073,13 @@ document.addEventListener('pointermove',e=>{const rw=e.target.closest&&e.target.
   intro.raf=requestAnimationFrame(introFrame);
  }
  function startIntro(){
-  if(!introEl||!introLiq){document.body.classList.remove('logo-intro-on');return}
+  if(!introEl||!introLiq){document.body.classList.remove('logo-intro-on');introDone();return}
   if(seen||calm||intro.on){
    if(introEl&&introEl.parentNode){introEl.parentNode.removeChild(introEl)}
-   introEl=null;introLiq=null;return;
+   introEl=null;introLiq=null;introDone();return;
   }
   try{localStorage.setItem('rd_logo_intro_v1','1')}catch(_){}
+  gate.active=true;gate.done=false;
   intro.on=true;intro.phase='expand';introEl.dataset.phase='expand';
   paint(introLiq,avatarRect(),quadRect(),0);show(introLiq); // frame 0 is pixel-identical to the avatar
   document.body.classList.add('logo-intro-on');
@@ -2060,12 +2088,16 @@ document.addEventListener('pointermove',e=>{const rw=e.target.closest&&e.target.
   intro.raf=requestAnimationFrame(introFrame);
  }
 
- // ---------- manual fullscreen viewer ----------
- function placeCap(){if(!cap)return;const tg=fullRect();cap.style.left=tg.cx.toFixed(1)+'px';cap.style.top=(tg.cy+tg.s/2+14).toFixed(1)+'px'}
- function paintBg(e){if(lbBgEl)lbBgEl.style.opacity=Math.min(1,Math.max(0,e*2.2)).toFixed(3)} // backdrop follows the drop: full by ~45% open, gone as it lands back on the avatar
+ // ---------- manual viewer (top-left quadrant only, never fullscreen) ----------
+ function placeChrome(){ // caption under the photo + close button tucked by the photo's top-right, both inside the top-left quadrant
+  const tg=viewRect();
+  if(cap){const gap=Math.min(14,Math.max(5,(tg.qh-(tg.cy+tg.s/2))*.3));cap.style.left=tg.cx.toFixed(1)+'px';cap.style.top=(tg.cy+tg.s/2+gap).toFixed(1)+'px'}
+  if(lbX){lbX.style.left=Math.max(8,Math.min(tg.cx+tg.s/2,tg.qw)-52).toFixed(1)+'px';lbX.style.top=Math.max(10,tg.cy-tg.s/2-46).toFixed(1)+'px'}
+ }
+ function paintBg(e){if(lbGlow)lbGlow.style.opacity=Math.min(1,Math.max(0,e*1.6)).toFixed(3)} // soft light halo behind the drop: in by ~60% open, gone as it lands back on the avatar
  function lbFrame(now){
   if(lbState==='settling'){finishClose();return} // the photo was shown for one frame exactly on the avatar; hide the viewer now
-  const from=avatarRect(),to=fullRect();
+  const from=avatarRect(),to=viewRect();
   if(lbState==='opening'){
    const raw=Math.min(1,(now-lbT0)/lbExp);lbE=ease(raw);
    paint(lbLiq,from,to,lbE);paintBg(lbE);
@@ -2082,9 +2114,9 @@ document.addEventListener('pointermove',e=>{const rw=e.target.closest&&e.target.
   lastFocus=document.activeElement;
   btn.setAttribute('aria-expanded','true');
   prevOverflow=document.body.style.overflow;document.body.style.overflow='hidden';
-  lb.classList.remove('closing','settled');lb.hidden=false;placeCap();
+  lb.classList.remove('closing','settled');lb.hidden=false;placeChrome();
   void lb.offsetWidth;lb.classList.add('on'); // close button fades in while the drop expands
-  const from=avatarRect(),to=fullRect();
+  const from=avatarRect(),to=viewRect();
   lbFrom=1;
   if(calm){lbE=1;paint(lbLiq,from,to,1);paintBg(1);show(lbLiq);lbState='open';lb.dataset.state='open';lb.classList.add('settled');if(lbX)lbX.focus({preventScroll:true});return}
   lbE=0;paint(lbLiq,from,to,0);paintBg(0);show(lbLiq);
@@ -2103,7 +2135,7 @@ document.addEventListener('pointermove',e=>{const rw=e.target.closest&&e.target.
  }
  function closeLb(){
   if(lbState!=='open'&&lbState!=='opening')return; // already closing / closed: rapid clicks and double Esc are ignored
-  lb.classList.remove('settled');lb.classList.add('closing'); // caption + close button fade out, backdrop fades with the drop
+  lb.classList.remove('settled');lb.classList.add('closing'); // caption + close button fade out, the glow fades with the drop
   if(calm){finishClose();return}
   const from=lbState==='opening'?lbE:1;
   if(from<=0.002){finishClose();return}
@@ -2117,15 +2149,16 @@ document.addEventListener('pointermove',e=>{const rw=e.target.closest&&e.target.
   openLb();
  });
  if(lbX)lbX.addEventListener('click',function(e){e.stopPropagation();closeLb()});
- lb.addEventListener('click',function(e){if(e.target===lb)closeLb()}); // only the dark backdrop closes; the photo itself does not
+ lb.addEventListener('click',function(e){if(e.target===lb)closeLb()}); // clicking anywhere outside the photo closes; the photo itself does not
  document.addEventListener('keydown',function(e){
   if(!lb||lb.hidden||lbState==='closed')return;
   if(e.key==='Escape'){e.preventDefault();closeLb()}
   else if(e.key==='Tab'){e.preventDefault();if(lbX&&lbState!=='closing')lbX.focus({preventScroll:true})}
  });
  window.addEventListener('resize',function(){
-  if(lbState==='open'&&lbLiq){paint(lbLiq,avatarRect(),fullRect(),1);placeCap()}
-  // intro and in-flight lightbox frames read the live avatar/target rectangles every frame, so they re-flow by themselves
+  if(lb&&!lb.hidden&&lbState!=='closed')placeChrome();
+  if(lbState==='open'&&lbLiq)paint(lbLiq,avatarRect(),viewRect(),1);
+  // intro and in-flight viewer frames read the live avatar/target rectangles every frame, so they re-flow by themselves
  });
  function onMq(){calm=!!(mq&&mq.matches);if(calm&&intro.on)endIntro()}
  if(mq){if(mq.addEventListener)mq.addEventListener('change',onMq);else if(mq.addListener)mq.addListener(onMq)}

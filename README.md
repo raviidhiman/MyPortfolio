@@ -29,13 +29,19 @@ they can chat with about Ravi's services, projects, skills, experience and how t
   * **Automatic first-visit intro** (remembered in `localStorage`, skipped under `prefers-reduced-motion`): starting
     exactly on the 32 px circular avatar in the top bar, the photo slowly liquid-expands (~1.65 s) into the complete
     round portrait (`object-fit: contain`) centred in the top-left quadrant, stays perfectly still for 2.5 s, then
-    plays the exact reverse liquid contraction back into the original circular avatar. It never opens the fullscreen
+    plays the exact reverse liquid contraction back into the original circular avatar. It never opens the click
     viewer, and clicks on the avatar are ignored while it runs.
-  * **Manual click** on the avatar: the same liquid expansion from the avatar's exact rectangle into a fullscreen
-    viewer — the complete round photo as large as the viewport allows over a blurred dark backdrop, with a caption and
-    close button — and it stays open until closed (✕ button, click on the dark backdrop, or Escape). Closing reverses
-    the same liquid contraction precisely back into the circular avatar, restores scrolling and returns focus to it.
-  Resizing the viewport re-flows the expanded photo in place; clicks during an animation are ignored. The page uses an
+  * **Manual click** on the avatar: the same liquid expansion from the avatar's exact rectangle into the **same
+    top-left quadrant only** — the complete round photo in the first quarter of the screen (never fullscreen; the rest
+    of the page stays visible, with just a soft halo behind the photo), with a caption beneath it and a close button by
+    its top-right corner. It stays open until closed (✕ button, click anywhere outside the photo, or Escape). Closing
+    reverses the same liquid contraction precisely back into the circular avatar, restores scrolling and returns focus
+    to it.
+  Resizing the viewport re-flows the expanded photo in place; clicks during an animation are ignored.
+  * **Icon:** the favicon set in `assets/icons/` is the same circular portrait in its emerald ring — a real multi-size
+    `favicon.ico` (16/32/48), `favicon-16x16.png`, `favicon-32x32.png`, `android-chrome-192x192.png`,
+    `android-chrome-512x512.png` and an opaque paper-backed `apple-touch-icon.png` (180×180). `/favicon.ico` is served
+    from `favicon.ico`, and the admin and chat pages use the same links. The page uses an
   editorial portfolio format: a hero with an eyebrow pill, a mono kicker line, a giant two-line heading (solid first line,
   outlined second line, with Kookie perched on the surname), a short intro, capability chips, primary/secondary buttons
   and a small strip of real, data-derived counts (projects, skill areas, internships, research papers — never invented
@@ -58,14 +64,18 @@ they can chat with about Ravi's services, projects, skills, experience and how t
   background animation, gradient text, glow or particle canvas.
 * **Kookie the robot:** a glossy emerald low-poly 3D robot (Quaternius "Robot" model, CC0, recoloured to the
   site palette) rendered in a small transparent WebGL canvas with Three.js r128, both self-hosted under
-  `assets/companion/`. The libraries and the model load lazily after the page is idle, and a static poster
-  render stands in until they are ready, when scripts/WebGL are unavailable, or under `prefers-reduced-motion`.
+  `assets/companion/`. The libraries and the model load lazily after the page is idle, and a crisp 3× static poster
+  render (900×756, made from the same rig with the same level, forward-facing head) stands in until they are ready,
+  when scripts/WebGL are unavailable, or under `prefers-reduced-motion`.
   On desktop the robot itself is 100 px tall (a 93×111 px button box over a 167×140 px canvas rendered at 3×);
-  on phones it is slightly bigger (112×150 px box, 225×189 px canvas) for a comfortable touch target. On every
-  page load it first sits on "Dhiman" in the hero heading, centred in the gap between the letters "m" and "a" with
-  its legs dangling in front of both letters, and waves hello while seated. Then one of two separate routines is
-  picked at random, never both in the same load: either it gets a spell of vertigo on its seat — a ring of three
-  orbiting stars above its head, its head lolling in slow circles and its body swaying for a couple of seconds — and
+  on phones it is slightly bigger (112×150 px box, 225×189 px canvas) for a comfortable touch target. On a first visit
+  the robot is **held back completely** — invisible and inert, with no entrance, no stage and no action running — until
+  the automatic photo intro has finished expanding, pausing and contracting and the drop has fully landed back on the
+  avatar; only then does it fade in and start its load-in. (When the intro is skipped — already seen, reduced motion —
+  it starts at once.) On every page load it first sits on "Dhiman" in the hero heading, centred in the gap between the
+  letters "m" and "a" with its legs dangling in front of both letters, and waves hello while seated. Then one of two
+  separate routines is picked at random, never both in the same load: either it gets a spell of vertigo on its seat —
+  a ring of three orbiting stars above its head, a gentle body sway and a soft head nod for a couple of seconds — and
   topples off the side of the name, or it stands up, walks along the name in one direction only, toward the final "n",
   and steps off that end. The sitting, the vertigo spell and the walk are tied to the surname box in page
   coordinates, and each routine's fall is measured from the page floor under the name, so scrolling at any point
@@ -75,21 +85,25 @@ they can chat with about Ravi's services, projects, skills, experience and how t
   waves and greets first-time visitors once per ~20 hours and stays on screen for the whole visit — the very bottom
   of the page included — roaming the bottom band with all 14 animation clips: idle sway, walk, wave, thumbs up, nod yes, shake
   no, punch, jump, dance, a short doze, sit and stand back up, think, and an occasional death pratfall. During a
-  doze a little floating "Zzz" drifts up above its head. Every so often it plays hide-and-seek with the screen
+  doze it sits with a soft breathing tilt of the head (never dropping it onto its chest) while a little floating "Zzz"
+  drifts up above it. Every so often it plays hide-and-seek with the screen
   edge: it walks to whichever side it is nearest to at that moment, waves goodbye, slips behind that edge, then
   jumps back in from the opposite side, waves hello and carries on. Scrolling never makes it run off or drop an
   action in progress: it keeps doing its thing (section tips simply wait for scrolling to settle), while the
-  pointer still interacts with it as below. Its head stays still most of the time and turns only occasionally:
-  every few seconds it takes one small, smoothed glance — at a cursor that has come to rest, or off to a random
-  side — holds it for a moment, then faces front again. A moving cursor is never chased and its body never spins
-  to follow the pointer.
+  pointer still interacts with it as below. Its head rotates around the **X axis only** — a small, slow upward
+  glance toward a cursor resting above it (or just up) every few seconds, held for a moment, then level again. Every
+  clip-driven neck/head rotation is wiped each frame and the neck stays at rest, so the head never turns left or
+  right, never tilts sideways and never looks down at the floor; the body only tips very slightly back with an upward
+  glance (the body still turns toward where it walks or points, as before). A moving cursor is never chased and the
+  pointer never spins the body. "No" is a quick side-to-side sway of
+  the body with the head still facing front, and "Yes" is a short nod on the X axis.
   It steps around the buttons and links in its band and steps off any
   control that scrolls under it, so it never parks on top of one and its walks are never cancelled. Roaming can be
   paused (it sits while paused), it points to the Contact section
   (with a short tip when it won't cover the contact cards) and reacts to opened projects. Resting the cursor on
   the robot for a moment earns a wave (or a thumbs up) and a line of small talk, at most once every ~24 s. Press
-  and drag the robot to pick it up (it hangs from the pointer like it is airborne: arms and legs paddle, its torso
-  twists and it scans the ground below while tilting with the drag). Release it anywhere and it always falls with
+  and drag the robot to pick it up (it hangs from the pointer like it is airborne: arms and legs paddle while it
+  tilts with the drag, and the head stays on its X axis, never looking down). Release it anywhere and it always falls with
   gravity, bounces, breaks into its 19 parts — which tumble, bounce, roll and knock into each other — and puts
   itself back together with a short quip (if the release happens outside the page, it is still let go and
   dismantles as usual). Flick it sideways to throw it: it flies with the throw's momentum, bounces off the

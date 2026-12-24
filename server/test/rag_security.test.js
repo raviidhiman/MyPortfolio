@@ -180,16 +180,22 @@ test('migration 004 renames only the old default tab title and never a customise
   assert.equal(await get(), 'My Own Title', 'customised title untouched');
   await pool.query(`update settings set value=jsonb_set(value,'{title}','"Ravi Dhiman"') where key='site'`);
 });
-test('one favicon (android-chrome-192x192.png) everywhere; other icon files and the manifest are gone; Google tag is in the head', async () => {
-  const f = await fetch(base + '/favicon.ico'); assert.equal(f.status, 200); assert.match(f.headers.get('content-type'), /image\/png/); assert.ok((await f.arrayBuffer()).byteLength > 1000);
-  assert.equal((await fetch(base + '/assets/icons/android-chrome-192x192.png')).status, 200);
-  for (const n of ['favicon-16x16.png', 'favicon-32x32.png', 'apple-touch-icon.png', 'android-chrome-512x512.png', 'site.webmanifest', 'favicon.ico']) assert.equal((await fetch(base + '/assets/icons/' + n)).status, 404, n);
+test('a crisp portrait favicon set everywhere (real multi-size /favicon.ico, 16/32/192 PNGs, touch icon, 512 PNG); the manifest is gone; Google tag is in the head', async () => {
+  const f = await fetch(base + '/favicon.ico'); assert.equal(f.status, 200); assert.match(f.headers.get('content-type'), /image\/(x-icon|vnd\.microsoft\.icon)/);
+  const ico = Buffer.from(await f.arrayBuffer()); assert.ok(ico.length > 2000); assert.equal(ico.readUInt16LE(2), 1); assert.equal(ico.readUInt16LE(4), 3, 'ico holds 16/32/48 frames');
+  const t = await fetch(base + '/apple-touch-icon.png'); assert.equal(t.status, 200); assert.match(t.headers.get('content-type'), /image\/png/); assert.ok((await t.arrayBuffer()).byteLength > 2000);
+  const png = (b) => ({ w: b.readUInt32BE(16), h: b.readUInt32BE(20), sig: b.slice(0, 8).toString('hex') });
+  for (const [n, s] of [['favicon-16x16.png', 16], ['favicon-32x32.png', 32], ['android-chrome-192x192.png', 192], ['android-chrome-512x512.png', 512], ['apple-touch-icon.png', 180]]) {
+    const r = await fetch(base + '/assets/icons/' + n); assert.equal(r.status, 200, n); const m = png(Buffer.from(await r.arrayBuffer())); assert.equal(m.sig, '89504e470d0a1a0a', n); assert.deepEqual([m.w, m.h], [s, s], n);
+  }
+  for (const n of ['site.webmanifest', 'favicon.ico']) assert.equal((await fetch(base + '/assets/icons/' + n)).status, 404, n);
   const root = path.join(__dirname, '..', '..'), tag = '<meta name="google-site-verification" content="gKDB1_70Y07uSwvsef_PWADxzoKm-gnvc6zoq3l4dFs" />';
   for (const f2 of ['index.html', 'admin/index.html', 'chat/index.html']) {
     const h = fs.readFileSync(path.join(root, f2), 'utf8'), head = h.slice(0, h.indexOf('</head>'));
     assert.ok(head.includes(tag), f2 + ' has the Google tag in <head>');
-    assert.equal((head.match(/<link[^>]+rel="(icon|apple-touch-icon|manifest|shortcut icon)"/g) || []).length, 1, f2 + ' links exactly one icon');
-    assert.ok(head.includes('/android-chrome-192x192.png'), f2 + ' uses the 192 icon');
+    const links = (head.match(/<link[^>]+rel="(icon|apple-touch-icon|manifest|shortcut icon)"[^>]*>/g) || []).join('\n');
+    for (const want of ['href="/favicon.ico"', '/assets/icons/favicon-32x32.png', '/assets/icons/favicon-16x16.png', '/assets/icons/android-chrome-192x192.png', 'rel="apple-touch-icon"', '/assets/icons/apple-touch-icon.png']) assert.ok(links.includes(want), f2 + ' links ' + want);
+    assert.ok(!links.includes('manifest'), f2 + ' has no manifest');
   }
   assert.match(fs.readFileSync(path.join(root, 'index.html'), 'utf8'), /<title>Ravi Dhiman<\/title>/);
   assert.equal(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'seed.json'), 'utf8')).settings.site.title, 'Ravi Dhiman');

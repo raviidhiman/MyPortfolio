@@ -21,7 +21,7 @@ with sync_playwright() as pw:
     box = p.evaluate("(()=>{const r=document.querySelector('.login').getBoundingClientRect();const h=document.querySelector('.login h1').getBoundingClientRect();const b=document.querySelector('.login .big').getBoundingClientRect();return {cx:(r.left+r.right)/2,cy:(r.top+r.bottom)/2,hx:(h.left+h.right)/2,bx:(b.left+b.right)/2,gy:(h.top+b.bottom)/2,vh:innerHeight}})()")
     check("login: heading and button are centered on the page", abs(box["hx"] - 500) < 2 and abs(box["bx"] - 500) < 2 and abs(box["gy"] - box["vh"] / 2) < 30, str(box))
     check("login: back-to-site arrow (icon only) links to /", p.evaluate("(()=>{const a=document.querySelector('a.goback');return a&&a.getAttribute('href')==='/'&&a.textContent.trim()===''&&!!a.querySelector('svg')})()"))
-    check("login: favicon is the 192 icon", p.evaluate("[...document.querySelectorAll('link[rel*=icon]')].map(l=>l.getAttribute('href'))") == ["/assets/icons/android-chrome-192x192.png"])
+    check("login: favicon set is the crisp portrait icons", p.evaluate("[...document.querySelectorAll('link[rel*=icon]')].map(l=>l.getAttribute('href'))") == ["/favicon.ico", "/assets/icons/favicon-32x32.png", "/assets/icons/favicon-16x16.png", "/assets/icons/android-chrome-192x192.png", "/assets/icons/apple-touch-icon.png"])
     p.screenshot(path=SHOTS + "/admin-login.png")
     t0 = time.time(); p.click("text=Send code"); p.wait_for_selector(".codein", state="visible", timeout=5000)
     check("login: code box appears after Send code; Send button gone", p.evaluate("document.querySelector('.big').hidden===true||document.querySelector('.big').offsetParent===null"))
