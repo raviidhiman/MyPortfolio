@@ -354,6 +354,14 @@ body.pg #secs .sh,body.pg .nf h2{display:none}
 .rb-zzz.on i:nth-child(2){animation-delay:.32s;font-size:.82em}
 .rb-zzz.on i:nth-child(3){animation-delay:.64s;font-size:.68em}
 @keyframes rbZzz{0%{opacity:0;transform:translate(0,4px) scale(.7)}22%{opacity:1}70%{opacity:.9}100%{opacity:0;transform:translate(9px,-15px) scale(1.08)}}
+.rb-dizzy{position:absolute;left:50%;top:-15px;width:54px;height:30px;margin-left:-27px;pointer-events:none;opacity:0;z-index:2;transition:opacity .16s var(--ez)}
+.rb-dizzy.on{opacity:1}
+.rb-dz-o{position:absolute;left:50%;top:50%;width:0;height:0;animation:rbDizzy .95s linear infinite}
+.rb-dz-o span{position:absolute;left:0;top:0;width:0;height:0;transform:rotate(var(--a)) translateY(-12px)}
+.rb-dz-o svg{display:block;width:12px;height:12px;margin:-6px 0 0 -6px;fill:#f4b02a;stroke:#7a4a00;stroke-width:1.3;stroke-linejoin:round;filter:drop-shadow(0 1px 0 rgba(255,255,255,.7));animation:rbDizzyR .95s linear infinite}
+@keyframes rbDizzy{to{transform:rotate(360deg)}}
+@keyframes rbDizzyR{from{transform:rotate(0)}to{transform:rotate(-360deg)}}
+@media(prefers-reduced-motion:reduce){.rb-dizzy{display:none}}
 .rb-poster,.rb-canvas{position:absolute;left:50%;bottom:-13px;width:167px;height:140px;margin-left:-83.5px;pointer-events:none}
 .rb-poster{-webkit-user-drag:none;user-select:none;transition:opacity .3s var(--ez)}
 .rb-canvas{width:167px;height:140px;opacity:0;transition:opacity .32s var(--ez)}
@@ -392,6 +400,9 @@ body.rb-chat .rb{pointer-events:none}
 @media(max-width:820px){
  .rb{width:112px}
  .rb-zzz{font-size:13px;bottom:calc(100% - 16px);left:60%}
+ .rb-dizzy{top:-6px;width:66px;height:36px;margin-left:-33px}
+ .rb-dz-o span{transform:rotate(var(--a)) translateY(-15px)}
+ .rb-dz-o svg{width:15px;height:15px;margin:-7.5px 0 0 -7.5px}
  .rb-char{width:112px;height:150px}
  .rb-poster,.rb-canvas{bottom:-16px;width:225px;height:189px;margin-left:-112.5px}
  body.rb-chat .rb{opacity:0}
@@ -572,6 +583,40 @@ body.pg #secs section{padding-top:8px;border-top:0}
  .h-pill{font-size:9.5px;letter-spacing:.07em;padding:6px 11px;gap:7px}
  .kicker{font-size:11px;letter-spacing:.12em}
 }
+/* ---------- brand logo: circular portrait mark, first-visit reveal, click-to-view photo ---------- */
+.brand .bn{text-decoration:none;color:inherit}
+.brand .mark{position:relative;display:block;width:32px;height:32px;padding:0;border:0;border-radius:50%;overflow:hidden;cursor:zoom-in;flex:none;background:#dfeee6;
+  box-shadow:0 0 0 1.5px rgba(18,160,106,.6),0 6px 14px -8px rgba(12,42,34,.55);transition:transform .22s var(--ez),box-shadow .22s var(--ez),opacity .25s ease}
+.brand .mark img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none;user-select:none}
+.brand .mark:hover{transform:scale(1.08);box-shadow:0 0 0 1.5px var(--red),0 8px 16px -8px rgba(12,42,34,.6)}
+.brand .mark:active{transform:scale(.96)}
+.brand .mark.logo-pop{animation:logoPop .6s var(--ez)}
+@keyframes logoPop{0%{transform:scale(1)}42%{transform:scale(1.24)}100%{transform:scale(1)}}
+body.logo-intro-on .brand .mark{opacity:0}
+body.logo-intro-on .brand .bn{opacity:0}
+.logo-intro{position:fixed;inset:0;z-index:80;pointer-events:none;overflow:hidden}
+.logo-intro::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 44%,rgba(246,251,248,.94),rgba(234,243,238,.86) 46%,rgba(234,243,238,.66));opacity:1;transition:opacity .55s ease}
+.logo-intro.leaving::before,.logo-intro.done::before{opacity:0}
+.logo-orb{position:absolute;left:0;top:0;width:64px;height:64px;border-radius:50%;overflow:hidden;background:#e6f1ec;opacity:0;will-change:transform,opacity;
+  box-shadow:0 0 0 4px rgba(246,251,248,.95),0 0 0 6px rgba(18,160,106,.55),0 34px 70px -28px rgba(12,42,34,.65)}
+.logo-orb.in{opacity:1}
+.logo-orb img{display:block;width:100%;height:100%;object-fit:cover}
+.logo-intro.done .logo-orb{opacity:0;transition:opacity .3s ease}
+.photo-lb{position:fixed;inset:0;z-index:85;display:grid;place-items:center;padding:24px;background:rgba(8,30,24,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;transition:opacity .24s var(--ez)}
+.photo-lb[hidden]{display:none}
+.photo-lb.on{opacity:1}
+.lb-card{margin:0;display:flex;flex-direction:column;align-items:center;gap:14px;transform:scale(.92);transition:transform .3s cubic-bezier(.22,.9,.3,1.2)}
+.photo-lb.on .lb-card{transform:none}
+.lb-card img{display:block;width:min(70vmin,420px);height:min(70vmin,420px);border-radius:50%;object-fit:cover;background:#e6f1ec;
+  box-shadow:0 0 0 4px rgba(246,251,248,.92),0 0 0 7px rgba(18,160,106,.6),0 44px 90px -30px rgba(0,0,0,.7)}
+.lb-card figcaption{font:500 11px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:#e9f8f0}
+.lb-x{position:absolute;top:max(16px,env(safe-area-inset-top,0px));right:18px;width:44px;height:44px;display:grid;place-items:center;border:1px solid rgba(246,251,248,.4);border-radius:50%;background:rgba(12,42,34,.45);color:#f6fbf8;font-size:15px;line-height:1;cursor:pointer;transition:background-color .18s,border-color .18s}
+.lb-x:hover{background:rgba(12,42,34,.75);border-color:#f6fbf8}
+/* admin link in the top bar */
+.nav-adm{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:10px;font-size:14px;font-weight:500;color:var(--ink2);text-decoration:none;white-space:nowrap;transition:background-color .18s var(--ez),color .18s var(--ez)}
+.nav-adm:hover{color:var(--ink);background:rgba(12,42,34,.07)}
+@media(max-width:560px){.nav-adm{display:none}}
+@media(prefers-reduced-motion:reduce){.logo-intro{display:none}}
 /* reduced motion */
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
@@ -583,11 +628,15 @@ body.pg #secs section{padding-top:8px;border-top:0}
 <a class="skip" href="#main">Skip to content</a>
 <div id="prog"></div>
 <nav id="nav" aria-label="Main">
- <a class="brand" href="/" aria-label="Ravi Dhiman, home"><span class="mark" aria-hidden="true">RD</span><span class="bn">Ravi Dhiman</span></a>
+ <div class="brand">
+  <button class="mark" id="logoBtn" type="button" aria-label="View Ravi Dhiman's photo" aria-haspopup="dialog" aria-controls="photoLb" aria-expanded="false"><img src="/assets/ravi-portrait.png" alt="Ravi Dhiman" width="512" height="512" draggable="false"></button>
+  <a class="bn" href="/" aria-label="Ravi Dhiman, home">Ravi Dhiman</a>
+ </div>
  <div class="links">
   <button data-go="home" type="button">Home</button><button data-go="projects" type="button">Work</button><button data-go="contact" type="button">Contact</button><button data-go="about" type="button">About</button>
  </div>
  <button class="ag-btn" data-agent type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3v-6.5A8 8 0 0 1 11 4h2a8 8 0 0 1 8 8Z"/></svg>Ask Kookie</button>
+ <a class="nav-adm" href="/admin/" aria-label="Open the admin login page">Admin</a>
  <button class="ham" id="bHam" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">&#9776;</button>
 </nav>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menu"><button id="xHam" type="button">&#10005; Close</button><div id="dlinks"></div></aside>
@@ -722,6 +771,11 @@ body.pg #secs section{padding-top:8px;border-top:0}
  <footer><span>&copy; <span id="yr">2026</span> Ravi Dhiman</span><div class="soc" id="soc2"></div><span class="ftr-links"><a class="lnk" href="/admin/">Admin</a><button class="lnk" data-go="home" type="button">Back to top</button></span></footer>
 </main>
 <div id="dots" role="navigation" aria-label="Sections"></div><div id="toast" role="status" aria-live="polite"></div>
+<div class="logo-intro" id="logoIntro" aria-hidden="true"><span class="logo-orb"><img src="/assets/ravi-portrait.png" alt="" width="512" height="512" draggable="false"></span></div>
+<div class="photo-lb" id="photoLb" role="dialog" aria-modal="true" aria-label="Ravi Dhiman's photo" hidden>
+ <button class="lb-x" id="photoLbX" type="button" aria-label="Close photo">&#10005;</button>
+ <figure class="lb-card"><img src="/assets/ravi-portrait.png" alt="Ravi Dhiman" width="512" height="512" draggable="false"><figcaption>Ravi Dhiman</figcaption></figure>
+</div>
 <div class="rb" id="rb">
  <div class="rb-bubble" id="rbBubble">
   <button class="rb-bx" id="rbBX" type="button" aria-label="Dismiss message">&#10005;</button>
@@ -733,6 +787,7 @@ body.pg #secs section{padding-top:8px;border-top:0}
   <canvas class="rb-canvas" width="300" height="252" aria-hidden="true"></canvas>
  </button>
  <span class="rb-zzz" id="rbZzz" aria-hidden="true"><i>Z</i><i>z</i><i>z</i></span>
+ <span class="rb-dizzy" id="rbDizzy" aria-hidden="true"><span class="rb-dz-o"><span style="--a:0deg"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 2l2.5 6.3L21 9.5l-5 4.3 1.6 6.9L12 17.2l-5.6 3.5L8 13.8 3 9.5l6.5-1.2z"/></svg></span><span style="--a:120deg"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 2l2.5 6.3L21 9.5l-5 4.3 1.6 6.9L12 17.2l-5.6 3.5L8 13.8 3 9.5l6.5-1.2z"/></svg></span><span style="--a:240deg"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 2l2.5 6.3L21 9.5l-5 4.3 1.6 6.9L12 17.2l-5.6 3.5L8 13.8 3 9.5l6.5-1.2z"/></svg></span></span></span>
 </div>
 
 <div class="ov" id="modal" role="dialog" aria-modal="true" aria-label="Admin login"><div class="box"><h3>Admin login</h3><p>The admin dashboard needs the backend and its API. It is not connected in this preview, so no login is possible here.</p><button class="btn p" id="xModal" type="button">OK</button></div></div>
@@ -1004,24 +1059,25 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-agent]');i
 
 // ---- Robot companion: WebGL character, roaming, pointer look, drag-to-dismantle ----
 RB=(function(){
- const el=$('#rb'),char=$('#rbChar'),bubble=$('#rbBubble'),rbTxt=$('#rbTxt'),rbActs=$('#rbActs'),rbBX=$('#rbBX'),cv=char?char.querySelector('.rb-canvas'):null,zzz=$('#rbZzz');
+ const el=$('#rb'),char=$('#rbChar'),bubble=$('#rbBubble'),rbTxt=$('#rbTxt'),rbActs=$('#rbActs'),rbBX=$('#rbBX'),cv=char?char.querySelector('.rb-canvas'):null,zzz=$('#rbZzz'),dizzy=$('#rbDizzy');
  if(!el||!char||!cv)return null;
+ const dizzyOn=v=>{if(dizzy)dizzy.classList.toggle('on',!!v)};
  const foot=$('#main footer');
  const clamp=(v,a,b)=>v<a?a:v>b?b:v, rnd=(a,b)=>a+Math.random()*(b-a);
  const ease=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
  const T=()=>performance.now();
  const ASSET='/assets/companion/';
- const REBUILD_MS=1040, FALL_G=3000, SIT_MS=2100, STAND_MS=520;
+ const REBUILD_MS=1040, FALL_G=3000, SIT_MS=2100, STAND_MS=520, DIZZY_MS=2500;
  let W=59,K=.53,vw=innerWidth,raf=0,last=0,pausedTab=false,reduceNow=reduce,ownPtr=false;
  let stage=null,stageFailed=false;
  const S={x:12,lift:0,vy:0,vx:0,bounces:0,dir:1,face:1,act:'idle',actUntil:0,paused:false,chat:0,low:false,dockX:null,mode:'live',
   roamUntil:0,roamDir:1,roamSpeed:0,roamX0:0,roamDX:0,roamDur:0,roamT0:0,scrollUntil:0,nextActAt:T()+1400,lastAct:'',lookHold:0,lookTX:0,lookTY:0,headX:0,headY:0,px:-1,py:-1,ptrT:-1e9,aimT:-1,aimNext:0,nextHoverT:0,quip:0,wallAt:0,giggleAt:T()+12000,wake:0,wakeAt:0,ch:111,
   yawT:0,pitchT:0,rollT:0,lean:0,zzOn:false,hide:null,talkUntil:0,bubbleUntil:0,lastTip:-1e9,tips:{},curSec:'',pointed:0,pointT0:0,secCheck:0,obs:[],obsAt:0,stepAt:0,
   bubbleAuto:false,lowAt:0,lastY:scrollY,deathT0:0,brokenAt:0,rebuildAt:0,drag:null,drags:0,dismantles:0,rebuilt:0,lastDeath:-1e9,
-  ent:null,welcome:false,nextLookAt:0};
+  ent:null,anchor:null,welcome:false,nextLookAt:0};
  function measure(){W=el.offsetWidth||93;K=clamp(W/112,.28,1);S.ch=char.offsetHeight||111;vw=innerWidth;S.x=clamp(S.x,8,Math.max(8,vw-W-8));if(stage)stage.resize()} // K: motion scale (1 = phone, ~0.53 = small desktop bot)
  function place(){el.style.transform='translate3d('+S.x.toFixed(1)+'px,'+S.lift.toFixed(1)+'px,0)'}
- function cancelEnt(){if(!S.ent)return;S.ent=null;if(stage)stage.perch(false)} // cancel the load-in routine (perched on the surname)
+ function cancelEnt(){if(!S.ent)return;S.ent=null;S.anchor=null;dizzyOn(false);if(stage)stage.perch(false)} // cancel the load-in routine (perched on the surname)
  function setAct(a,ms){if(S.ent&&a!=='entrance'){cancelEnt();S.lift=0;S.x=clamp(S.x,8,Math.max(8,vw-W-8))}if(S.hide&&a!=='hide'){S.hide=null;S.lift=0;S.x=clamp(S.x,8,Math.max(8,vw-W-8))}S.wake=0;S.act=a;S.actUntil=ms?T()+ms:0;if(stage)stage.act(a)} // any new act cancels a pending wake-and-open, the perched load-in and any in-flight hide
 
  // ---- speech bubble ----
@@ -1337,6 +1393,11 @@ RB=(function(){
     if(bones.armR)bones.armR.rotateOnWorldAxis(AZ,-1.9*wv);
     if(bones.foreR)bones.foreR.rotateOnWorldAxis(AZ,(-.8+Math.sin(t*9.5)*.42)*wv);
    }
+   if(S.act==='entrance'&&S.ent&&S.ent.phase==='dizzy'){ // vertigo: the head lolls in slow circles while the body sways, stars orbiting overhead
+    const t=n*.001;
+    if(bones.neck)bones.neck.rotateOnWorldAxis(AZ,Math.sin(t*7.5)*.2);
+    if(bones.head){bones.head.rotateOnWorldAxis(AY,Math.sin(t*6)*.5);bones.head.rotateOnWorldAxis(AZ,Math.sin(t*7.5+1)*.28)}
+   }
    root.rotation.y+=(S.yawT-root.rotation.y)*Math.min(1,dt*8);
    root.rotation.z+=(S.rollT-root.rotation.z)*Math.min(1,dt*10);
    lookG.rotation.x+=((S.pitchT-S.lean*.34)-lookG.rotation.x)*Math.min(1,dt*(S.lean>.02?11:6));
@@ -1386,8 +1447,9 @@ RB=(function(){
   if(!segs.length)return side<0?minX:maxX;
   return side<0?segs[0][0]:segs[segs.length-1][1];
  }
- // ---- load-in routine: the bot sits on the "m" of the surname with its legs dangling in front of the letter,
- // waves hello while seated, then stands, walks along the name toward the "n" and falls off the end ----
+ // ---- load-in routine: the bot sits on the surname in the gap between the "m" and the "a" with its legs dangling in front of the letters,
+ // waves hello while seated, gets a spell of vertigo (orbiting stars, lolling head, swaying body), shakes it off, stands,
+ // walks along the name toward the "n" and falls off the end ----
  function surnameRect(){
   let s=document.getElementById('rbSurname');
   if(!s){ // the content layer rewrites the heading text now and then: re-wrap the last word (the surname) so the bot always has its seat
@@ -1402,34 +1464,42 @@ RB=(function(){
   while((nd=w.nextNode())){const len=nd.nodeValue.length;if(i>=pos&&i<pos+len){const rg=document.createRange();rg.setStart(nd,i-pos);rg.setEnd(nd,i-pos+1);return rg.getBoundingClientRect()}pos+=len}
   return null;
  }
- function surnameParts(){ // the "m" the bot perches on and the "n" it walks toward
+ function surnameParts(){ // the gap between the "m" and the "a" the bot perches in, and the "n" it walks toward
   const sn=surnameRect();if(!sn)return null;
-  const s=document.getElementById('rbSurname');if(!s)return {sn:sn,m:null,n:null};
-  const low=String(s.textContent||'').toLowerCase(),mi=low.indexOf('m'),ni=low.lastIndexOf('n');
-  return {sn:sn,m:mi>=0?charRect(s,mi):null,n:ni>=0?charRect(s,ni):null};
+  const s=document.getElementById('rbSurname');if(!s)return {sn:sn,seat:null,n:null};
+  const low=String(s.textContent||'').toLowerCase(),mi=low.indexOf('m'),ai=low.indexOf('a'),ni=low.lastIndexOf('n');
+  const m=mi>=0?charRect(s,mi):null,a=ai>=0?charRect(s,ai):null,n=ni>=0?charRect(s,ni):null;
+  let seat=null;
+  if(m&&a&&a.left>=m.right-4){ // the gap between m and a: the bot sits centred on it with a foot over each letter
+   const top=Math.min(m.top,a.top),bot=Math.max(m.bottom,a.bottom),gap=Math.max(0,a.left-m.right);
+   seat={left:m.right-gap*.5,right:a.left+gap*.5,top:top,height:bot-top,centre:(m.right+a.left)/2};
+  }else{const c=m||a||sn;seat={left:c.left,right:c.right,top:c.top,height:c.height,centre:(c.left+c.right)/2}}
+  return {sn:sn,seat:seat,m:m,a:a,n:n};
  }
- function entLifts(){return {min:6+S.ch-innerHeight,max:-6}}
  function startEntrance(){
   const p=surnameParts();if(!p)return false;
-  const m=p.m||p.sn,over=clamp(m.height*.28,8,40),b=entLifts();
-  S.ent={phase:'sit',t0:T(),x0:0,x1:0,dur:0,armed:false,wv:0};
-  S.x=clamp((m.left+m.right)/2-W/2,8,Math.max(8,vw-W-8));S.lift=clamp(m.top+over-innerHeight,b.min,b.max);place();
+  const st=p.seat,over=clamp(st.height*.28,8,40);
+  S.anchor=null;S.ent={phase:'sit',t0:T(),x0:0,x1:0,dur:0,armed:false,wv:0};
+  S.x=clamp(st.centre-W/2,8,Math.max(8,vw-W-8));S.lift=st.top+over-innerHeight;place(); // seated in the gap between m and a, never clamped to the viewport edges
   setAct('entrance',0);if(stage){stage.act('entrance');stage.perch(true)}
   return true;
  }
  function entFall(n,side,vx){
   cancelEnt();S.mode='fall';S.vy=-90;S.vx=(side||1)*vx;S.bounces=0;S.wallAt=0;S.face=side<0?-1:1;S.lift=Math.min(S.lift,0);
+  // the drop is measured in page coordinates from where the surname sits right now: the landing floor is the viewport floor at this
+  // moment (a document Y), so scrolling while the bot falls carries it with the surname instead of leaving it hanging over the screen
+  S.anchor={floor:scrollY+innerHeight,lift:S.lift};
   if(stage){stage.perch(false);stage.grab();stage.release()} // falling clip + flailing limbs on the way down
   place();
  }
  function entTick(n){
   const e=S.ent;if(!e){setAct('idle');return}
-  const p=surnameParts(),minX=8,maxX=Math.max(8,vw-W-8),b=entLifts();
+  const p=surnameParts(),minX=8,maxX=Math.max(8,vw-W-8);
   if(p){
-   const m=p.m||p.sn,over=clamp(m.height*.28,8,40);
-   const sitLift=clamp(m.top+over-innerHeight,b.min,b.max),nameLift=clamp(p.sn.top-innerHeight,b.min,b.max);
-   if(e.phase==='sit'){S.x=clamp((m.left+m.right)/2-W/2,minX,maxX);S.lift=sitLift} // stays centred on the "m" through scrolls and resizes
-   else if(e.phase==='stand'){const q=clamp((n-e.t0)/STAND_MS,0,1);S.lift=sitLift+(nameLift-sitLift)*ease(q)} // rises from its seat to its feet on the name
+   const st=p.seat,over=clamp(st.height*.28,8,40);
+   const sitLift=st.top+over-innerHeight,nameLift=p.sn.top-innerHeight,seatX=clamp(st.centre-W/2,minX,maxX); // measured live from the surname box, never clamped to the screen
+   if(e.phase==='sit'||e.phase==='dizzy'){S.x=seatX;S.lift=sitLift} // stays centred between the "m" and the "a" through scrolls and resizes
+   else if(e.phase==='stand'){S.x=seatX;const q=clamp((n-e.t0)/STAND_MS,0,1);S.lift=sitLift+(nameLift-sitLift)*ease(q)} // rises from its seat to its feet on the name
    else if(e.phase==='walk')S.lift=nameLift;
    place();
   }
@@ -1438,7 +1508,11 @@ RB=(function(){
    if(rdy&&!e.armed&&n-e.t0<6500){e.armed=true;e.t0=n}
    const t=n-e.t0;
    e.wv=rdy?clamp(Math.min((t-520)/240,(SIT_MS-280-t)/240),0,1):0; // seated hello wave fades in and out inside the sitting beat
-   if(t>=SIT_MS&&rdy){e.phase='stand';e.t0=n;e.wv=0;if(stage)stage.act('standing')} // up on its feet, then a single walk to the "n"
+   if(t>=SIT_MS&&rdy){e.phase='dizzy';e.t0=n;e.wv=0;dizzyOn(true);if(stage)stage.act('sit')} // hello first, then a spell of vertigo on the name
+   return;
+  }
+  if(e.phase==='dizzy'){
+   if(n-e.t0>=DIZZY_MS){e.phase='stand';e.t0=n;dizzyOn(false);if(stage)stage.act('standing')} // shakes it off, up on its feet, then a single walk to the "n"
    return;
   }
   if(e.phase==='stand'){
@@ -1451,6 +1525,7 @@ RB=(function(){
    return;
   }
   if(e.phase==='walk'){
+   if(p&&p.n)e.x1=clamp(p.n.left+p.n.width/2-W/2,minX,maxX); // re-measure the "n" every frame so reflows keep the walk tied to the surname
    const q=clamp((n-e.t0)/Math.max(1,e.dur),0,1);S.x=e.x0+(e.x1-e.x0)*ease(q);place();
    if(q>=1)entFall(n,1,rnd(120,190)); // steps off the far end of the name and drops
    return;
@@ -1555,25 +1630,28 @@ RB=(function(){
  }
  function rebuilt(n){
   S.mode='live';S.rebuilt++;S.act='idle';S.actUntil=0;S.nextActAt=n+rnd(600,1300);S.lookHold=0;S.roamUntil=0;S.scrollUntil=0;S.nextLookAt=n+rnd(2400,5200);
-  cancelEnt();
+  cancelEnt();S.anchor=null;S.lift=0;place(); // back on its feet at the viewport floor once it has landed on the page
   if(stage)stage.finishRebuild();
   if(S.welcome){S.welcome=false;if(!S.chat&&!S.low)greetShow();return} // first visit: the welcome comes once the bot is back on its feet
   if(!S.chat&&S.dismantles<=4&&!AGENT.classList.contains('on'))say(pick(['Good as new!','Right. Where was I?','Back in one piece!']),{auto:true,ms:2600});
  }
  function simulate(n,dt){
   if(S.mode!=='fall')return;
-  const minX=8,maxX=Math.max(8,vw-W-8);
-  S.vy+=FALL_G*dt;S.lift+=S.vy*dt;
+  const minX=8,maxX=Math.max(8,vw-W-8),an=S.anchor;
+  const base=an?an.floor-scrollY-innerHeight:0; // page-anchored drops (the surname load-in) travel with the document through scrolls
+  S.vy+=FALL_G*dt;
+  if(an)an.lift+=S.vy*dt;else S.lift+=S.vy*dt;
   let nx=S.x+S.vx*dt;
   if(nx<minX&&S.vx<0){nx=minX;if(S.vx<-70){S.vx=-S.vx*.56;if(n>S.wallAt+140){S.wallAt=n;if(stage)stage.bump()}}else S.vx=0} // thrown into a side of the screen: bounces back
   else if(nx>maxX&&S.vx>0){nx=maxX;if(S.vx>70){S.vx=-S.vx*.56;if(n>S.wallAt+140){S.wallAt=n;if(stage)stage.bump()}}else S.vx=0}
   S.x=nx;S.vx*=Math.max(0,1-dt*.4); // light air drag
-  if(S.lift>=0){
-   const impact=S.vy,hx=Math.abs(S.vx);S.lift=0;
+  // the floor is tested in the fall's own frame: the page Y where it lands for a surname drop, the viewport floor for a drop from the hand
+  if(an?an.lift>=0:S.lift>=0){
+   const impact=S.vy,hx=Math.abs(S.vx);if(an)an.lift=0;S.lift=an?base:0;
    if(impact>520&&S.bounces<2){S.bounces++;S.vy=-impact*.34;S.vx*=.8;if(stage)stage.bump();place();return} // bounces off the floor, then breaks up
    S.vy=0;S.bounces=0;place();breakNow(n,.8+clamp((impact+hx*.45)/3000,0,.55),clamp(S.vx/620,-2.2,2.2));S.vx=0;return;
   }
-  place();
+  S.lift=an?base+an.lift:S.lift;place();
  }
  function acts(n){
   const live=S.mode==='live';
@@ -1618,6 +1696,7 @@ RB=(function(){
   if(S.act==='point'){lx=.85;ly=-.55;yaw=.35}
   else if(glance){lx=S.lookTX;ly=S.lookTY}
   else if(S.act==='think'&&live){lx=-.5;ly=-.4}
+  else if(S.act==='entrance'&&S.ent&&S.ent.phase==='dizzy'){lx=Math.sin(n*.0075)*.5;ly=-.15}
   const leanTo=S.act==='lean'?1:0;S.lean+=(leanTo-S.lean)*Math.min(1,dt*(leanTo?13:5.5)); // startled lean-back on tap; 0 otherwise
   const k=Math.min(1,dt*(glance?4.2:3.4));
   S.headX+=(clamp(lx,-1,1)-S.headX)*k;S.headY+=(clamp(ly,-1,1)-S.headY)*k;
@@ -1625,6 +1704,7 @@ RB=(function(){
   S.pitchT=S.chat?0:(S.act==='think'?-.04:S.headY*.075);
   if(S.mode==='drag')S.rollT=clamp(-(S.drag?S.drag.vx:0)*.00038,-.26,.26)+Math.sin(n*.006)*.025;
   else if(S.mode==='fall')S.rollT=clamp(-S.vx*.00026,-.3,.3);
+  else if(S.act==='entrance'&&S.ent&&S.ent.phase==='dizzy')S.rollT=Math.sin(n*.0085)*.13;
   else S.rollT=0;
  }
  function frame(ts){
@@ -1637,6 +1717,7 @@ RB=(function(){
   simulate(n,dt);
   steer(n,dt);
   acts(n);
+  if(S.anchor&&(S.mode==='broken'||S.mode==='rebuild')){S.lift=S.anchor.floor-scrollY-innerHeight+S.anchor.lift;place()} // debris and the rebuild stay on the page spot where the surname drop landed
   lookTick(dt,n);
   const zz=S.mode==='live'&&S.act==='nap';if(zzz&&S.zzOn!==zz){S.zzOn=zz;zzz.classList.toggle('on',zz)}
   if(S.bubbleUntil&&n>S.bubbleUntil)hideBubble();
@@ -1674,7 +1755,7 @@ RB=(function(){
  function endDrag(e,cancel){
   if(S.mode!=='drag'||!S.drag)return;
   if(e&&e.pointerId!==undefined&&e.pointerId!==S.drag.id)return;
-  const d=S.drag;S.drag=null;if(e&&e.pointerId!==undefined){try{char.releasePointerCapture(e.pointerId)}catch(_){}}
+  const d=S.drag;S.drag=null;S.anchor=null;if(e&&e.pointerId!==undefined){try{char.releasePointerCapture(e.pointerId)}catch(_){}}
   char.classList.remove('rb-grab');
   if(!cancel&&!d.moved&&e){ // plain click / tap: doze for a beat, wake, then open the companion chat
    ownPtr=true;setTimeout(()=>{ownPtr=false},120);
@@ -1868,6 +1949,56 @@ document.addEventListener('pointermove',e=>{const rw=e.target.closest&&e.target.
  let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(fit,140)},{passive:true});
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit).catch(()=>{});
  sync();setCalm(calm);fit();schedule();
+})();
+// ---- brand logo: first-visit portrait reveal (big for a beat, then settles into the nav mark), click the mark to view the photo ----
+(function(){
+ const btn=document.getElementById('logoBtn'),lb=document.getElementById('photoLb'),lbX=document.getElementById('photoLbX');
+ if(!btn)return;
+ let intro=document.getElementById('logoIntro'),orb=intro?intro.querySelector('.logo-orb'):null;
+ const mq=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):null,calm=!!(mq&&mq.matches);
+ let seen=false;try{seen=localStorage.getItem('rd_logo_intro_v1')==='1'}catch(_){}
+ function settle(){ // the nav mark takes over from the flying orb, with a small pop
+  if(!intro)return;const i=intro;intro=null;document.body.classList.remove('logo-intro-on');i.classList.add('done');
+  if(orb){orb.style.transition='opacity .3s ease';orb.style.opacity='0'}
+  setTimeout(function(){if(i.parentNode)i.parentNode.removeChild(i)},700);
+  btn.classList.remove('logo-pop');void btn.offsetWidth;btn.classList.add('logo-pop');setTimeout(function(){btn.classList.remove('logo-pop')},700);
+ }
+ if(intro&&orb&&!seen&&!calm){
+  document.body.classList.add('logo-intro-on');try{localStorage.setItem('rd_logo_intro_v1','1')}catch(_){}
+  const BASE=64,HOLD=2500,FLY=800; // 500ms grow + 2.5s held big + 800ms flight into the nav
+  const big=Math.round(Math.min(252,innerWidth*.58,innerHeight*.44)),cx=Math.round(innerWidth/2),cy=Math.round(innerHeight*.44);
+  const spot=function(){const r=btn.getBoundingClientRect(),w=r.width||32;return {x:r.left+r.width/2-BASE/2,y:r.top+r.height/2-BASE/2,s:w/BASE}};
+  const at=function(x,y,s){return 'translate('+x.toFixed(2)+'px,'+y.toFixed(2)+'px) scale('+s.toFixed(4)+')'};
+  // start hidden at the centre; the grow and the hold timer begin on the first rendered frame, so a slow font/asset load never eats the reveal
+  orb.style.transition='none';orb.style.transform=at(cx-BASE/2+(big/BASE*.3),cy-BASE/2+(big/BASE*.3),big/BASE*.78);orb.style.opacity='0';
+  requestAnimationFrame(function(){requestAnimationFrame(function(){
+   if(!intro)return;
+   orb.classList.add('in');orb.style.transition='transform 500ms cubic-bezier(.2,.8,.25,1),opacity .38s ease';orb.style.transform=at(cx-BASE/2,cy-BASE/2,big/BASE);orb.style.opacity='1';
+   setTimeout(function(){
+    if(!intro)return;const t=spot();intro.classList.add('leaving');
+    orb.style.transition='transform '+FLY+'ms cubic-bezier(.22,.72,.16,1),opacity .4s ease';orb.style.transform=at(t.x,t.y,t.s);
+    setTimeout(settle,FLY+30);
+   },HOLD);
+  })});
+ }else if(intro){intro.parentNode.removeChild(intro);intro=null}
+ if(!lb)return;
+ let last=null;
+ function openLb(){
+  if(!lb.hidden)return;last=document.activeElement;lb.hidden=false;btn.setAttribute('aria-expanded','true');document.body.style.overflow='hidden';
+  requestAnimationFrame(function(){lb.classList.add('on')});setTimeout(function(){if(lbX)lbX.focus()},50);
+ }
+ function closeLb(){
+  if(lb.hidden)return;lb.classList.remove('on');btn.setAttribute('aria-expanded','false');document.body.style.overflow='';
+  setTimeout(function(){lb.hidden=true},240);try{(last&&last.focus?last:btn).focus({preventScroll:true})}catch(_){btn.focus()}
+ }
+ btn.addEventListener('click',openLb);
+ if(lbX)lbX.addEventListener('click',closeLb);
+ lb.addEventListener('click',function(e){if(e.target===lb)closeLb()});
+ document.addEventListener('keydown',function(e){
+  if(lb.hidden)return;
+  if(e.key==='Escape'){e.preventDefault();closeLb()}
+  else if(e.key==='Tab'){e.preventDefault();if(lbX)lbX.focus()}
+ });
 })();
 
 $('#yr').textContent=new Date().getFullYear();

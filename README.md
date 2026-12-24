@@ -19,7 +19,13 @@ they can chat with about Ravi's services, projects, skills, experience and how t
 * **Design:** one emerald palette across the whole site — public pages, chat panel, `/admin` and the private
   visitor chat page — a light "field notebook" look in pale mint paper, deep-teal ink and emerald accents
   (the same emerald as Kookie), with Bricolage Grotesque, Instrument Sans and JetBrains Mono, served from Google
-  Fonts. `/admin` is linked from the menu drawer (Owner → Admin Login) and from the footer "Admin" link. The page uses an
+  Fonts. `/admin` is linked from the top bar (**Admin**, next to "Ask Kookie" on tablet and desktop), from the menu
+  drawer (Owner → Admin Login) on phones and from the footer "Admin" link. The brand mark is Ravi's portrait cut to its
+  circle (`assets/ravi-portrait.png`, no square black corners): on the first visit in a browser the circular portrait
+  opens big in the centre for about 2.5 seconds and then glides into its 32 px slot beside "Ravi Dhiman" in the top bar
+  (skipped under `prefers-reduced-motion`, remembered in `localStorage`), and clicking the mark at any time opens it
+  again as a large circular photo in a lightbox (Escape, the close button or a click outside closes it and returns focus
+  to the mark). The page uses an
   editorial portfolio format: a hero with an eyebrow pill, a mono kicker line, a giant two-line heading (solid first line,
   outlined second line, with Kookie perched on the surname), a short intro, capability chips, primary/secondary buttons
   and a small strip of real, data-derived counts (projects, skill areas, internships, research papers — never invented
@@ -46,9 +52,14 @@ they can chat with about Ravi's services, projects, skills, experience and how t
   render stands in until they are ready, when scripts/WebGL are unavailable, or under `prefers-reduced-motion`.
   On desktop the robot itself is 100 px tall (a 93×111 px button box over a 167×140 px canvas rendered at 3×);
   on phones it is slightly bigger (112×150 px box, 225×189 px canvas) for a comfortable touch target. On every
-  page load it first sits on the letter "m" of "Dhiman" in the hero heading with its legs dangling in front of
-  the letter and waves hello while seated. It then stands up, walks along the name in one direction only, toward
-  the final "n", and steps off the end. It falls to the ground, bounces, breaks into its parts and puts itself back together, then jumps,
+  page load it first sits on "Dhiman" in the hero heading, centred in the gap between the letters "m" and "a" with
+  its legs dangling in front of both letters, and waves hello while seated. It then gets a spell of vertigo — a ring of
+  three orbiting stars above its head, its head lolling in slow circles and its body swaying while it stays seated in
+  the same spot — shakes it off, stands up, walks along the name in one direction only, toward the final "n", and steps
+  off the end. Both actions happen on every load. The sitting, dizzy spell and walk are tied to the surname box in page
+  coordinates, so scrolling at any point (including while it falls off the name) carries the robot with the surname
+  instead of leaving it hanging at a screen edge; the drop lands on the page spot below the name and the debris and
+  rebuild stay there until it is back on its feet. It falls to the ground, bounces, breaks into its parts and puts itself back together, then jumps,
   waves and greets first-time visitors once per ~20 hours and stays on screen for the whole visit — the very bottom
   of the page included — roaming the bottom band with all 14 animation clips: idle sway, walk, wave, thumbs up, nod yes, shake
   no, punch, jump, dance, a short doze, sit and stand back up, think, and an occasional death pratfall. During a
