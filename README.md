@@ -21,13 +21,21 @@ they can chat with about Ravi's services, projects, skills, experience and how t
   (the same emerald as Kookie), with Bricolage Grotesque, Instrument Sans and JetBrains Mono, served from Google
   Fonts. `/admin` is linked from the top bar (**Admin**, next to "Ask Kookie" on tablet and desktop), from the menu
   drawer (Owner → Admin Login) on phones and from the footer "Admin" link. The brand mark is Ravi's portrait cut to its
-  circle (`assets/ravi-portrait.png`, no square black corners). On the first visit in a browser the circular portrait
-  appears big in the top-left quarter of the screen only (centred in that quarter, sized to fit it), zooms out to settle
-  for about 2.5 seconds and then zooms out again, shrinking into its 32 px slot beside "Ravi Dhiman" in the top bar
-  (skipped under `prefers-reduced-motion`, remembered in `localStorage`). Clicking the mark at any time opens the photo
-  again in the top-left quarter as a large circular picture that starts bigger and zooms out to fit, with the caption
-  beneath it; closing shrinks it the rest of the way into the mark and returns focus to it (Escape, the close button or
-  a click outside closes it). The page uses an
+  circle (`assets/ravi-portrait.png`, no square black corners). Its two behaviours are independent and share one
+  water-drop "liquid morph" (the same portrait in a square layer moved/scaled with transforms — no libraries). The
+  cutout is **always a circle**, never a square: `border-radius` stays at 50% the whole way, with a small asymmetric
+  drop wobble and a slight stretch along its travel that both fade to zero at the ends, so the round portrait swells
+  and settles like a water droplet and ends as a perfect circle.
+  * **Automatic first-visit intro** (remembered in `localStorage`, skipped under `prefers-reduced-motion`): starting
+    exactly on the 32 px circular avatar in the top bar, the photo slowly liquid-expands (~1.65 s) into the complete
+    round portrait (`object-fit: contain`) centred in the top-left quadrant, stays perfectly still for 2.5 s, then
+    plays the exact reverse liquid contraction back into the original circular avatar. It never opens the fullscreen
+    viewer, and clicks on the avatar are ignored while it runs.
+  * **Manual click** on the avatar: the same liquid expansion from the avatar's exact rectangle into a fullscreen
+    viewer — the complete round photo as large as the viewport allows over a blurred dark backdrop, with a caption and
+    close button — and it stays open until closed (✕ button, click on the dark backdrop, or Escape). Closing reverses
+    the same liquid contraction precisely back into the circular avatar, restores scrolling and returns focus to it.
+  Resizing the viewport re-flows the expanded photo in place; clicks during an animation are ignored. The page uses an
   editorial portfolio format: a hero with an eyebrow pill, a mono kicker line, a giant two-line heading (solid first line,
   outlined second line, with Kookie perched on the surname), a short intro, capability chips, primary/secondary buttons
   and a small strip of real, data-derived counts (projects, skill areas, internships, research papers — never invented

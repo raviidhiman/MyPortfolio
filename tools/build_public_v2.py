@@ -743,29 +743,30 @@ body.pg #secs section{padding-top:8px;border-top:0}
 .brand .mark:active{transform:scale(.96)}
 .brand .mark.logo-pop{animation:logoPop .6s var(--ez)}
 @keyframes logoPop{0%{transform:scale(1)}42%{transform:scale(1.24)}100%{transform:scale(1)}}
-body.logo-intro-on .brand .mark{opacity:0}
+body.logo-intro-on .brand .mark{opacity:0;pointer-events:none}
 body.logo-intro-on .brand .bn{opacity:0}
+/* the liquid drop: the same portrait as the avatar, in a square 512px layer that is translated + scaled from the avatar's
+   exact rectangle to its target rectangle. The cutout is ALWAYS a circle: border-radius stays at 50% (a little organic,
+   drop-like wobble + stretch during the flight, zero at both ends), so the round portrait swells and settles like a water
+   drop — never a square. The image is shown complete: object-fit:contain inside the square layer. */
+.liq{position:fixed;left:0;top:0;z-index:1;width:512px;height:512px;border-radius:50%;overflow:hidden;background:#e6f1ec;pointer-events:none;visibility:hidden;will-change:transform,border-radius;
+  transform:translate3d(-9999px,-9999px,0)}
+.liq img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none;user-select:none}
 .logo-intro{position:fixed;inset:0;z-index:80;pointer-events:none;overflow:hidden}
-.logo-intro::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 25% 25%,rgba(246,251,248,.95),rgba(234,243,238,.88) 38%,rgba(234,243,238,.7));opacity:1;transition:opacity .55s ease}
-.logo-intro.leaving::before,.logo-intro.done::before{opacity:0}
-.logo-orb{position:absolute;left:0;top:0;width:64px;height:64px;border-radius:50%;overflow:hidden;background:#e6f1ec;opacity:0;will-change:transform,opacity;
-  box-shadow:0 0 0 4px rgba(246,251,248,.95),0 0 0 6px rgba(18,160,106,.55),0 34px 70px -28px rgba(12,42,34,.65)}
-.logo-orb.in{opacity:1}
-.logo-orb img{display:block;width:100%;height:100%;object-fit:cover}
-.logo-intro.done .logo-orb{opacity:0;transition:opacity .3s ease}
-.photo-lb{position:fixed;inset:0;z-index:85;background:rgba(8,30,24,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;transition:opacity .24s var(--ez)}
+.logo-intro::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 25% 25%,rgba(246,251,248,.93),rgba(234,243,238,.8) 34%,rgba(234,243,238,.5) 60%,rgba(234,243,238,0) 82%);opacity:0;transition:opacity .6s ease}
+.logo-intro.on::before{opacity:1}
+.logo-intro.done::before{opacity:0}
+.logo-intro.done .liq{display:none}
+.photo-lb{position:fixed;inset:0;z-index:85}
 .photo-lb[hidden]{display:none}
-.photo-lb.on{opacity:1}
-/* the photo lives only in the top-left quarter of the screen (a 50vw x 50vh box): it opens big and zooms out (shrinks) to fit,
-   and closing shrinks it the rest of the way into the nav mark */
-.lb-card{margin:0;position:absolute;left:0;top:0;width:50vw;height:50vh;opacity:0;transform:scale(1.3);transform-origin:50% 50%;transition:transform .64s cubic-bezier(.16,.84,.24,1),opacity .24s ease}
-.photo-lb.on .lb-card{opacity:1;transform:scale(1)}
-.photo-lb.closing .lb-card{opacity:0;transform:translate(var(--tx,0px),var(--ty,0px)) scale(.09);transition:transform .42s cubic-bezier(.4,0,.2,1),opacity .38s ease}
-.photo-lb.closing{opacity:0;transition:opacity .42s ease}
-.lb-card img{position:absolute;left:50%;top:50%;display:block;width:min(320px,36vw,36vh);height:min(320px,36vw,36vh);margin:calc(min(320px,36vw,36vh) / -2) 0 0 calc(min(320px,36vw,36vh) / -2);border-radius:50%;object-fit:cover;background:#e6f1ec;
-  box-shadow:0 0 0 4px rgba(246,251,248,.92),0 0 0 7px rgba(18,160,106,.6),0 34px 70px -28px rgba(0,0,0,.7)}
-.lb-card figcaption{position:absolute;left:0;right:0;top:calc(50% + min(160px,18vw,18vh) + 14px);text-align:center;font:500 11px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:#e9f8f0}
-.lb-x{position:absolute;top:max(16px,env(safe-area-inset-top,0px));right:18px;width:44px;height:44px;display:grid;place-items:center;border:1px solid rgba(246,251,248,.4);border-radius:50%;background:rgba(12,42,34,.45);color:#f6fbf8;font-size:15px;line-height:1;cursor:pointer;transition:background-color .18s,border-color .18s}
+.lb-bg{position:absolute;inset:0;z-index:0;background:rgba(8,30,24,.66);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;pointer-events:none;will-change:opacity}
+.photo-lb .liq{z-index:1;pointer-events:auto}
+.photo-lb.closing .liq{pointer-events:none}
+.lb-cap{position:absolute;z-index:2;left:50%;top:80%;margin:0;transform:translateX(-50%);font:500 11px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:#e9f8f0;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .3s ease}
+.photo-lb.settled .lb-cap{opacity:1}
+.lb-x{position:absolute;z-index:2;top:max(16px,env(safe-area-inset-top,0px));right:18px;width:44px;height:44px;display:grid;place-items:center;border:1px solid rgba(246,251,248,.4);border-radius:50%;background:rgba(12,42,34,.45);color:#f6fbf8;font-size:15px;line-height:1;cursor:pointer;opacity:0;transition:background-color .18s,border-color .18s,opacity .4s ease}
+.photo-lb.on .lb-x{opacity:1}
+.photo-lb.closing .lb-x{opacity:0;pointer-events:none}
 .lb-x:hover{background:rgba(12,42,34,.75);border-color:#f6fbf8}
 /* admin link in the top bar */
 .nav-adm{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:10px;font-size:14px;font-weight:500;color:var(--ink2);text-decoration:none;white-space:nowrap;transition:background-color .18s var(--ez),color .18s var(--ez)}
@@ -927,10 +928,12 @@ MARKUP = r"""
  <footer><span>&copy; <span id="yr">2026</span> Ravi Dhiman</span><div class="soc" id="soc2"></div><span class="ftr-links"><a class="lnk" href="/admin/">Admin</a><button class="lnk" data-go="home" type="button">Back to top</button></span></footer>
 </main>
 <div id="dots" role="navigation" aria-label="Sections"></div><div id="toast" role="status" aria-live="polite"></div>
-<div class="logo-intro" id="logoIntro" aria-hidden="true"><span class="logo-orb"><img src="/assets/ravi-portrait.png" alt="" width="512" height="512" draggable="false"></span></div>
+<div class="logo-intro" id="logoIntro" aria-hidden="true"><div class="liq" id="introLiq"><img src="/assets/ravi-portrait.png" alt="" width="512" height="512" draggable="false"></div></div>
 <div class="photo-lb" id="photoLb" role="dialog" aria-modal="true" aria-label="Ravi Dhiman's photo" hidden>
+ <div class="lb-bg" aria-hidden="true"></div>
  <button class="lb-x" id="photoLbX" type="button" aria-label="Close photo">&#10005;</button>
- <figure class="lb-card"><img src="/assets/ravi-portrait.png" alt="Ravi Dhiman" width="512" height="512" draggable="false"><figcaption>Ravi Dhiman</figcaption></figure>
+ <div class="liq" id="lbLiq"><img src="/assets/ravi-portrait.png" alt="Ravi Dhiman" width="512" height="512" draggable="false"></div>
+ <p class="lb-cap" id="photoLbCap">Ravi Dhiman</p>
 </div>
 <div class="rb" id="rb">
  <div class="rb-bubble" id="rbBubble">
@@ -1988,61 +1991,174 @@ BENCH_JS = r"""
 """
 
 LOGO_JS = r"""
-// ---- brand logo: first-visit portrait reveal (big in the top-left quarter for a beat, then zooms out into the nav mark), click the mark to view the photo ----
+// ---- brand logo: liquid-morph (water-drop) portrait, shared by two independent behaviours ----
+// 1) automatic intro (first visit only): avatar -> slow liquid expansion -> complete photo in the top-left quadrant ->
+//    ~2.5 s still pause -> exact reverse liquid contraction -> original circular avatar. Never opens the fullscreen viewer.
+// 2) manual click on the avatar: avatar -> same liquid expansion -> fullscreen viewer (dark blurred backdrop, stays open) ->
+//    close (X / click outside / Escape) -> exact reverse liquid contraction -> original circular avatar.
 (function(){
  const btn=document.getElementById('logoBtn'),lb=document.getElementById('photoLb'),lbX=document.getElementById('photoLbX');
  if(!btn)return;
- let intro=document.getElementById('logoIntro'),orb=intro?intro.querySelector('.logo-orb'):null;
- const mq=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):null,calm=!!(mq&&mq.matches);
+ const BASE=512,EXP=1650,HOLD=2500,CON=1650,LBEXP=1000,LBCON=1000; // ms
+ const mq=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):null;
+ let calm=!!(mq&&mq.matches);
+ const ease=function(t){t=t<0?0:t>1?1:t;return .5-.5*Math.cos(Math.PI*t)};
+ let introEl=document.getElementById('logoIntro'),introLiq=document.getElementById('introLiq');
+ const lbLiq=document.getElementById('lbLiq'),cap=document.getElementById('photoLbCap'),lbBgEl=lb?lb.querySelector('.lb-bg'):null;
  let seen=false;try{seen=localStorage.getItem('rd_logo_intro_v1')==='1'}catch(_){}
- function settle(){ // the nav mark takes over from the flying orb, with a small pop
-  if(!intro)return;const i=intro;intro=null;document.body.classList.remove('logo-intro-on');i.classList.add('done');
-  if(orb){orb.style.transition='opacity .3s ease';orb.style.opacity='0'}
-  setTimeout(function(){if(i.parentNode)i.parentNode.removeChild(i)},700);
-  btn.classList.remove('logo-pop');void btn.offsetWidth;btn.classList.add('logo-pop');setTimeout(function(){btn.classList.remove('logo-pop')},700);
+ const intro={on:false,phase:'',t0:0,raf:0,rm:0,pop:0};
+ let lbState='closed',lbRaf=0,lbT0=0,lbFrom=1,lbE=0,lbExp=LBEXP,lbCon=LBCON,lastFocus=null,prevOverflow='';
+
+ function avatarRect(){const r=btn.getBoundingClientRect(),w=r.width||32;return {cx:r.left+r.width/2,cy:r.top+r.height/2,s:w}}
+ function quadRect(){ // the complete round photo (a circle), centred in the top-left quarter and sized to sit inside it
+  const vw=innerWidth||document.documentElement.clientWidth,vh=innerHeight||document.documentElement.clientHeight,qw=vw/2,qh=vh/2;
+  const s=Math.max(120,Math.min(qw*.92,qh*.92));
+  return {cx:qw/2,cy:qh/2,s:s};
  }
- if(intro&&orb&&!seen&&!calm){
-  document.body.classList.add('logo-intro-on');try{localStorage.setItem('rd_logo_intro_v1','1')}catch(_){}
-  const BASE=64,HOLD=2500,FLY=820; // zoom out to fit + 2.5s held big in the top-left quarter + 820ms zoom-out flight into the nav
-  // the photo is kept in the top-left quarter only: its centre is the middle of that quarter (25% / 25% of the screen) and its size fits inside it
-  const qw=innerWidth/2,qh=innerHeight/2;
-  const big=Math.round(Math.min(340,qw*.72,qh*.72)),cx=Math.round(qw/2),cy=Math.round(qh/2);
-  const spot=function(){const r=btn.getBoundingClientRect(),w=r.width||32;return {x:r.left+r.width/2-BASE/2,y:r.top+r.height/2-BASE/2,s:w/BASE}};
-  const at=function(x,y,s){return 'translate('+x.toFixed(2)+'px,'+y.toFixed(2)+'px) scale('+s.toFixed(4)+')'};
-  // starts clearly too big (~1.34x, still fully inside the top-left quarter) and hidden, fades in quickly, then zooms out (shrinks) to fit; the timer begins on the first rendered frame, so a slow font/asset load never eats the reveal
-  orb.style.transition='none';orb.style.transform=at(cx-BASE/2,cy-BASE/2,big/BASE*1.34);orb.style.opacity='0';
-  requestAnimationFrame(function(){requestAnimationFrame(function(){
-   if(!intro)return;
-   orb.classList.add('in');orb.style.transition='transform 640ms cubic-bezier(.2,.8,.25,1),opacity .24s ease';orb.style.transform=at(cx-BASE/2,cy-BASE/2,big/BASE);orb.style.opacity='1';
-   setTimeout(function(){
-    if(!intro)return;const t=spot();intro.classList.add('leaving');
-    orb.style.transition='transform '+FLY+'ms cubic-bezier(.22,.72,.16,1),opacity .4s ease';orb.style.transform=at(t.x,t.y,t.s);
-    setTimeout(settle,FLY+30);
-   },HOLD);
-  })});
- }else if(intro){intro.parentNode.removeChild(intro);intro=null}
- if(!lb)return;
- let last=null;
+ function fullRect(){ // fullscreen viewer: the complete round photo as large as the viewport allows, centred
+  const vw=innerWidth||document.documentElement.clientWidth,vh=innerHeight||document.documentElement.clientHeight;
+  const s=Math.max(180,Math.min(vw*.86,vh*.86));
+  return {cx:vw/2,cy:vh/2,s:s};
+ }
+ // e = 0 is the circular avatar, e = 1 is the target circle. Moves/scales the square layer (transform only, GPU friendly) and
+ // makes the round cutout behave like a drop: the border-radius stays a circle (50%) but the four corner arcs drift
+ // asymmetrically (between ~46% and ~54%, never squaring off) and the drop stretches slightly along its travel, then relaxes
+ // into a perfect circle. Every wobble/stretch term is zero at e = 0 and e = 1, so both ends are true circles (no bounce).
+ function paint(el,from,to,e){
+  const cx=from.cx+(to.cx-from.cx)*e,cy=from.cy+(to.cy-from.cy)*e,s=from.s+(to.s-from.s)*e;
+  const w=Math.sin(Math.PI*e)*(1-.4*e)*4.2; // organic drop wobble, percent of the box; 0 at both ends
+  // opposite corners mirror each other, so opposing sides still sum to 100% and the browser never rescales the radii
+  const ha=[50+w*.9,50-w*.9,50+w*.65,50-w*.65],va=[50-w*.55,50+w*.55,50-w*.7,50+w*.5];
+  const pct=function(v){return v.toFixed(2)+'%'};
+  const st=Math.sin(Math.PI*e)*(1-.35*e)*.055; // gentle stretch along the direction of travel, zero at both ends
+  const ax=(to.cx-from.cx),ay=(to.cy-from.cy),ad=Math.hypot(ax,ay)||1,ux=Math.abs(ax)/ad,uy=Math.abs(ay)/ad;
+  const sx=1+st*(ux+uy*.4),sy=1-st*(uy+ux*.4);
+  el.style.transform='translate3d('+(cx-BASE/2).toFixed(2)+'px,'+(cy-BASE/2).toFixed(2)+'px,0) scale('+(s/BASE*sx).toFixed(5)+','+(s/BASE*sy).toFixed(5)+')';
+  el.style.borderRadius=ha.map(pct).join(' ')+' / '+va.map(pct).join(' ');
+  // constant-looking emerald ring (1.5px on the avatar, 2.5px when expanded) + a soft drop shadow that grows with the drop
+  const k=BASE/s,ring=(1.5+e)*k,sh=(8+16*e)*k;
+  el.style.boxShadow='0 0 0 '+ring.toFixed(2)+'px rgba(18,160,106,.6), 0 '+sh.toFixed(1)+'px '+(sh*2).toFixed(1)+'px '+(-sh*.8).toFixed(1)+'px rgba(12,42,34,'+(.4+.1*e).toFixed(2)+')';
+ }
+ function show(el){el.style.visibility='visible'}
+ function hide(el){el.style.visibility='hidden'}
+
+ // ---------- automatic intro ----------
+ function endIntro(){
+  if(!intro.on)return;
+  cancelAnimationFrame(intro.raf);clearTimeout(intro.rm);clearTimeout(intro.pop);
+  intro.on=false;intro.phase='';
+  if(introLiq)hide(introLiq);
+  // hand the exact avatar rectangle back to the real button in the same frame (no fade, no flicker)
+  btn.style.transition='none';document.body.classList.remove('logo-intro-on');void btn.offsetWidth;btn.style.transition='';
+  const el=introEl;introEl=null;
+  if(el){el.classList.remove('on');el.classList.add('done');intro.rm=setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},700)}
+  btn.classList.remove('logo-pop');void btn.offsetWidth;btn.classList.add('logo-pop');
+  intro.pop=setTimeout(function(){btn.classList.remove('logo-pop')},700);
+ }
+ function introFrame(now){
+  if(!intro.on)return;
+  if(intro.phase==='settle'){endIntro();return} // the previous frame was painted exactly on the avatar; swap to the real button now
+  const from=avatarRect(),to=quadRect();
+  if(intro.phase==='expand'){
+   const raw=(now-intro.t0)/EXP;
+   paint(introLiq,from,to,ease(raw));
+   if(raw>=1){intro.phase='hold';intro.t0=now;introEl.dataset.phase='hold'}
+  }else if(intro.phase==='hold'){
+   paint(introLiq,from,to,1); // still: only re-laid-out if the viewport is resized
+   if(now-intro.t0>=HOLD){intro.phase='contract';intro.t0=now;introEl.dataset.phase='contract'}
+  }else{
+   const raw=Math.min(1,(now-intro.t0)/CON);
+   paint(introLiq,from,to,1-ease(raw)); // exact reverse of the expansion curve
+   if(raw>=1){paint(introLiq,from,to,0);intro.phase='settle';introEl.dataset.phase='settle';intro.raf=requestAnimationFrame(introFrame);return} // show one frame exactly on the avatar before handing over
+  }
+  intro.raf=requestAnimationFrame(introFrame);
+ }
+ function startIntro(){
+  if(!introEl||!introLiq){document.body.classList.remove('logo-intro-on');return}
+  if(seen||calm||intro.on){
+   if(introEl&&introEl.parentNode){introEl.parentNode.removeChild(introEl)}
+   introEl=null;introLiq=null;return;
+  }
+  try{localStorage.setItem('rd_logo_intro_v1','1')}catch(_){}
+  intro.on=true;intro.phase='expand';introEl.dataset.phase='expand';
+  paint(introLiq,avatarRect(),quadRect(),0);show(introLiq); // frame 0 is pixel-identical to the avatar
+  document.body.classList.add('logo-intro-on');
+  void introEl.offsetWidth;introEl.classList.add('on');
+  intro.t0=performance.now();
+  intro.raf=requestAnimationFrame(introFrame);
+ }
+
+ // ---------- manual fullscreen viewer ----------
+ function placeCap(){if(!cap)return;const tg=fullRect();cap.style.left=tg.cx.toFixed(1)+'px';cap.style.top=(tg.cy+tg.s/2+14).toFixed(1)+'px'}
+ function paintBg(e){if(lbBgEl)lbBgEl.style.opacity=Math.min(1,Math.max(0,e*2.2)).toFixed(3)} // backdrop follows the drop: full by ~45% open, gone as it lands back on the avatar
+ function lbFrame(now){
+  if(lbState==='settling'){finishClose();return} // the photo was shown for one frame exactly on the avatar; hide the viewer now
+  const from=avatarRect(),to=fullRect();
+  if(lbState==='opening'){
+   const raw=Math.min(1,(now-lbT0)/lbExp);lbE=ease(raw);
+   paint(lbLiq,from,to,lbE);paintBg(lbE);
+   if(raw>=1){paint(lbLiq,from,to,1);paintBg(1);lbState='open';lb.dataset.state='open';lb.classList.add('settled')} // rest on an exact circle
+  }else if(lbState==='closing'){
+   const raw=Math.min(1,(now-lbT0)/lbCon);lbE=lbFrom*(1-ease(raw)); // reverse of the opening curve, starting from where the photo is
+   paint(lbLiq,from,to,lbE);paintBg(lbE);
+   if(raw>=1){lbE=0;paint(lbLiq,from,to,0);paintBg(0);lbState='settling';lb.dataset.state='settling';lbRaf=requestAnimationFrame(lbFrame);return}
+  }else return;
+  lbRaf=requestAnimationFrame(lbFrame);
+ }
  function openLb(){
-  if(!lb.hidden)return;last=document.activeElement;
-  // closing shrinks the photo from the top-left quarter into the nav mark: work out that offset from the quarter's centre
-  const card=lb.querySelector('.lb-card');if(card){const r=btn.getBoundingClientRect();card.style.setProperty('--tx',(r.left+r.width/2-innerWidth*.25).toFixed(1)+'px');card.style.setProperty('--ty',(r.top+r.height/2-innerHeight*.25).toFixed(1)+'px')}
-  lb.classList.remove('closing');lb.hidden=false;btn.setAttribute('aria-expanded','true');document.body.style.overflow='hidden';
-  void lb.offsetWidth; // commit the start state (big, faded) so the zoom-out really plays
-  requestAnimationFrame(function(){requestAnimationFrame(function(){if(!lb.hidden)lb.classList.add('on')})});setTimeout(function(){if(lbX)lbX.focus()},50);
+  if(lbState!=='closed'||intro.on||!lb||lb.hidden===false)return;
+  lastFocus=document.activeElement;
+  btn.setAttribute('aria-expanded','true');
+  prevOverflow=document.body.style.overflow;document.body.style.overflow='hidden';
+  lb.classList.remove('closing','settled');lb.hidden=false;placeCap();
+  void lb.offsetWidth;lb.classList.add('on'); // close button fades in while the drop expands
+  const from=avatarRect(),to=fullRect();
+  lbFrom=1;
+  if(calm){lbE=1;paint(lbLiq,from,to,1);paintBg(1);show(lbLiq);lbState='open';lb.dataset.state='open';lb.classList.add('settled');if(lbX)lbX.focus({preventScroll:true});return}
+  lbE=0;paint(lbLiq,from,to,0);paintBg(0);show(lbLiq);
+  lbState='opening';lb.dataset.state='opening';lbExp=LBEXP;lbT0=performance.now();
+  cancelAnimationFrame(lbRaf);lbRaf=requestAnimationFrame(lbFrame);
+  if(lbX)lbX.focus({preventScroll:true});
+ }
+ function finishClose(){
+  cancelAnimationFrame(lbRaf);
+  lbState='closed';lb.dataset.state='closed';lbE=0;
+  hide(lbLiq);paintBg(0);
+  lb.classList.remove('on','settled','closing');lb.hidden=true;
+  document.body.style.overflow=prevOverflow||'';
+  btn.setAttribute('aria-expanded','false');
+  try{(lastFocus&&lastFocus.focus?lastFocus:btn).focus({preventScroll:true})}catch(_){try{btn.focus({preventScroll:true})}catch(__){}}
  }
  function closeLb(){
-  if(lb.hidden||lb.classList.contains('closing'))return;lb.classList.remove('on');lb.classList.add('closing');btn.setAttribute('aria-expanded','false');document.body.style.overflow='';
-  setTimeout(function(){lb.hidden=true;lb.classList.remove('closing')},420);try{(last&&last.focus?last:btn).focus({preventScroll:true})}catch(_){btn.focus()}
+  if(lbState!=='open'&&lbState!=='opening')return; // already closing / closed: rapid clicks and double Esc are ignored
+  lb.classList.remove('settled');lb.classList.add('closing'); // caption + close button fade out, backdrop fades with the drop
+  if(calm){finishClose();return}
+  const from=lbState==='opening'?lbE:1;
+  if(from<=0.002){finishClose();return}
+  lbFrom=from;lbCon=Math.max(180,LBCON*from);lbT0=performance.now();
+  lbState='closing';lb.dataset.state='closing';
+  cancelAnimationFrame(lbRaf);lbRaf=requestAnimationFrame(lbFrame);
  }
- btn.addEventListener('click',openLb);
- if(lbX)lbX.addEventListener('click',closeLb);
- lb.addEventListener('click',function(e){if(e.target===lb)closeLb()});
- document.addEventListener('keydown',function(e){
-  if(lb.hidden)return;
-  if(e.key==='Escape'){e.preventDefault();closeLb()}
-  else if(e.key==='Tab'){e.preventDefault();if(lbX)lbX.focus()}
+
+ btn.addEventListener('click',function(e){
+  if(intro.on||lbState!=='closed'||!lb.hidden){e.preventDefault();return} // intro running / viewer busy: ignore
+  openLb();
  });
+ if(lbX)lbX.addEventListener('click',function(e){e.stopPropagation();closeLb()});
+ lb.addEventListener('click',function(e){if(e.target===lb)closeLb()}); // only the dark backdrop closes; the photo itself does not
+ document.addEventListener('keydown',function(e){
+  if(!lb||lb.hidden||lbState==='closed')return;
+  if(e.key==='Escape'){e.preventDefault();closeLb()}
+  else if(e.key==='Tab'){e.preventDefault();if(lbX&&lbState!=='closing')lbX.focus({preventScroll:true})}
+ });
+ window.addEventListener('resize',function(){
+  if(lbState==='open'&&lbLiq){paint(lbLiq,avatarRect(),fullRect(),1);placeCap()}
+  // intro and in-flight lightbox frames read the live avatar/target rectangles every frame, so they re-flow by themselves
+ });
+ function onMq(){calm=!!(mq&&mq.matches);if(calm&&intro.on)endIntro()}
+ if(mq){if(mq.addEventListener)mq.addEventListener('change',onMq);else if(mq.addListener)mq.addListener(onMq)}
+
+ startIntro();
 })();
 """
 
