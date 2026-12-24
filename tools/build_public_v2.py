@@ -1483,9 +1483,11 @@ RB=(function(){
   if(!segs.length)return side<0?minX:maxX;
   return side<0?segs[0][0]:segs[segs.length-1][1];
  }
- // ---- load-in routine: the bot sits on the surname in the gap between the "m" and the "a" with its legs dangling in front of the letters,
- // waves hello while seated, gets a spell of vertigo (orbiting stars, lolling head, swaying body), shakes it off, stands,
- // walks along the name toward the "n" and falls off the end ----
+ // ---- load-in routine: the bot sits on the surname in the gap between the "m" and the "a" with its legs dangling in front of the letters
+ // and waves hello while seated. Then ONE of two separate routines is picked at random (never both in the same load):
+ //  - vertigo: a spell of dizziness on the seat (orbiting stars, lolling head, swaying body), then it topples off the side of the name;
+ //  - walk: it stands up, walks along the name toward the "n" and steps off that end.
+ // Either way it falls to the floor, breaks into its parts and puts itself back together before roaming normally ----
  function surnameRect(){
   let s=document.getElementById('rbSurname');
   if(!s){ // the content layer rewrites the heading text now and then: re-wrap the last word (the surname) so the bot always has its seat
@@ -1515,7 +1517,7 @@ RB=(function(){
  function startEntrance(){
   const p=surnameParts();if(!p)return false;
   const st=p.seat,over=clamp(st.height*.28,8,40);
-  S.anchor=null;S.ent={phase:'sit',t0:T(),x0:0,x1:0,dur:0,armed:false,wv:0};
+  S.anchor=null;S.ent={phase:'sit',branch:'',t0:T(),side:0,x0:0,x1:0,dur:0,armed:false,wv:0};
   S.x=clamp(st.centre-W/2,8,Math.max(8,vw-W-8));S.lift=st.top+over-innerHeight;place(); // seated in the gap between m and a, never clamped to the viewport edges
   setAct('entrance',0);if(stage){stage.act('entrance');stage.perch(true)}
   return true;
@@ -1544,11 +1546,15 @@ RB=(function(){
    if(rdy&&!e.armed&&n-e.t0<6500){e.armed=true;e.t0=n}
    const t=n-e.t0;
    e.wv=rdy?clamp(Math.min((t-520)/240,(SIT_MS-280-t)/240),0,1):0; // seated hello wave fades in and out inside the sitting beat
-   if(t>=SIT_MS&&rdy){e.phase='dizzy';e.t0=n;e.wv=0;dizzyOn(true);if(stage)stage.act('sit')} // hello first, then a spell of vertigo on the name
+   if(t>=SIT_MS&&rdy){ // hello first, then one of the two separate routines, picked once and kept: vertigo, or the walk to the "n"
+    e.branch=e.branch||(Math.random()<.5?'dizzy':'walk');e.t0=n;e.wv=0;
+    if(e.branch==='dizzy'){e.phase='dizzy';dizzyOn(true);if(stage)stage.act('sit')} // vertigo on the seat: stars, lolling head, swaying body (no walk, no fall yet)
+    else{e.phase='stand';if(stage)stage.act('standing')} // up on its feet on the name, then the walk to the "n"
+   }
    return;
   }
   if(e.phase==='dizzy'){
-   if(n-e.t0>=DIZZY_MS){e.phase='stand';e.t0=n;dizzyOn(false);if(stage)stage.act('standing')} // shakes it off, up on its feet, then a single walk to the "n"
+   if(n-e.t0>=DIZZY_MS)entFall(n,e.side||(e.side=Math.random()<.5?-1:1),rnd(70,140)); // the vertigo routine ends on its own: it topples off the side of the name and falls
    return;
   }
   if(e.phase==='stand'){

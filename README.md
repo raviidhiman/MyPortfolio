@@ -53,13 +53,15 @@ they can chat with about Ravi's services, projects, skills, experience and how t
   On desktop the robot itself is 100 px tall (a 93×111 px button box over a 167×140 px canvas rendered at 3×);
   on phones it is slightly bigger (112×150 px box, 225×189 px canvas) for a comfortable touch target. On every
   page load it first sits on "Dhiman" in the hero heading, centred in the gap between the letters "m" and "a" with
-  its legs dangling in front of both letters, and waves hello while seated. It then gets a spell of vertigo — a ring of
-  three orbiting stars above its head, its head lolling in slow circles and its body swaying while it stays seated in
-  the same spot — shakes it off, stands up, walks along the name in one direction only, toward the final "n", and steps
-  off the end. Both actions happen on every load. The sitting, dizzy spell and walk are tied to the surname box in page
-  coordinates, so scrolling at any point (including while it falls off the name) carries the robot with the surname
-  instead of leaving it hanging at a screen edge; the drop lands on the page spot below the name and the debris and
-  rebuild stay there until it is back on its feet. It falls to the ground, bounces, breaks into its parts and puts itself back together, then jumps,
+  its legs dangling in front of both letters, and waves hello while seated. Then one of two separate routines is
+  picked at random, never both in the same load: either it gets a spell of vertigo on its seat — a ring of three
+  orbiting stars above its head, its head lolling in slow circles and its body swaying for a couple of seconds — and
+  topples off the side of the name, or it stands up, walks along the name in one direction only, toward the final "n",
+  and steps off that end. The sitting, the vertigo spell and the walk are tied to the surname box in page
+  coordinates, and each routine's fall is measured from the page floor under the name, so scrolling at any point
+  carries the robot with the surname; the drop lands on the page spot below the name and the debris and rebuild stay
+  there until it is back on its feet. Each routine ends in its own fall to the ground (bounce, break into its parts,
+  put itself back together), then jumps,
   waves and greets first-time visitors once per ~20 hours and stays on screen for the whole visit — the very bottom
   of the page included — roaming the bottom band with all 14 animation clips: idle sway, walk, wave, thumbs up, nod yes, shake
   no, punch, jump, dance, a short doze, sit and stand back up, think, and an occasional death pratfall. During a
