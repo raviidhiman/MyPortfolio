@@ -746,21 +746,25 @@ body.pg #secs section{padding-top:8px;border-top:0}
 body.logo-intro-on .brand .mark{opacity:0}
 body.logo-intro-on .brand .bn{opacity:0}
 .logo-intro{position:fixed;inset:0;z-index:80;pointer-events:none;overflow:hidden}
-.logo-intro::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 44%,rgba(246,251,248,.94),rgba(234,243,238,.86) 46%,rgba(234,243,238,.66));opacity:1;transition:opacity .55s ease}
+.logo-intro::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 25% 25%,rgba(246,251,248,.95),rgba(234,243,238,.88) 38%,rgba(234,243,238,.7));opacity:1;transition:opacity .55s ease}
 .logo-intro.leaving::before,.logo-intro.done::before{opacity:0}
 .logo-orb{position:absolute;left:0;top:0;width:64px;height:64px;border-radius:50%;overflow:hidden;background:#e6f1ec;opacity:0;will-change:transform,opacity;
   box-shadow:0 0 0 4px rgba(246,251,248,.95),0 0 0 6px rgba(18,160,106,.55),0 34px 70px -28px rgba(12,42,34,.65)}
 .logo-orb.in{opacity:1}
 .logo-orb img{display:block;width:100%;height:100%;object-fit:cover}
 .logo-intro.done .logo-orb{opacity:0;transition:opacity .3s ease}
-.photo-lb{position:fixed;inset:0;z-index:85;display:grid;place-items:center;padding:24px;background:rgba(8,30,24,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;transition:opacity .24s var(--ez)}
+.photo-lb{position:fixed;inset:0;z-index:85;background:rgba(8,30,24,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;transition:opacity .24s var(--ez)}
 .photo-lb[hidden]{display:none}
 .photo-lb.on{opacity:1}
-.lb-card{margin:0;display:flex;flex-direction:column;align-items:center;gap:14px;transform:scale(.92);transition:transform .3s cubic-bezier(.22,.9,.3,1.2)}
-.photo-lb.on .lb-card{transform:none}
-.lb-card img{display:block;width:min(70vmin,420px);height:min(70vmin,420px);border-radius:50%;object-fit:cover;background:#e6f1ec;
-  box-shadow:0 0 0 4px rgba(246,251,248,.92),0 0 0 7px rgba(18,160,106,.6),0 44px 90px -30px rgba(0,0,0,.7)}
-.lb-card figcaption{font:500 11px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:#e9f8f0}
+/* the photo lives only in the top-left quarter of the screen (a 50vw x 50vh box): it opens big and zooms out (shrinks) to fit,
+   and closing shrinks it the rest of the way into the nav mark */
+.lb-card{margin:0;position:absolute;left:0;top:0;width:50vw;height:50vh;opacity:0;transform:scale(1.3);transform-origin:50% 50%;transition:transform .64s cubic-bezier(.16,.84,.24,1),opacity .24s ease}
+.photo-lb.on .lb-card{opacity:1;transform:scale(1)}
+.photo-lb.closing .lb-card{opacity:0;transform:translate(var(--tx,0px),var(--ty,0px)) scale(.09);transition:transform .42s cubic-bezier(.4,0,.2,1),opacity .38s ease}
+.photo-lb.closing{opacity:0;transition:opacity .42s ease}
+.lb-card img{position:absolute;left:50%;top:50%;display:block;width:min(320px,36vw,36vh);height:min(320px,36vw,36vh);margin:calc(min(320px,36vw,36vh) / -2) 0 0 calc(min(320px,36vw,36vh) / -2);border-radius:50%;object-fit:cover;background:#e6f1ec;
+  box-shadow:0 0 0 4px rgba(246,251,248,.92),0 0 0 7px rgba(18,160,106,.6),0 34px 70px -28px rgba(0,0,0,.7)}
+.lb-card figcaption{position:absolute;left:0;right:0;top:calc(50% + min(160px,18vw,18vh) + 14px);text-align:center;font:500 11px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:#e9f8f0}
 .lb-x{position:absolute;top:max(16px,env(safe-area-inset-top,0px));right:18px;width:44px;height:44px;display:grid;place-items:center;border:1px solid rgba(246,251,248,.4);border-radius:50%;background:rgba(12,42,34,.45);color:#f6fbf8;font-size:15px;line-height:1;cursor:pointer;transition:background-color .18s,border-color .18s}
 .lb-x:hover{background:rgba(12,42,34,.75);border-color:#f6fbf8}
 /* admin link in the top bar */
@@ -1984,7 +1988,7 @@ BENCH_JS = r"""
 """
 
 LOGO_JS = r"""
-// ---- brand logo: first-visit portrait reveal (big for a beat, then settles into the nav mark), click the mark to view the photo ----
+// ---- brand logo: first-visit portrait reveal (big in the top-left quarter for a beat, then zooms out into the nav mark), click the mark to view the photo ----
 (function(){
  const btn=document.getElementById('logoBtn'),lb=document.getElementById('photoLb'),lbX=document.getElementById('photoLbX');
  if(!btn)return;
@@ -1999,15 +2003,17 @@ LOGO_JS = r"""
  }
  if(intro&&orb&&!seen&&!calm){
   document.body.classList.add('logo-intro-on');try{localStorage.setItem('rd_logo_intro_v1','1')}catch(_){}
-  const BASE=64,HOLD=2500,FLY=800; // 500ms grow + 2.5s held big + 800ms flight into the nav
-  const big=Math.round(Math.min(252,innerWidth*.58,innerHeight*.44)),cx=Math.round(innerWidth/2),cy=Math.round(innerHeight*.44);
+  const BASE=64,HOLD=2500,FLY=820; // zoom out to fit + 2.5s held big in the top-left quarter + 820ms zoom-out flight into the nav
+  // the photo is kept in the top-left quarter only: its centre is the middle of that quarter (25% / 25% of the screen) and its size fits inside it
+  const qw=innerWidth/2,qh=innerHeight/2;
+  const big=Math.round(Math.min(340,qw*.72,qh*.72)),cx=Math.round(qw/2),cy=Math.round(qh/2);
   const spot=function(){const r=btn.getBoundingClientRect(),w=r.width||32;return {x:r.left+r.width/2-BASE/2,y:r.top+r.height/2-BASE/2,s:w/BASE}};
   const at=function(x,y,s){return 'translate('+x.toFixed(2)+'px,'+y.toFixed(2)+'px) scale('+s.toFixed(4)+')'};
-  // start hidden at the centre; the grow and the hold timer begin on the first rendered frame, so a slow font/asset load never eats the reveal
-  orb.style.transition='none';orb.style.transform=at(cx-BASE/2+(big/BASE*.3),cy-BASE/2+(big/BASE*.3),big/BASE*.78);orb.style.opacity='0';
+  // starts clearly too big (~1.34x, still fully inside the top-left quarter) and hidden, fades in quickly, then zooms out (shrinks) to fit; the timer begins on the first rendered frame, so a slow font/asset load never eats the reveal
+  orb.style.transition='none';orb.style.transform=at(cx-BASE/2,cy-BASE/2,big/BASE*1.34);orb.style.opacity='0';
   requestAnimationFrame(function(){requestAnimationFrame(function(){
    if(!intro)return;
-   orb.classList.add('in');orb.style.transition='transform 500ms cubic-bezier(.2,.8,.25,1),opacity .38s ease';orb.style.transform=at(cx-BASE/2,cy-BASE/2,big/BASE);orb.style.opacity='1';
+   orb.classList.add('in');orb.style.transition='transform 640ms cubic-bezier(.2,.8,.25,1),opacity .24s ease';orb.style.transform=at(cx-BASE/2,cy-BASE/2,big/BASE);orb.style.opacity='1';
    setTimeout(function(){
     if(!intro)return;const t=spot();intro.classList.add('leaving');
     orb.style.transition='transform '+FLY+'ms cubic-bezier(.22,.72,.16,1),opacity .4s ease';orb.style.transform=at(t.x,t.y,t.s);
@@ -2018,12 +2024,16 @@ LOGO_JS = r"""
  if(!lb)return;
  let last=null;
  function openLb(){
-  if(!lb.hidden)return;last=document.activeElement;lb.hidden=false;btn.setAttribute('aria-expanded','true');document.body.style.overflow='hidden';
-  requestAnimationFrame(function(){lb.classList.add('on')});setTimeout(function(){if(lbX)lbX.focus()},50);
+  if(!lb.hidden)return;last=document.activeElement;
+  // closing shrinks the photo from the top-left quarter into the nav mark: work out that offset from the quarter's centre
+  const card=lb.querySelector('.lb-card');if(card){const r=btn.getBoundingClientRect();card.style.setProperty('--tx',(r.left+r.width/2-innerWidth*.25).toFixed(1)+'px');card.style.setProperty('--ty',(r.top+r.height/2-innerHeight*.25).toFixed(1)+'px')}
+  lb.classList.remove('closing');lb.hidden=false;btn.setAttribute('aria-expanded','true');document.body.style.overflow='hidden';
+  void lb.offsetWidth; // commit the start state (big, faded) so the zoom-out really plays
+  requestAnimationFrame(function(){requestAnimationFrame(function(){if(!lb.hidden)lb.classList.add('on')})});setTimeout(function(){if(lbX)lbX.focus()},50);
  }
  function closeLb(){
-  if(lb.hidden)return;lb.classList.remove('on');btn.setAttribute('aria-expanded','false');document.body.style.overflow='';
-  setTimeout(function(){lb.hidden=true},240);try{(last&&last.focus?last:btn).focus({preventScroll:true})}catch(_){btn.focus()}
+  if(lb.hidden||lb.classList.contains('closing'))return;lb.classList.remove('on');lb.classList.add('closing');btn.setAttribute('aria-expanded','false');document.body.style.overflow='';
+  setTimeout(function(){lb.hidden=true;lb.classList.remove('closing')},420);try{(last&&last.focus?last:btn).focus({preventScroll:true})}catch(_){btn.focus()}
  }
  btn.addEventListener('click',openLb);
  if(lbX)lbX.addEventListener('click',closeLb);

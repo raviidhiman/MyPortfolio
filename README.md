@@ -21,11 +21,13 @@ they can chat with about Ravi's services, projects, skills, experience and how t
   (the same emerald as Kookie), with Bricolage Grotesque, Instrument Sans and JetBrains Mono, served from Google
   Fonts. `/admin` is linked from the top bar (**Admin**, next to "Ask Kookie" on tablet and desktop), from the menu
   drawer (Owner → Admin Login) on phones and from the footer "Admin" link. The brand mark is Ravi's portrait cut to its
-  circle (`assets/ravi-portrait.png`, no square black corners): on the first visit in a browser the circular portrait
-  opens big in the centre for about 2.5 seconds and then glides into its 32 px slot beside "Ravi Dhiman" in the top bar
-  (skipped under `prefers-reduced-motion`, remembered in `localStorage`), and clicking the mark at any time opens it
-  again as a large circular photo in a lightbox (Escape, the close button or a click outside closes it and returns focus
-  to the mark). The page uses an
+  circle (`assets/ravi-portrait.png`, no square black corners). On the first visit in a browser the circular portrait
+  appears big in the top-left quarter of the screen only (centred in that quarter, sized to fit it), zooms out to settle
+  for about 2.5 seconds and then zooms out again, shrinking into its 32 px slot beside "Ravi Dhiman" in the top bar
+  (skipped under `prefers-reduced-motion`, remembered in `localStorage`). Clicking the mark at any time opens the photo
+  again in the top-left quarter as a large circular picture that starts bigger and zooms out to fit, with the caption
+  beneath it; closing shrinks it the rest of the way into the mark and returns focus to it (Escape, the close button or
+  a click outside closes it). The page uses an
   editorial portfolio format: a hero with an eyebrow pill, a mono kicker line, a giant two-line heading (solid first line,
   outlined second line, with Kookie perched on the surname), a short intro, capability chips, primary/secondary buttons
   and a small strip of real, data-derived counts (projects, skill areas, internships, research papers — never invented
