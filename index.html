@@ -400,24 +400,26 @@ body.rb-chat .rb{pointer-events:none}
 .ag-ic[aria-pressed=true] .ic-pause{display:none}
 .ag-ic[aria-pressed=true] .ic-play{display:block}
 .ag-h .ag-x{margin-left:0}
-.ag-av.rb-av{width:42px;height:42px;background:var(--paper);border:1px solid var(--line);border-radius:11px;overflow:hidden}
-.ag-av .mn-eye{transition:transform .2s var(--ez)}
-.ag-av.thinking .mn-eye{transform:translate(-2.5px,-2.5px)}
-.ag-av.rb-av svg{width:42px;height:42px;display:block}
+.ag-av.rb-av{width:42px;height:42px;background:var(--paper);border:1px solid var(--line);border-radius:11px;overflow:hidden;display:grid;place-items:center}
+.ag-av.rb-av img{width:100%;height:100%;display:block;object-fit:contain;pointer-events:none;-webkit-user-drag:none;user-select:none}
+.ag-av.rb-av.thinking img{animation:rbThink 1.15s ease-in-out infinite}
+@keyframes rbThink{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(-5deg)}}
+@media(prefers-reduced-motion:reduce){.ag-av.rb-av.thinking img{animation:none}}
 @media(max-width:820px){
- .rb{width:112px}
- .rb-zzz{font-size:13px;bottom:calc(100% - 16px);left:60%}
- .rb-dizzy{top:-6px;width:66px;height:36px;margin-left:-33px}
- .rb-dz-o span{transform:rotate(var(--a)) translateY(-15px)}
- .rb-dz-o svg{width:15px;height:15px;margin:-7.5px 0 0 -7.5px}
- .rb-char{width:112px;height:150px}
- .rb-poster,.rb-canvas{bottom:-16px;width:225px;height:189px;margin-left:-112.5px}
+ /* phones: the robot is HALF the size it used to be on small screens (56x75 box over a 112.5x94.5 canvas) */
+ .rb{width:56px}
+ .rb-zzz{font-size:10px;bottom:calc(100% - 6px);left:60%}
+ .rb-dizzy{top:-4px;width:44px;height:24px;margin-left:-22px}
+ .rb-dz-o span{transform:rotate(var(--a)) translateY(-10px)}
+ .rb-dz-o svg{width:10px;height:10px;margin:-5px 0 0 -5px}
+ .rb-char{width:56px;height:75px;border-radius:7px}
+ .rb-poster,.rb-canvas{bottom:-8px;width:112.5px;height:94.5px;margin-left:-56.25px}
  body.rb-chat .rb{opacity:0}
  body.rb-chat .rb-char{pointer-events:none}
 }
 @media(max-width:380px){
  .ag-h{padding:12px 10px 12px 12px;gap:8px}
- .ag-av.rb-av,.ag-av.rb-av svg{width:36px;height:36px}
+ .ag-av.rb-av{width:36px;height:36px}
  .ag-h .tt{font-size:14px}
  .ag-ic{width:34px;height:34px}
  .ag-h .ag-x{width:36px;height:36px}
@@ -811,17 +813,7 @@ body.logo-intro-on .brand .bn{opacity:0}
 <div class="ag" id="agent" aria-hidden="true">
  <div class="ag-card" role="dialog" aria-modal="true" aria-label="Kookie, Ravi's robot helper">
   <header class="ag-h">
-   <span class="ag-av rb-av" aria-hidden="true"><svg viewBox="40 72 120 114" focusable="false">
-    <defs><radialGradient id="rb-shell" cx="33%" cy="19%" r="90%"><stop offset="0" stop-color="#bdf9d2"/><stop offset=".26" stop-color="#74e8a9"/><stop offset=".55" stop-color="#2bc07e"/><stop offset=".8" stop-color="#0e8558"/><stop offset="1" stop-color="#06613f"/></radialGradient><linearGradient id="rb-shade" x1="0" y1="0" x2=".85" y2="1"><stop offset=".3" stop-color="#043e2c" stop-opacity="0"/><stop offset="1" stop-color="#043e2c" stop-opacity=".52"/></linearGradient><radialGradient id="rb-visor" cx="38%" cy="14%" r="105%"><stop offset="0" stop-color="#22564f"/><stop offset=".5" stop-color="#0c2f2c"/><stop offset="1" stop-color="#051b1a"/></radialGradient></defs>
-    <path d="M100 52C64 52 40 61 31 81c-7 15-10 38-10 60 0 24 6 42 21 51 12 7 34 9 58 9s46-2 58-9c15-9 21-27 21-51 0-22-3-45-10-60-9-20-33-29-69-29Z" fill="url(#rb-shell)"/>
-    <path d="M100 52C64 52 40 61 31 81c-7 15-10 38-10 60 0 24 6 42 21 51 12 7 34 9 58 9s46-2 58-9c15-9 21-27 21-51 0-22-3-45-10-60-9-20-33-29-69-29Z" fill="url(#rb-shade)"/>
-    <ellipse cx="151" cy="74" rx="18" ry="9.5" transform="rotate(-26 151 74)" fill="#ffffff" opacity=".55"/>
-    <rect x="46" y="102" width="108" height="62" rx="30" fill="url(#rb-visor)"/>
-    <g class="mn-eye"><circle cx="72" cy="133" r="16.5" fill="#f8fffc"/><circle cx="73.9" cy="134.2" r="9.6" fill="#0a3a33"/><circle cx="77.5" cy="129.6" r="3.7" fill="#ffffff"/></g>
-    <g class="mn-eye"><circle cx="128" cy="133" r="16.5" fill="#f8fffc"/><circle cx="129.9" cy="134.2" r="9.6" fill="#0a3a33"/><circle cx="133.5" cy="129.6" r="3.7" fill="#ffffff"/></g>
-    <path d="M81 168c0 17 38 17 38 0-10 6-28 6-38 0Z" fill="#f9fffc"/>
-    <path d="M92 179c2.8 4.2 13.2 4.2 16 0-2.2 1.8-5.3 2.7-8 2.7s-5.8-.9-8-2.7Z" fill="#1fb175"/>
-   </svg></span>
+   <span class="ag-av rb-av" aria-hidden="true"><img src="/assets/companion/robot-poster.png" alt="" width="900" height="756" draggable="false"></span>
    <div><div class="tt">Kookie</div><div class="st2">Ask me about Ravi</div></div>
    <div class="ag-tools">
     <button class="ag-ic" id="agMin" type="button" aria-label="Minimize chat" title="Minimize"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
@@ -1087,7 +1079,7 @@ RB=(function(){
  let W=59,K=.53,vw=innerWidth,raf=0,last=0,pausedTab=false,reduceNow=reduce,ownPtr=false;
  let stage=null,stageFailed=false;
  const S={x:12,lift:0,vy:0,vx:0,bounces:0,dir:1,face:1,act:'idle',actUntil:0,paused:false,chat:0,low:false,dockX:null,mode:'live',
-  roamUntil:0,roamDir:1,roamSpeed:0,roamX0:0,roamDX:0,roamDur:0,roamT0:0,scrollUntil:0,nextActAt:T()+1400,lastAct:'',lookHold:0,lookTX:0,lookTY:0,headX:0,headY:0,px:-1,py:-1,ptrT:-1e9,aimT:-1,aimNext:0,nextHoverT:0,quip:0,wallAt:0,giggleAt:T()+12000,wake:0,wakeAt:0,ch:111,
+  roamUntil:0,roamDir:1,roamSpeed:0,roamX0:0,roamDX:0,roamDur:0,roamT0:0,roamArc:0,scrollUntil:0,nextActAt:T()+1400,lastAct:'',lookHold:0,lookTX:0,lookTY:0,headX:0,headY:0,px:-1,py:-1,ptrT:-1e9,aimT:-1,aimNext:0,nextHoverT:0,quip:0,wallAt:0,giggleAt:T()+12000,wake:0,wakeAt:0,ch:111,
   yawT:0,pitchT:0,rollT:0,lean:0,zzOn:false,hide:null,talkUntil:0,bubbleUntil:0,lastTip:-1e9,tips:{},curSec:'',pointed:0,pointT0:0,secCheck:0,obs:[],obsAt:0,stepAt:0,
   bubbleAuto:false,lowAt:0,lastY:scrollY,deathT0:0,brokenAt:0,rebuildAt:0,drag:null,drags:0,dismantles:0,rebuilt:0,lastDeath:-1e9,
   ent:null,anchor:null,welcome:false,nextLookAt:0,started:false,actT0:0};
@@ -1247,6 +1239,7 @@ RB=(function(){
     case 'death':fadeTo('Death',{once:true,fade:.15});deathAt=T();break;
     case 'run':fadeTo('Running',{fade:.14});break;
     case 'walk':fadeTo('Walking',{fade:.18,ts:.85});break;
+    case 'walkjump':fadeTo('WalkJump',{once:true,fade:.1});break;
     case 'think':fadeTo('Idle',{fade:.26});break;
     case 'idle':case 'look':if(curName!=='Idle'&&curName!=='Walking'&&curName!=='Running'||!cur)fadeTo('Idle',{fade:.24});break;
     default:fadeTo('Idle',{fade:.24});
@@ -1386,7 +1379,7 @@ RB=(function(){
    if(phys==='normal'){
     const a=S.act;
     if((a==='idle'||a==='think')&&curName!=='Idle')fadeTo('Idle',{fade:.22});
-    if(a==='death'&&deathAt&&n>deathAt+1780){deathAt=0;breakNow(n);return}
+    if(a==='death'&&deathAt&&n>deathAt+1100){deathAt=0;breakNow(n);return} // Death clip (0.96 s) plays out its face-down collapse, then breaks apart a beat later (kept short: lying prone points the back at the visitor)
    }
    const na=S.act==='nap'?1:0;napB+=(na-napB)*Math.min(1,dt*(na?3.2:5.5)); // 0..1 dozing blend (a soft X-axis breathing tilt only)
    if(mixer)mixer.update(dt);
@@ -1416,6 +1409,9 @@ RB=(function(){
    let hp=-clamp(-S.headY,0,1)*.16; // upward glance only (the smoothed vertical look); a low pointer/glance leaves the head level
    if(S.act==='think')hp-=.05;
    if(S.act==='yes'){const yt=(n-(S.actT0||n))*.001,fade=clamp((S.actUntil-n)/260,0,1)*clamp(yt/.14,0,1);hp=(-.045+Math.sin(yt*10.5)*.085)*fade} // yes: a nod on X only
+   if(S.act==='thumbs'){const yt=(n-(S.actT0||n))*.001,fade=clamp((S.actUntil-n)/240,0,1)*clamp(yt/.14,0,1);hp=(-.04+Math.sin(yt*6.4)*.065)*fade} // thumbs up: a cheerful nod on X alongside the hand gesture
+   if(S.act==='wave'){const yt=(n-(S.actT0||n))*.001,fade=clamp(yt/.18,0,1)*clamp((S.actUntil-n)/300,0,1);hp+=(-.045+Math.sin(yt*4.8)*.045)*fade} // wave: a small X nod along with the arm and the body sway
+   if(S.act==='dance'){const yt=(n-(S.actT0||n))*.001,fade=clamp(yt/.25,0,1)*clamp((S.actUntil-n)/300,0,1);hp+=(-.018+Math.sin(yt*7.54)*.03)*fade} // dance: a gentle X-only groove nod on the beat (never a sideways head tilt)
    if(S.act==='nap')hp-=napB*(.07+.025*Math.sin(n*.0021)); // dozing: eases gently back, never drops onto the chest
    if(S.act==='entrance'&&S.ent&&S.ent.phase==='dizzy'){const t=n*.001,dz=clamp((n-S.ent.t0)/300,0,1);hp+=(Math.sin(t*7.5)*.07-.04)*dz} // vertigo: soft X sway
    if(airB>.002)hp+=airB*(-.05+Math.sin(n*.008)*.04);
@@ -1435,12 +1431,14 @@ RB=(function(){
   }
   return {mount:mount,resize:resize,act:act,grab:grab,release:release,abort:abort,perch:perch,bump:bump,breakApart:breakApart,rebuild:rebuild,finishRebuild:finishRebuild,update:update,
    get phys(){return phys},get clip(){return curName},get tris(){return renderer.info.render.triangles},get parts(){return parts.length},
-   get headDbg(){return {yaw:dbgHead.yaw,pitch:dbgHead.pitch,roll:dbgHead.roll,applied:hpNow}}};
+   get headDbg(){const by=bones.body?new T3.Euler().setFromQuaternion(bones.body.quaternion,'YXZ').y:0;return {yaw:dbgHead.yaw,pitch:dbgHead.pitch,roll:dbgHead.roll,applied:hpNow,rootY:root.rotation.y,bodyYaw:by,faceYaw:root.rotation.y+by}}}; // faceYaw ~0 = the front is square to the visitor (no side/back view)
  }
  // ---- roaming, scrolling, idle actions ----
  const ACTS=[['wave',11],['thumbs',10],['yes',10],['no',10],['punch',10],['jump',11],['dance',11],['nap',6],['sit',5],['death',3],['think',5],['hide',13]];
  const CHAT_ACTS=[['wave',14],['thumbs',14],['yes',13],['no',11],['punch',9],['jump',12],['dance',12],['think',9],['nap',6]]; // stationary acts done beside the open chat box (no walking)
- const ACT_MS={wave:1950,thumbs:1750,yes:1800,no:1800,punch:1050,jump:820,dance:3000,nap:2600,sit:3000,think:2600};
+ // act lengths = the clip's own duration + a short settle so every gesture plays to its final pose:
+ // Wave 1.83 s, ThumbsUp 1.58 s, Yes/No 1.67 s, Punch 0.83 s, Jump 0.71 s, Dance 3.33 s, Sitting 0.42 s (held for a doze / pause)
+ const ACT_MS={wave:1900,thumbs:1660,yes:1740,no:1740,punch:900,jump:780,dance:3400,nap:2600,sit:3000,think:2600,death:1500};
  const pick=a=>a[Math.floor(Math.random()*a.length)];
  const HOVER_QUIPS=['Hi! Need a hand?','Hey! Tap me any time to chat.','Take your time — I know all about Ravi\'s work.','Psst. I can show you around.'];
  function scanObstacles(){
@@ -1564,14 +1562,18 @@ RB=(function(){
   }
   entFall(n,1,90);
  }
- function beginWalk(to,n,speed){
-  S.roamX0=S.x;S.roamDX=to-S.x;S.roamDur=Math.max(60,Math.abs(S.roamDX)/speed*1000);S.roamT0=n;S.roamUntil=n+S.roamDur;S.dir=S.roamDX>0?1:-1;
+ function beginWalk(to,n,speed,run){
+  S.roamX0=S.x;S.roamDX=to-S.x;S.roamDur=Math.max(60,Math.abs(S.roamDX)/speed*1000);S.roamT0=n;S.roamUntil=n+S.roamDur;S.dir=S.roamDX>0?1:-1;S.roamArc=0;
   S.roamEsc=blocked(S.x,S.obs); // already standing over a control (e.g. after a scroll): this walk is allowed to step off it
-  setAct('walk',S.roamDur+220);
+  setAct(run?'run':'walk',S.roamDur+220); // run: the Running clip (0.96 s, loops) at a bouncier pace; walk: the Walking clip (0.96 s, loops)
+ }
+ function beginHop(to,n){ // WalkJump (0.83 s): a forward hop that still covers ground
+  S.roamX0=S.x;S.roamDX=to-S.x;S.roamDur=830;S.roamT0=n;S.roamUntil=n+830;S.dir=S.roamDX>0?1:-1;S.roamEsc=blocked(S.x,S.obs);S.roamArc=clamp(Math.abs(S.roamDX)*.16,9,26);
+  setAct('walkjump',860);
  }
  function startIdleAct(n,quiet){
   const minX=8,maxX=Math.max(8,vw-W-8);
-  if(!quiet&&Math.random()<.5){ // half of the idle beats are a short stroll to somewhere new on the clear stretch of floor nearest to us
+  if(!quiet&&Math.random()<.5){ // half of the idle beats are a move to somewhere new on the clear stretch of floor nearest to us: a stroll, a run, or a forward hop
    S.obs=scanObstacles();
    const seg=freeSeg(S.x,S.obs);
    if(seg){
@@ -1582,13 +1584,16 @@ RB=(function(){
      while(Math.abs(end+step-from)<=dist){const nx=clamp(end+step,lo,hi);if(nx===end)break;end=nx}
      if(Math.abs(end-from)>=minD)break;dir=-dir;
     }
-    if(Math.abs(end-S.x)>=minD){beginWalk(end,n,rnd(66,96)*K);return}
+    if(Math.abs(end-S.x)>=minD){const run=Math.abs(end-S.x)>130*K&&Math.random()<.5;beginWalk(end,n,run?rnd(210,280)*K:rnd(66,96)*K,run);return}
    }
+  }else if(!quiet&&Math.random()<.42){ // otherwise, now and then, a short WalkJump hop forward instead
+   S.obs=scanObstacles();const seg=freeSeg(S.x,S.obs);
+   if(seg){const lo=seg[0],hi=seg[1],dir=Math.random()<.5?-1:1,to=clamp(S.x+dir*(rnd(70,170)*K+26),lo,hi);if(Math.abs(to-S.x)>=24+10*K){beginHop(to,n);return}}
   }
   const list=quiet?CHAT_ACTS:ACTS;
   let a,tries=0;do{a=pick(list)[0];tries++}while((a===S.lastAct||(a==='death'&&(n-S.lastDeath<45000||S.lastAct==='think')))&&tries<30);S.lastAct=a;
   if(a==='hide'){if(quiet)return;startHide(n);return}
-  if(a==='death'){setAct('death',2600);return}
+  if(a==='death'){setAct('death',ACT_MS.death);return} // Death clip 0.96 s face-down, then the parts scatter and rebuild
   setAct(a,ACT_MS[a]);
  }
  // hides behind the screen edge on the side it is nearest to, then jumps in from the opposite side and waves hello
@@ -1629,17 +1634,17 @@ RB=(function(){
  function steer(n,dt){
   const minX=8,maxX=Math.max(8,vw-W-8);
   if(S.mode!=='live')return;
-  if(S.act!=='hide'&&S.act!=='entrance'){S.lift=0;if(S.x<minX)S.x=minX;else if(S.x>maxX)S.x=maxX} // never left off-screen or hanging in mid-air outside a hide or the perched load-in
+  if(S.act!=='hide'&&S.act!=='entrance'&&S.act!=='walkjump'){S.lift=0;if(S.x<minX)S.x=minX;else if(S.x>maxX)S.x=maxX} // never left off-screen or hanging in mid-air outside a hide, a hop or the perched load-in
   if(S.chat||S.low){
    if(S.chat&&S.dockX!=null&&vw>820&&!S.paused){const tx=clamp(S.dockX,minX,maxX);S.x+=(tx-S.x)*Math.min(1,dt*5);if(Math.abs(tx-S.x)<.6)S.x=tx}
    place();return
   }
   if(S.paused){place();return}
   if(n>S.obsAt){S.obsAt=n+700;S.obs=scanObstacles()}
-  if(S.act==='walk'){
+  if(S.act==='walk'||S.act==='run'||S.act==='walkjump'){ // walk & run slide along the floor; walkjump also arcs off it
    if(S.roamDur>0&&n<=S.roamUntil){
     const p=clamp((n-S.roamT0)/S.roamDur,0,1),tx=clamp(S.roamX0+S.roamDX*p,minX,maxX),bl=blocked(tx,S.obs);
-    if(bl&&!S.roamEsc){S.roamUntil=n}else{if(!bl)S.roamEsc=false;S.x=tx} // only an obstacle ahead stops a walk; one that starts on a control keeps going until clear
+    if(bl&&!S.roamEsc){S.roamUntil=n;S.lift=0}else{if(!bl)S.roamEsc=false;S.x=tx;if(S.act==='walkjump')S.lift=-Math.sin(Math.PI*p)*(S.roamArc||0)} // only an obstacle ahead stops a move; one that starts on a control keeps going until clear
    }
    S.face=S.roamDX>=0?1:-1;place();return;
   }
@@ -1694,10 +1699,13 @@ RB=(function(){
   if(S.wake===1&&n>=S.wakeAt){S.wake=0;openChatClick();return}
   if(S.act==='entrance'){entTick(n);return}
   if(S.act==='hide'){hideTick(n);return}
-  if(S.act==='walk'&&n>S.roamUntil){setAct('idle');S.nextActAt=n+rnd(200,700);return}
+  if((S.act==='walk'||S.act==='run'||S.act==='walkjump')&&n>S.roamUntil){setAct('idle');S.nextActAt=n+rnd(200,700);return}
+  // Death is ended by the stage itself: when the 0.96 s face-plant is over it scatters the parts (mode 'broken',
+  // act 'dismantled'). Only if that never happens (no WebGL stage to drive it) does the act time out here.
+  if(S.act==='death'&&S.actUntil&&n>S.actUntil+900){setAct('idle');S.nextActAt=n+400;return}
   if(S.act==='nap'&&S.actUntil&&n>S.actUntil){setAct('standing',420);S.nextActAt=n+700;return} // a doze on its own: wake up, carry on
   if(S.act==='sit'&&S.actUntil&&n>S.actUntil){S.actUntil=0;setAct('standing',520);S.nextActAt=n+600;return}
-  if(S.act!=='idle'&&S.act!=='walk'&&S.act!=='entrance'&&S.act!=='sit'&&S.act!=='nap'&&S.act!=='hide'&&S.actUntil&&n>S.actUntil){setAct(S.paused?'sit':'idle');S.nextActAt=n+(S.chat?rnd(700,1500):rnd(250,850));return}
+  if(S.act!=='idle'&&S.act!=='walk'&&S.act!=='run'&&S.act!=='walkjump'&&S.act!=='entrance'&&S.act!=='sit'&&S.act!=='nap'&&S.act!=='hide'&&S.act!=='death'&&S.actUntil&&n>S.actUntil){setAct(S.paused?'sit':'idle');S.nextActAt=n+(S.chat?rnd(700,1500):rnd(250,850));return} // (death, like walk/run/walkjump/entrance/sit/nap/hide, has its own ending: it must not be cut to idle before the stage scatters the parts)
   // with the chat open on desktop the bot stays docked beside the box: it keeps doing stationary acts there, never walks
   const chatDock=!!(S.chat&&S.dockX!=null);
   if(S.act==='idle'&&!S.paused&&!S.low&&n>S.nextActAt&&!bubble.classList.contains('on')&&(!AGENT.classList.contains('on')||chatDock))startIdleAct(n,chatDock);
@@ -1707,7 +1715,7 @@ RB=(function(){
   // resting the cursor on the bot for a moment gets a wave (or a thumbs up) and a line; at most once every ~24 s
   if(calm&&S.px>=0&&n-S.ptrT>950&&n>S.nextHoverT&&!bubble.classList.contains('on')&&S.px>=S.x-4&&S.px<=S.x+W+4&&S.py>=innerHeight-S.ch-10){
    S.nextHoverT=n+24000;S.nextActAt=n+2600;S.roamUntil=0;S.lookHold=0;S.aimT=-1;
-   const i=S.quip++,wave=i%3!==2;setAct(wave?'wave':'thumbs',1750);
+   const i=S.quip++,wave=i%3!==2;setAct(wave?'wave':'thumbs',wave?1900:1660);
    say(HOVER_QUIPS[i%HOVER_QUIPS.length],{auto:true,ms:4800});
   }
   // Head moves are occasional and VERTICAL ONLY: every few seconds the bot takes one small, slow upward glance — toward
@@ -1721,16 +1729,18 @@ RB=(function(){
    S.lookHold=n+rnd(1100,1700);S.nextLookAt=S.lookHold+rnd(3600,7200);
   }
   const glance=calm&&n<S.lookHold;
-  let ly=0,yaw=0;
-  if(S.act==='walk'||(S.act==='hide'&&S.hide&&(S.hide.phase==='toEdge'||S.hide.phase==='out'))||(S.act==='entrance'&&S.ent&&S.ent.phase==='walk'))yaw=S.face*1.08; // the body turns toward where it walks; the head still faces forward
-  if(S.act==='point'){ly=-.55;yaw=.35}
+  let ly=0;
+  // The robot ALWAYS faces the visitor. Walking, running, hopping, hiding, the entrance walk and pointing to Contact all
+  // move or gesture sideways along the floor while the body keeps looking straight out of the screen: it never turns
+  // toward its travel direction, so the visitor never sees its side or back.
+  if(S.act==='point')ly=-.55;
   else if(glance)ly=S.lookTY;
   else if(S.act==='think'&&live)ly=-.4;
   else if(S.act==='entrance'&&S.ent&&S.ent.phase==='dizzy')ly=-.15;
   const leanTo=S.act==='lean'?1:0;S.lean+=(leanTo-S.lean)*Math.min(1,dt*(leanTo?13:5.5)); // startled lean-back on tap; 0 otherwise
   const k=Math.min(1,dt*(glance?4.2:3.4));
   S.headX+=(0-S.headX)*k;S.headY+=(clamp(ly,-1,0)-S.headY)*k; // horizontal state is pinned to 0; vertical is clamped to "level or up"
-  S.yawT=S.chat?0:clamp(yaw,-1.45,1.45); // the body only angles toward where it walks (or points); the pointer never spins it
+  S.yawT=0; // body turn is pinned to 0 for every act: no walking turn, no point turn, no pointer spin - the front is all the visitor ever sees
   S.pitchT=S.chat?0:(S.act==='think'?-.04:Math.min(0,S.headY)*.05); // the body only ever tips slightly back with an upward glance, never forward/down
   if(S.mode==='drag')S.rollT=clamp(-(S.drag?S.drag.vx:0)*.00038,-.26,.26)+Math.sin(n*.006)*.025;
   else if(S.mode==='fall')S.rollT=clamp(-S.vx*.00026,-.3,.3);
@@ -1814,9 +1824,9 @@ RB=(function(){
  }
 
  // ---- chat hooks ----
- function onChatOpen(){S.chat=1;S.wake=0;S.hide=null;if(S.ent){cancelEnt();if(S.act==='entrance'){S.act='idle';if(stage)stage.act('idle')}}S.lift=0;S.x=clamp(S.x,8,Math.max(8,vw-W-8));document.body.classList.add('rb-chat');hideBubble();S.low=false;el.classList.remove('rb-low');S.roamUntil=0;S.scrollUntil=0;S.lookHold=0;S.nextActAt=T()+1600;if(reduceNow)return;setAct('happy',900);S.dockX=vw>820?Math.max(8,vw-460-W-14):null}
+ function onChatOpen(){S.chat=1;S.wake=0;S.hide=null;if(S.ent){cancelEnt();if(S.act==='entrance'){S.act='idle';if(stage)stage.act('idle')}}S.lift=0;S.x=clamp(S.x,8,Math.max(8,vw-W-8));document.body.classList.add('rb-chat');hideBubble();S.low=false;el.classList.remove('rb-low');S.roamUntil=0;S.scrollUntil=0;S.lookHold=0;S.nextActAt=T()+1600;if(reduceNow)return;setAct('happy',1660);S.dockX=vw>820?Math.max(8,vw-460-W-14):null}
  function onChatClose(){if(!S.chat)return;S.chat=0;document.body.classList.remove('rb-chat');S.dockX=null;S.scrollUntil=0;if(!reduceNow)setAct('wave',1600)}
- function onChatMin(){S.chat=0;document.body.classList.remove('rb-chat');S.dockX=null;if(reduceNow)return;setAct('happy',900);setTimeout(()=>{if(!S.chat&&!AGENT.classList.contains('on'))say("I'll be right here if you need me.",{ms:6000,acts:[{label:'Resume chat',pri:true,act:openAgent}]})},1400)}
+ function onChatMin(){S.chat=0;document.body.classList.remove('rb-chat');S.dockX=null;if(reduceNow)return;setAct('happy',1660);setTimeout(()=>{if(!S.chat&&!AGENT.classList.contains('on'))say("I'll be right here if you need me.",{ms:6000,acts:[{label:'Resume chat',pri:true,act:openAgent}]})},1400)}
  function onThink(){if(reduceNow)return;S.talkUntil=0;setAct('think',30000)}
  function onAnswer(){if(reduceNow)return;S.talkUntil=T()+1800;setAct('happy',2400)}
  function togglePause(v){
@@ -1901,7 +1911,7 @@ RB=(function(){
   const g=window.RD_INTRO;
   if(g&&g.active)g.cbs.push(boot);else boot();
  },0);
- return {onChatOpen,onChatClose,onChatMin,onThink,onAnswer,togglePause,setAct,say,hideBubble,get state(){return S},get el(){return el},get ready(){return !!(stage&&stage.phys!=='none')},get info(){return stage?{phys:stage.phys,clip:stage.clip,parts:stage.parts,tris:stage.tris,head:stage.headDbg}:null}};
+ return {onChatOpen,onChatClose,onChatMin,onThink,onAnswer,togglePause,setAct,say,hideBubble,get actMs(){return ACT_MS},get state(){return S},get el(){return el},get ready(){return !!(stage&&stage.phys!=='none')},get info(){return stage?{phys:stage.phys,clip:stage.clip,parts:stage.parts,tris:stage.tris,head:stage.headDbg}:null}};
 })();
 // ---- Home interactions ----
 const RO=FALLBACK.settings.hero.phrases.slice();let ri=0,ci=0,dl=0;

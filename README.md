@@ -38,10 +38,10 @@ they can chat with about Ravi's services, projects, skills, experience and how t
     reverses the same liquid contraction precisely back into the circular avatar, restores scrolling and returns focus
     to it.
   Resizing the viewport re-flows the expanded photo in place; clicks during an animation are ignored.
-  * **Icon:** the favicon set in `assets/icons/` is the same circular portrait in its emerald ring — a real multi-size
-    `favicon.ico` (16/32/48), `favicon-16x16.png`, `favicon-32x32.png`, `android-chrome-192x192.png`,
-    `android-chrome-512x512.png` and an opaque paper-backed `apple-touch-icon.png` (180×180). `/favicon.ico` is served
-    from `favicon.ico`, and the admin and chat pages use the same links. The page uses an
+  * **Icon:** the favicon set in `assets/icons/` is the plain circular portrait, unchanged in look — no ring or border —
+    as a real multi-size `favicon.ico` (16/32/48), `favicon-16x16.png`, `favicon-32x32.png`,
+    `android-chrome-192x192.png`, `android-chrome-512x512.png` and an opaque paper-backed `apple-touch-icon.png`
+    (180×180). `/favicon.ico` is served from `favicon.ico`, and the admin and chat pages use the same links. The page uses an
   editorial portfolio format: a hero with an eyebrow pill, a mono kicker line, a giant two-line heading (solid first line,
   outlined second line, with Kookie perched on the surname), a short intro, capability chips, primary/secondary buttons
   and a small strip of real, data-derived counts (projects, skill areas, internships, research papers — never invented
@@ -68,7 +68,8 @@ they can chat with about Ravi's services, projects, skills, experience and how t
   render (900×756, made from the same rig with the same level, forward-facing head) stands in until they are ready,
   when scripts/WebGL are unavailable, or under `prefers-reduced-motion`.
   On desktop the robot itself is 100 px tall (a 93×111 px button box over a 167×140 px canvas rendered at 3×);
-  on phones it is slightly bigger (112×150 px box, 225×189 px canvas) for a comfortable touch target. On a first visit
+  on phones (≤820 px wide) it is half that scale — a 56×75 px box over a 112.5×94.5 px canvas — so it stays a small
+  companion on the smaller screen. On a first visit
   the robot is **held back completely** — invisible and inert, with no entrance, no stage and no action running — until
   the automatic photo intro has finished expanding, pausing and contracting and the drop has fully landed back on the
   avatar; only then does it fade in and start its load-in. (When the intro is skipped — already seen, reduced motion —
@@ -83,19 +84,28 @@ they can chat with about Ravi's services, projects, skills, experience and how t
   there until it is back on its feet. Each routine ends in its own fall to the ground (bounce, break into its parts,
   put itself back together), then jumps,
   waves and greets first-time visitors once per ~20 hours and stays on screen for the whole visit — the very bottom
-  of the page included — roaming the bottom band with all 14 animation clips: idle sway, walk, wave, thumbs up, nod yes, shake
-  no, punch, jump, dance, a short doze, sit and stand back up, think, and an occasional death pratfall. During a
+  of the page included — roaming the bottom band with all 14 animation clips, each timed to its own length plus a short
+  settle so every gesture plays through to its final pose: **Idle** (3.33 s gentle bob and weight shift), **Standing**
+  (0.42 s quick settle), **Walking** (0.96 s loop for a stroll), **Running** (0.96 s bouncier loop for longer trips),
+  **Jump** (0.71 s crouch, leap, land), **WalkJump** (0.83 s forward hop that still covers ground), **Wave** (1.83 s
+  arm gesture with body sway and a small X nod), **ThumbsUp** (1.58 s hand gesture with a cheerful X nod), **Yes**
+  (1.67 s nod on X), **No** (1.67 s side-to-side body sway with the head still facing front), **Punch** (0.83 s torso
+  twist and punch), **Dance** (3.33 s bounce and arm groove with a gentle X-only groove nod on the beat), **Sitting**
+  (0.42 s pose, held for a doze or while roaming is paused) and **Death** (0.96 s pratfall: it pitches forward and
+  collapses face-down, then scatters and rebuilds a beat later — kept brief, since lying prone points its back at the
+  visitor). During a
   doze it sits with a soft breathing tilt of the head (never dropping it onto its chest) while a little floating "Zzz"
   drifts up above it. Every so often it plays hide-and-seek with the screen
   edge: it walks to whichever side it is nearest to at that moment, waves goodbye, slips behind that edge, then
   jumps back in from the opposite side, waves hello and carries on. Scrolling never makes it run off or drop an
   action in progress: it keeps doing its thing (section tips simply wait for scrolling to settle), while the
-  pointer still interacts with it as below. Its head rotates around the **X axis only** — a small, slow upward
+  pointer still interacts with it as below. The robot **always faces the visitor**: walking, running, hopping, hiding,
+  the entrance walk to the "n" and pointing to Contact all move or gesture along the floor while the body stays square
+  to the screen, so its side or back is never shown. Its head rotates around the **X axis only** — a small, slow upward
   glance toward a cursor resting above it (or just up) every few seconds, held for a moment, then level again. Every
   clip-driven neck/head rotation is wiped each frame and the neck stays at rest, so the head never turns left or
   right, never tilts sideways and never looks down at the floor; the body only tips very slightly back with an upward
-  glance (the body still turns toward where it walks or points, as before). A moving cursor is never chased and the
-  pointer never spins the body. "No" is a quick side-to-side sway of
+  glance. A moving cursor is never chased and the pointer never spins the body. "No" is a quick side-to-side sway of
   the body with the head still facing front, and "Yes" is a short nod on the X axis.
   It steps around the buttons and links in its band and steps off any
   control that scrolls under it, so it never parks on top of one and its walks are never cancelled. Roaming can be
@@ -118,7 +128,9 @@ they can chat with about Ravi's services, projects, skills, experience and how t
   compression removed so it needs no WebAssembly decoder), `three.r128.min.js` and `GLTFLoader.js` (Three.js
   r128, MIT) and `robot-poster.png` (a render of the same model). Full text: `assets/companion/LICENSE.txt`.
 * **Kookie chat:** the robot is called **Kookie**; the nav, hero and menu buttons say **Ask Kookie** and the
-  panel header reads **Kookie**. Click the robot, or use one of those buttons. The panel has quick topics
+  panel header reads **Kookie** next to the current Kookie render (`assets/companion/robot-poster.png`, the same 3D
+  model as the live robot), which gives a small nod/tilt while an answer is loading. Click the robot, or use one of
+  those buttons. The panel has quick topics
   (about, skills, projects, experience, education, research, contact, availability) with instant answers built
   from the published content, plus a free-text box that uses the RAG endpoint below and falls back to an
   on-page retrieval answer when the API is unreachable. Answers render web and e-mail links as clickable
