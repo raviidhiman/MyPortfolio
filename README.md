@@ -33,7 +33,8 @@ they can chat with about Ravi's services, projects, skills, experience and how t
     viewer, and clicks on the avatar are ignored while it runs.
   * **Manual click** on the avatar: the same liquid expansion from the avatar's exact rectangle into the **same
     top-left quadrant only** — the complete round photo in the first quarter of the screen (never fullscreen; the rest
-    of the page stays visible, with just a soft halo behind the photo) and a caption beneath it. While the viewer is
+    of the page stays visible, with just a soft halo behind the photo) and a caption beneath it in a paper pill with a paper
+    halo, so it stays legible even when page text sits right behind it. While the viewer is
     open the circular portrait mark in the top bar turns into the **close (✕) button in the very same place** (its
     position and ring unchanged; everything else in the bar is hidden and inert), and it turns back into the portrait
     icon as soon as the photo is closed. It stays open until closed (the ✕ mark, click anywhere outside the photo, or
@@ -59,9 +60,14 @@ they can chat with about Ravi's services, projects, skills, experience and how t
   pauses while hovered, while a control has keyboard focus, while scrolled off screen or when the tab is hidden,
   and under `prefers-reduced-motion` it stays put and only moves when a dot or arrow is pressed. The card keeps
   one steady height so cycling never shifts the hero.
-  Numbered sections separated by hairlines, a scroll-progress bar, and a quiet top navigation.
+  Numbered sections separated by hairlines, a scroll-progress bar, and a quiet top navigation. The two soft background
+  glows are `no-repeat` (painted once from the top of the canvas), so they no longer tile every viewport height and
+  never leave a tonal seam across the footer or mid-page on tall pages (the old seam showed at the bottom of the
+  mobile home page, cutting through the footer links).
 * **Accessibility:** skip link, visible focus rings, 24px+ targets (section dots 24px, notebook controls 28-32px, buttons 40-48px), a single `h1` per
-  page (section pages use the page title), focus trap + focus return for the menu drawer and the chat dialog,
+  page (section pages use the page title, followed by a screen-reader-only `h2` so the item headings keep a valid
+  outline), project panels are plain `div[role=tabpanel]` (not `article`), the admin login is wrapped in a `main`
+  landmark, focus trap + focus return for the menu drawer and the chat dialog,
   Escape to close, `aria-current` on the section dots, and full `prefers-reduced-motion` support. No looping
   background animation, gradient text, glow or particle canvas.
 * **Kookie the robot:** a glossy emerald low-poly 3D robot (Quaternius "Robot" model, CC0, recoloured to the
@@ -101,9 +107,12 @@ they can chat with about Ravi's services, projects, skills, experience and how t
   edge: it walks to whichever side it is nearest to at that moment, waves goodbye, slips behind that edge, then
   jumps back in from the opposite side, waves hello and carries on. Scrolling never makes it run off or drop an
   action in progress: it keeps doing its thing (section tips simply wait for scrolling to settle), while the
-  pointer still interacts with it as below. The robot **always faces the visitor**: walking, running, hopping, hiding,
-  the entrance walk to the "n" and pointing to Contact all move or gesture along the floor while the body stays square
-  to the screen, so its side or back is never shown. Its head rotates around the **X axis only** — a small, slow upward
+  pointer still interacts with it as below. The robot **faces the visitor whenever it is still**: standing, all of its
+  actions and gestures (including the slow wave that points to Contact), its thinking, its dozing and its chat are all
+  square to the screen. Only while it is actually travelling — Walking, Running, WalkJump, the hide-and-seek walk to
+  the edge and jump back in, and the entrance walk to the "n" — does it turn to face the way it is going, so the walk
+  cycle always matches its motion instead of sliding sideways, and the moment it stops it turns straight back to the
+  front (the goodbye and hello waves in hide-and-seek are done facing the visitor). Its head rotates around the **X axis only** — a small, slow upward
   glance toward a cursor resting above it (or just up) every few seconds, held for a moment, then level again. Every
   clip-driven neck/head rotation is wiped each frame and the neck stays at rest, so the head never turns left or
   right, never tilts sideways and never looks down at the floor; the body only tips very slightly back with an upward

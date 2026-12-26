@@ -139,7 +139,7 @@ function renderSecs(){
  const secBody=s=>{
   const L=s.layout,its=s.items||[];
   if(!its.length)return '<p class="empty-sec">Nothing here yet.</p>';
-  if(L==='projects')return `<div class="pj" data-pj><div class="pj-tabs" role="tablist" aria-label="${esc(s.title)}">`+its.map((x,n)=>`<button type="button" role="tab" class="pj-tab" id="pj-t-${esc(s.id)}-${n}" aria-controls="pj-p-${esc(s.id)}-${n}" aria-selected="${n===0?'true':'false'}" tabindex="${n===0?'0':'-1'}"><span class="pj-n">${pad(n+1)}</span><span class="pj-name">${esc(x[0])}</span></button>`).join('')+`</div><div class="pj-panels">`+its.map((x,n)=>{const LK=lk(x),d=x[4];return `<article class="pj-panel" role="tabpanel" id="pj-p-${esc(s.id)}-${n}" aria-labelledby="pj-t-${esc(s.id)}-${n}" tabindex="0"${n?' hidden':''}><div class="pj-visual" aria-hidden="true"><div class="pj-vtop"><span class="pj-vd"></span><span class="pj-vd"></span><span class="pj-vd"></span><span class="pj-vname">${esc(x[0])}</span></div><span class="pj-vic">${ico(x[2])}</span><span class="pj-vno">${pad(n+1)}</span><span class="pj-vfoot"><i></i><i></i><i></i></span></div><div class="pj-info"><p class="pj-eyebrow">Selected build / ${pad(n+1)}</p><h3>${esc(x[0])}</h3><p class="pj-body">${esc(x[1])}</p>${d?`<p class="pj-det"><b>Stack &amp; scope</b>${esc(d)}</p>`:''}${LK.length?`<div class="pj-links">`+LK.map(q=>`<a href="${esc(q[1])}" target="_blank" rel="noopener noreferrer"${q[2]?' class="pri"':''}>${q[0]} ${AR}</a>`).join('')+`</div>`:''}</div></article>`}).join('')+`</div></div>`;
+  if(L==='projects')return `<div class="pj" data-pj><div class="pj-tabs" role="tablist" aria-label="${esc(s.title)}">`+its.map((x,n)=>`<button type="button" role="tab" class="pj-tab" id="pj-t-${esc(s.id)}-${n}" aria-controls="pj-p-${esc(s.id)}-${n}" aria-selected="${n===0?'true':'false'}" tabindex="${n===0?'0':'-1'}"><span class="pj-n">${pad(n+1)}</span><span class="pj-name">${esc(x[0])}</span></button>`).join('')+`</div><div class="pj-panels">`+its.map((x,n)=>{const LK=lk(x),d=x[4];return `<div class="pj-panel" role="tabpanel" id="pj-p-${esc(s.id)}-${n}" aria-labelledby="pj-t-${esc(s.id)}-${n}" tabindex="0"${n?' hidden':''}><div class="pj-visual" aria-hidden="true"><div class="pj-vtop"><span class="pj-vd"></span><span class="pj-vd"></span><span class="pj-vd"></span><span class="pj-vname">${esc(x[0])}</span></div><span class="pj-vic">${ico(x[2])}</span><span class="pj-vno">${pad(n+1)}</span><span class="pj-vfoot"><i></i><i></i><i></i></span></div><div class="pj-info"><p class="pj-eyebrow">Selected build / ${pad(n+1)}</p><h3>${esc(x[0])}</h3><p class="pj-body">${esc(x[1])}</p>${d?`<p class="pj-det"><b>Stack &amp; scope</b>${esc(d)}</p>`:''}${LK.length?`<div class="pj-links">`+LK.map(q=>`<a href="${esc(q[1])}" target="_blank" rel="noopener noreferrer"${q[2]?' class="pri"':''}>${q[0]} ${AR}</a>`).join('')+`</div>`:''}</div></div>`}).join('')+`</div></div>`;
   if(L==='skills')return `<div class="list lay-skills">`+its.map((x,n)=>{const parts=String(x[1]||'').split(',').map(t=>t.trim()).filter(Boolean),tags=parts.length>1;return `<div class="row it" style="--i:${n}"><div class="sk-top"><span class="sk-n" aria-hidden="true">${pad(n+1)}</span><span class="sk-ic" aria-hidden="true">${ico(x[2])}</span></div><div class="tx"><h3>${esc(x[0])}</h3></div>${tags?`<div class="sk-tags">`+parts.map(t=>`<span class="sk-tag">${esc(t)}</span>`).join('')+`</div>`:`<p>${esc(x[1])}</p>`}</div>`}).join('')+`</div>`;
   if(L==='education')return `<div class="list lay-education">`+its.map((x,n)=>`<div class="row it" style="--i:${n}"><div class="ed-top"><span class="ed-n" aria-hidden="true">${pad(n+1)}</span><span class="ed-ic" aria-hidden="true">${ico(x[2])}</span></div><div class="tx"><h3>${esc(x[0])}</h3><p>${esc(x[1])}</p></div></div>`).join('')+`</div>`;
   if(L==='contact')return `<div class="list lay-contact">`+its.map((x,n)=>{const U=safeUrl(x[3]),T=U?'a':'div';return `<${T} class="row it${n===0?' pri':''}" style="--i:${n}"${U?` href="${esc(U)}" target="_blank" rel="noopener noreferrer"${U.startsWith('mailto')?' data-copy="'+esc(U.slice(7))+'"':''}`:''}><span class="ic c-ic" aria-hidden="true">${ico(x[2])}</span><span class="c-ar" aria-hidden="true">${AR}</span><h3>${esc(x[0])}</h3><p>${esc(x[1])}</p></${T}>`}).join('')+`</div>`;
@@ -179,7 +179,7 @@ CSS = r"""
 }
 *{box-sizing:border-box}
 html{height:100%;scroll-padding-top:88px;overflow-x:hidden}
-body{margin:0;min-height:100%;background:radial-gradient(920px 540px at 82% -4%,rgba(22,173,112,.13),transparent 62%),radial-gradient(760px 480px at -6% 30%,rgba(195,243,218,.55),transparent 64%),var(--paper);color:var(--ink);font:16px/1.62 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:clip}
+body{margin:0;min-height:100%;background:radial-gradient(920px 540px at 82% -4%,rgba(22,173,112,.13),transparent 62%) no-repeat,radial-gradient(760px 480px at -6% 30%,rgba(195,243,218,.55),transparent 64%) no-repeat,var(--paper);color:var(--ink);font:16px/1.62 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:clip}
 ::selection{background:rgba(18,160,106,.24)}
 ::-webkit-scrollbar{width:10px}::-webkit-scrollbar-track{background:var(--paper)}::-webkit-scrollbar-thumb{background:#b8d3c6;border-radius:8px}::-webkit-scrollbar-thumb:hover{background:#9bc0af}
 h1,h2,h3,h4{font-family:var(--f-disp);font-weight:600;letter-spacing:-.02em;color:var(--ink)}
@@ -755,6 +755,8 @@ body.pg #secs section{padding-top:8px;border-top:0}
 body.logo-open nav{z-index:86;pointer-events:none;background:transparent;border-bottom-color:transparent;backdrop-filter:none}
 body.logo-open nav .brand{visibility:hidden}
 body.logo-open nav .brand .mark{visibility:visible;pointer-events:auto}
+/* while the photo is open the close mark is the only control in the bar: the other nav items fade out instead of sitting there inert */
+body.logo-open nav .links,body.logo-open nav .ag-btn,body.logo-open nav .nav-adm,body.logo-open nav .ham{visibility:hidden;opacity:0}
 .brand .mark:hover{transform:scale(1.08);box-shadow:0 0 0 1.5px var(--red),0 8px 16px -8px rgba(12,42,34,.6)}
 .brand .mark:active{transform:scale(.96)}
 .brand .mark.logo-pop{animation:logoPop .6s var(--ez)}
@@ -780,7 +782,8 @@ body.logo-intro-on .brand .bn{opacity:0}
 .lb-glow{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;will-change:opacity;background:radial-gradient(circle 42vmin at 25% 25%,rgba(246,251,248,.95),rgba(234,243,238,.66) 55%,rgba(234,243,238,0) 100%)}
 .photo-lb .liq{z-index:1;pointer-events:auto}
 .photo-lb.closing .liq{pointer-events:none}
-.lb-cap{position:absolute;z-index:2;left:25%;top:25%;margin:0;transform:translateX(-50%);font:500 11px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .3s ease}
+/* caption sits just under the photo; a paper pill + paper halo keeps it legible over whatever page text happens to be behind the transparent viewer */
+.lb-cap{position:absolute;z-index:2;left:25%;top:25%;margin:0;transform:translateX(-50%);padding:6px 13px 5px;border-radius:999px;background:rgba(246,251,248,.96);border:1px solid rgba(18,160,106,.3);box-shadow:0 10px 24px -16px rgba(12,42,34,.55),0 0 0 5px rgba(234,243,238,.78);font:600 10.5px/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .3s ease}
 .photo-lb.settled .lb-cap{opacity:1}
 /* admin link in the top bar */
 .nav-adm{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:10px;font-size:14px;font-weight:500;color:var(--ink2);text-decoration:none;white-space:nowrap;transition:background-color .18s var(--ez),color .18s var(--ez)}
@@ -1455,7 +1458,7 @@ RB=(function(){
    if(airB>.002)hp+=airB*(-.05+Math.sin(n*.008)*.04);
    hp=clamp(hp,-.2,.02); // hard cap: never more than ~1 degree below level
    if(bones.head){if(bones.headQ)bones.head.quaternion.copy(bones.headQ);bones.head.rotateOnWorldAxis(AX,hp)}
-   root.rotation.y+=(S.yawT-root.rotation.y)*Math.min(1,dt*8);
+   root.rotation.y+=(S.yawT-root.rotation.y)*Math.min(1,dt*(S.yawT?15:10)); // brisk turn into a walk, smooth turn back to the front when it stops
    root.rotation.z+=(S.rollT-root.rotation.z)*Math.min(1,dt*10);
    lookG.rotation.x+=((S.pitchT-S.lean*.34)-lookG.rotation.x)*Math.min(1,dt*(S.lean>.02?11:6));
    lookG.rotation.z+=((airB>0?Math.sin(n*.0052)*.085*airB:0)-lookG.rotation.z)*Math.min(1,dt*9); // gentle pendulum sway while airborne
@@ -1768,9 +1771,16 @@ RB=(function(){
   }
   const glance=calm&&n<S.lookHold;
   let ly=0;
-  // The robot ALWAYS faces the visitor. Walking, running, hopping, hiding, the entrance walk and pointing to Contact all
-  // move or gesture sideways along the floor while the body keeps looking straight out of the screen: it never turns
-  // toward its travel direction, so the visitor never sees its side or back.
+  // Facing: standing, acting, talking, thinking, pointing, waving and being carried all keep the robot square to the
+  // visitor. ONLY while it is actually travelling (Walking, Running, WalkJump, the hide-and-seek walks / jump-in, and the
+  // entrance walk to the "n") does the body turn to face the way it is going, so the walk cycle always matches its motion
+  // and it never slides or moonwalks sideways; as soon as the move ends it turns straight back to the front.
+  let ty=0; // travel yaw: 0 = facing the visitor, +PI/2 = heading right, -PI/2 = heading left
+  if(S.mode==='live'){
+   if(S.act==='walk'||S.act==='run'||S.act==='walkjump')ty=(S.dir>0?1:-1)*Math.PI/2;
+   else if(S.act==='entrance'&&S.ent&&S.ent.phase==='walk')ty=((S.ent.x1-S.ent.x0)>=0?1:-1)*Math.PI/2;
+   else if(S.act==='hide'&&S.hide){const h=S.hide;if(h.phase==='toEdge'||h.phase==='out')ty=(h.side>0?1:-1)*Math.PI/2;else if(h.phase==='in')ty=((-h.side)>0?1:-1)*Math.PI/2} // bye / hello waves face the visitor
+  }
   if(S.act==='point')ly=-.55;
   else if(glance)ly=S.lookTY;
   else if(S.act==='think'&&live)ly=-.4;
@@ -1778,7 +1788,7 @@ RB=(function(){
   const leanTo=S.act==='lean'?1:0;S.lean+=(leanTo-S.lean)*Math.min(1,dt*(leanTo?13:5.5)); // startled lean-back on tap; 0 otherwise
   const k=Math.min(1,dt*(glance?4.2:3.4));
   S.headX+=(0-S.headX)*k;S.headY+=(clamp(ly,-1,0)-S.headY)*k; // horizontal state is pinned to 0; vertical is clamped to "level or up"
-  S.yawT=0; // body turn is pinned to 0 for every act: no walking turn, no point turn, no pointer spin - the front is all the visitor ever sees
+  S.yawT=ty; // faces the travel direction only while moving; 0 (square to the visitor) for every stationary act and no pointer spin
   S.pitchT=S.chat?0:(S.act==='think'?-.04:Math.min(0,S.headY)*.05); // the body only ever tips slightly back with an upward glance, never forward/down
   if(S.mode==='drag')S.rollT=clamp(-(S.drag?S.drag.vx:0)*.00038,-.26,.26)+Math.sin(n*.006)*.025;
   else if(S.mode==='fall')S.rollT=clamp(-S.vx*.00026,-.3,.3);
@@ -2214,7 +2224,8 @@ LOGO_JS = r"""
 BOOTSTRAP = r"""
 $('#yr').textContent=new Date().getFullYear();
 $('#bWork').onclick=()=>{const t=document.getElementById('projects')?'projects':(S[0]&&S[0].id);t?go(t):scrollTo({top:innerHeight,behavior:reduce?'auto':'smooth'})};
-function pageHeading(){const t=$('#pgTitle');if(!t||!PAGE)return;const s=S.find(x=>x.id===PAGE);t.textContent=PAGE==='connect'?'Connect':(s?s.title:'Page not found')}
+function pageHeading(){const t=$('#pgTitle');if(!t||!PAGE)return;const s=S.find(x=>x.id===PAGE);t.textContent=PAGE==='connect'?'Connect':(s?s.title:'Page not found'); // subpage h1 is the page title; a screen-reader-only h2 keeps the item headings (h3) in a valid outline because the section header is hidden on subpages
+ const st=PAGE==='connect'?'Ways to connect':(s?s.title+' details':'');let sub=document.getElementById('pgSub');if(!st){if(sub)sub.remove();return}if(!sub){sub=document.createElement('h2');sub.id='pgSub';sub.className='sr-only';t.insertAdjacentElement('afterend',sub)}sub.textContent=st}
 applyContent(FALLBACK);
 pageHeading();
 fetch('/api/public/content',{headers:{accept:'application/json'}}).then(r=>r.ok?r.json():Promise.reject()).then(c=>{if(c&&Array.isArray(c.sections)&&c.sections.length){applyContent(c);pageHeading()}}).catch(()=>{});

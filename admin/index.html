@@ -140,7 +140,7 @@ function login(msg){stopPoll();
   catch(e){note(box,e.message);verify.disabled=false;code.select()}};
  send.onclick=ask;resend.onclick=ask;verify.onclick=check;code.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}});code.addEventListener('input',()=>{code.value=code.value.replace(/\D/g,'')});
  const back=h('a',{class:'goback',href:'/','aria-label':'Back to site',title:'Back to site'});back.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
- $app.replaceChildren(back,h('div',{class:'login'},h('h1',null,'Admin Login'),msg?h('div',{class:'msg err'},msg):null,send,step2,box))}
+ $app.replaceChildren(h('main',{id:'main'},back,h('div',{class:'login'},h('h1',null,'Admin Login'),msg?h('div',{class:'msg err'},msg):null,send,step2,box)))}
 
 /* ---------- shell ---------- */
 let tab='content',DATA=[],SETS=null,curSec=null,selMsg=null,pollT=null;
