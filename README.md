@@ -134,7 +134,9 @@ they can chat with about Ravi's services, projects, skills, experience and how t
   dragging it away during that lean turns the tap into a normal pick-up).
   While the chat is open on desktop the robot stays docked beside the chat box and keeps performing stationary
   actions there — waves, thumbs up, nods, shakes, punches, jumps, a dance, a think and a short doze — without
-  walking around or wandering off; on phones the chat sheet covers it as before.
+  walking around or wandering off; on phones the chat sheet covers it as before. Its speech bubble is re-clamped to
+  the viewport on every movement, so when the robot walks, roams or docks while a line is showing, the bubble stays
+  fully on-screen (at least 10 px from either side) instead of sliding off and being clipped at the right or left edge.
 * **Robot assets and licences:** `assets/companion/robot.glb` (Quaternius Animated Robot pack, CC0 1.0, mesh
   compression removed so it needs no WebAssembly decoder), `three.r128.min.js` and `GLTFLoader.js` (Three.js
   r128, MIT) and `robot-poster.png` (a render of the same model). Full text: `assets/companion/LICENSE.txt`.
