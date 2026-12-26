@@ -66,8 +66,9 @@ they can chat with about Ravi's services, projects, skills, experience and how t
   mobile home page, cutting through the footer links).
 * **Accessibility:** skip link, visible focus rings, 24px+ targets (section dots 24px, notebook controls 28-32px, buttons 40-48px), a single `h1` per
   page (section pages use the page title, followed by a screen-reader-only `h2` so the item headings keep a valid
-  outline), project panels are plain `div[role=tabpanel]` (not `article`), the admin login is wrapped in a `main`
-  landmark, focus trap + focus return for the menu drawer and the chat dialog,
+  outline), project panels are plain `div[role=tabpanel]` (not `article`), the admin login, the visitor chat page and
+  the server-rendered 404 page (now a full `lang="en"` document with a 44px "Back to the portfolio" button) each have a
+  `main` landmark, focus trap + focus return for the menu drawer and the chat dialog,
   Escape to close, `aria-current` on the section dots, and full `prefers-reduced-motion` support. No looping
   background animation, gradient text, glow or particle canvas.
 * **Kookie the robot:** a glossy emerald low-poly 3D robot (Quaternius "Robot" model, CC0, recoloured to the

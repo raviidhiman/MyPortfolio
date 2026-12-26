@@ -32,12 +32,12 @@ textarea{flex:1;min-height:46px;max-height:140px;resize:none;background:var(--s)
 .send{flex:none;height:46px;padding:0 22px;border-radius:10px;border:1px solid var(--cy);background:var(--cy);color:#f6fbf8;font-weight:600;cursor:pointer;box-shadow:0 14px 24px -18px rgba(13,110,76,.85);transition:background .2s}.send:hover:not(:disabled){background:#0a5439;border-color:#0a5439}.send:disabled{opacity:.5;cursor:not-allowed}
 textarea{border-radius:12px}
 </style></head><body>
-<div class="wrap">
+<main class="wrap">
  <header><a class="back" href="/" aria-label="Back to the portfolio" title="Back to the portfolio"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
   <h1>Chat with Ravi Dhiman<small id="who"></small></h1><span class="st" id="st" hidden></span></header>
  <div id="log" aria-live="polite"><div class="empty" id="empty">Loading…</div></div>
  <form id="f" hidden><textarea id="m" rows="1" maxlength="1000" placeholder="Write a message" aria-label="Message" enterkeyhint="send"></textarea><button class="send" id="b" type="submit">Send</button></form>
-</div>
+</main>
 <script>
 const $=s=>document.querySelector(s),token=location.pathname.split('/').filter(Boolean)[1]||'',log=$('#log');let last=0,open=false,busy=false,timer=null,dead=false;
 const t=d=>new Date(d).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
