@@ -743,7 +743,18 @@ body.pg #secs section{padding-top:8px;border-top:0}
 .brand .bn{text-decoration:none;color:inherit}
 .brand .mark{position:relative;display:block;width:32px;height:32px;padding:0;border:0;border-radius:50%;overflow:hidden;cursor:zoom-in;flex:none;background:#dfeee6;
   box-shadow:0 0 0 1.5px rgba(18,160,106,.6),0 6px 14px -8px rgba(12,42,34,.55);transition:transform .22s var(--ez),box-shadow .22s var(--ez),opacity .25s ease}
-.brand .mark img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none;user-select:none}
+.brand .mark img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none;user-select:none;transition:opacity .16s ease}
+/* the same top-bar mark turns into the close (X) button in place while the photo viewer is open */
+.brand .mark .mark-x{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink);opacity:0;transform:scale(.5) rotate(-45deg);transition:opacity .18s ease,transform .3s var(--ez),color .18s ease;pointer-events:none}
+.brand .mark .mark-x svg{display:block;width:13px;height:13px}
+.brand .mark.viewing{background:#f6fbf8;cursor:pointer}
+.brand .mark.viewing img{opacity:0}
+.brand .mark.viewing .mark-x{opacity:1;transform:none}
+.brand .mark.viewing:hover .mark-x{color:var(--red)}
+/* viewer open: lift only the mark above the viewer overlay (everything else in the bar stays hidden/ inert) */
+body.logo-open nav{z-index:86;pointer-events:none;background:transparent;border-bottom-color:transparent;backdrop-filter:none}
+body.logo-open nav .brand{visibility:hidden}
+body.logo-open nav .brand .mark{visibility:visible;pointer-events:auto}
 .brand .mark:hover{transform:scale(1.08);box-shadow:0 0 0 1.5px var(--red),0 8px 16px -8px rgba(12,42,34,.6)}
 .brand .mark:active{transform:scale(.96)}
 .brand .mark.logo-pop{animation:logoPop .6s var(--ez)}
@@ -771,10 +782,6 @@ body.logo-intro-on .brand .bn{opacity:0}
 .photo-lb.closing .liq{pointer-events:none}
 .lb-cap{position:absolute;z-index:2;left:25%;top:25%;margin:0;transform:translateX(-50%);font:500 11px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .3s ease}
 .photo-lb.settled .lb-cap{opacity:1}
-.lb-x{position:absolute;z-index:2;left:50%;top:16px;width:44px;height:44px;display:grid;place-items:center;border:1px solid rgba(18,160,106,.45);border-radius:50%;background:rgba(246,251,248,.9);color:var(--ink);font-size:15px;line-height:1;cursor:pointer;opacity:0;box-shadow:0 4px 14px -6px rgba(12,42,34,.35);transition:background-color .18s,border-color .18s,opacity .4s ease}
-.photo-lb.on .lb-x{opacity:1}
-.photo-lb.closing .lb-x{opacity:0;pointer-events:none}
-.lb-x:hover{background:#fff;border-color:#12a06a}
 /* admin link in the top bar */
 .nav-adm{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:10px;font-size:14px;font-weight:500;color:var(--ink2);text-decoration:none;white-space:nowrap;transition:background-color .18s var(--ez),color .18s var(--ez)}
 .nav-adm:hover{color:var(--ink);background:rgba(12,42,34,.07)}
@@ -793,7 +800,7 @@ MARKUP = r"""
 <div id="prog"></div>
 <nav id="nav" aria-label="Main">
  <div class="brand">
-  <button class="mark" id="logoBtn" type="button" aria-label="View Ravi Dhiman's photo" aria-haspopup="dialog" aria-controls="photoLb" aria-expanded="false"><img src="/assets/ravi-portrait.png" alt="Ravi Dhiman" width="512" height="512" draggable="false"></button>
+  <button class="mark" id="logoBtn" type="button" aria-label="View Ravi Dhiman's photo" aria-haspopup="dialog" aria-controls="photoLb" aria-expanded="false"><img src="/assets/ravi-portrait.png" alt="Ravi Dhiman" width="512" height="512" draggable="false"><span class="mark-x" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></span></button>
   <a class="bn" href="/" aria-label="Ravi Dhiman, home">Ravi Dhiman</a>
  </div>
  <div class="links">
@@ -938,7 +945,6 @@ MARKUP = r"""
 <div class="logo-intro" id="logoIntro" aria-hidden="true"><div class="liq" id="introLiq"><img src="/assets/ravi-portrait.png" alt="" width="512" height="512" draggable="false"></div></div>
 <div class="photo-lb" id="photoLb" role="dialog" aria-modal="true" aria-label="Ravi Dhiman's photo" hidden>
  <div class="lb-glow" aria-hidden="true"></div>
- <button class="lb-x" id="photoLbX" type="button" aria-label="Close photo">&#10005;</button>
  <div class="liq" id="lbLiq"><img src="/assets/ravi-portrait.png" alt="Ravi Dhiman" width="512" height="512" draggable="false"></div>
  <p class="lb-cap" id="photoLbCap">Ravi Dhiman</p>
 </div>
@@ -2029,7 +2035,7 @@ LOGO_JS = r"""
 //    fullscreen, the rest of the page stays visible; it stays open until closed) -> close (X / click outside / Escape) ->
 //    exact reverse liquid contraction -> original circular avatar.
 (function(){
- const btn=document.getElementById('logoBtn'),lb=document.getElementById('photoLb'),lbX=document.getElementById('photoLbX');
+ const btn=document.getElementById('logoBtn'),lb=document.getElementById('photoLb');
  if(!btn)return;
  const BASE=512,EXP=1650,HOLD=2500,CON=1650,LBEXP=1000,LBCON=1000; // ms
  const mq=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):null;
@@ -2123,10 +2129,9 @@ LOGO_JS = r"""
  }
 
  // ---------- manual viewer (top-left quadrant only, never fullscreen) ----------
- function placeChrome(){ // caption under the photo + close button tucked by the photo's top-right, both inside the top-left quadrant
+ function placeChrome(){ // caption under the photo, inside the top-left quadrant (the close X is the top-bar mark itself)
   const tg=viewRect();
   if(cap){const gap=Math.min(14,Math.max(5,(tg.qh-(tg.cy+tg.s/2))*.3));cap.style.left=tg.cx.toFixed(1)+'px';cap.style.top=(tg.cy+tg.s/2+gap).toFixed(1)+'px'}
-  if(lbX){lbX.style.left=Math.max(8,Math.min(tg.cx+tg.s/2,tg.qw)-52).toFixed(1)+'px';lbX.style.top=Math.max(10,tg.cy-tg.s/2-46).toFixed(1)+'px'}
  }
  function paintBg(e){if(lbGlow)lbGlow.style.opacity=Math.min(1,Math.max(0,e*1.6)).toFixed(3)} // soft light halo behind the drop: in by ~60% open, gone as it lands back on the avatar
  function lbFrame(now){
@@ -2147,17 +2152,19 @@ LOGO_JS = r"""
   if(lbState!=='closed'||intro.on||!lb||lb.hidden===false)return;
   lastFocus=document.activeElement;
   btn.setAttribute('aria-expanded','true');
+  btn.setAttribute('aria-label','Close photo');btn.classList.add('viewing');document.body.classList.add('logo-open'); // the top-bar mark becomes the close (X) control in place
   prevOverflow=document.body.style.overflow;document.body.style.overflow='hidden';
   lb.classList.remove('closing','settled');lb.hidden=false;placeChrome();
-  void lb.offsetWidth;lb.classList.add('on'); // close button fades in while the drop expands
+  void lb.offsetWidth;lb.classList.add('on');
   const from=avatarRect(),to=viewRect();
   lbFrom=1;
-  if(calm){lbE=1;paint(lbLiq,from,to,1);paintBg(1);show(lbLiq);lbState='open';lb.dataset.state='open';lb.classList.add('settled');if(lbX)lbX.focus({preventScroll:true});return}
+  if(calm){lbE=1;paint(lbLiq,from,to,1);paintBg(1);show(lbLiq);lbState='open';lb.dataset.state='open';lb.classList.add('settled');focusMark();return}
   lbE=0;paint(lbLiq,from,to,0);paintBg(0);show(lbLiq);
   lbState='opening';lb.dataset.state='opening';lbExp=LBEXP;lbT0=performance.now();
   cancelAnimationFrame(lbRaf);lbRaf=requestAnimationFrame(lbFrame);
-  if(lbX)lbX.focus({preventScroll:true});
+  focusMark();
  }
+ function focusMark(){try{btn.focus({preventScroll:true})}catch(_){}}
  function finishClose(){
   cancelAnimationFrame(lbRaf);
   lbState='closed';lb.dataset.state='closed';lbE=0;
@@ -2165,6 +2172,7 @@ LOGO_JS = r"""
   lb.classList.remove('on','settled','closing');lb.hidden=true;
   document.body.style.overflow=prevOverflow||'';
   btn.setAttribute('aria-expanded','false');
+  btn.setAttribute('aria-label',"View Ravi Dhiman's photo");btn.classList.remove('viewing');document.body.classList.remove('logo-open'); // back to the portrait icon
   try{(lastFocus&&lastFocus.focus?lastFocus:btn).focus({preventScroll:true})}catch(_){try{btn.focus({preventScroll:true})}catch(__){}}
  }
  function closeLb(){
@@ -2179,15 +2187,17 @@ LOGO_JS = r"""
  }
 
  btn.addEventListener('click',function(e){
-  if(intro.on||lbState!=='closed'||!lb.hidden){e.preventDefault();return} // intro running / viewer busy: ignore
+  if(intro.on){e.preventDefault();return} // intro running: ignore
+  e.preventDefault();
+  if(lbState==='open'){closeLb();return} // the mark is the cross while the photo is open: clicking it closes
+  if(lbState!=='closed'||!lb.hidden)return; // opening / settling / closing: rapid clicks are ignored
   openLb();
  });
- if(lbX)lbX.addEventListener('click',function(e){e.stopPropagation();closeLb()});
  lb.addEventListener('click',function(e){if(e.target===lb)closeLb()}); // clicking anywhere outside the photo closes; the photo itself does not
  document.addEventListener('keydown',function(e){
   if(!lb||lb.hidden||lbState==='closed')return;
   if(e.key==='Escape'){e.preventDefault();closeLb()}
-  else if(e.key==='Tab'){e.preventDefault();if(lbX&&lbState!=='closing')lbX.focus({preventScroll:true})}
+  else if(e.key==='Tab'){e.preventDefault();focusMark()} // the only focusable control while open is the avatar/cross mark
  });
  window.addEventListener('resize',function(){
   if(lb&&!lb.hidden&&lbState!=='closed')placeChrome();

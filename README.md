@@ -33,10 +33,12 @@ they can chat with about Ravi's services, projects, skills, experience and how t
     viewer, and clicks on the avatar are ignored while it runs.
   * **Manual click** on the avatar: the same liquid expansion from the avatar's exact rectangle into the **same
     top-left quadrant only** — the complete round photo in the first quarter of the screen (never fullscreen; the rest
-    of the page stays visible, with just a soft halo behind the photo), with a caption beneath it and a close button by
-    its top-right corner. It stays open until closed (✕ button, click anywhere outside the photo, or Escape). Closing
-    reverses the same liquid contraction precisely back into the circular avatar, restores scrolling and returns focus
-    to it.
+    of the page stays visible, with just a soft halo behind the photo) and a caption beneath it. While the viewer is
+    open the circular portrait mark in the top bar turns into the **close (✕) button in the very same place** (its
+    position and ring unchanged; everything else in the bar is hidden and inert), and it turns back into the portrait
+    icon as soon as the photo is closed. It stays open until closed (the ✕ mark, click anywhere outside the photo, or
+    Escape). Closing reverses the same liquid contraction precisely back into the circular avatar, restores scrolling
+    and returns focus to it.
   Resizing the viewport re-flows the expanded photo in place; clicks during an animation are ignored.
   * **Icon:** the favicon set in `assets/icons/` is the plain circular portrait, unchanged in look — no ring or border —
     as a real multi-size `favicon.ico` (16/32/48), `favicon-16x16.png`, `favicon-32x32.png`,
