@@ -1,0 +1,12 @@
+{
+  "name": "portfolio-preview-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node pv-test.mjs",
+    "live": "node pv-live.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.66.0"
+  }
+}

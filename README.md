@@ -215,16 +215,18 @@ is added or changed once (in `/admin`, or in the central config) and the preview
 
 **Tests / limitations**
 
-* The preview suite (55 checks, desktop + phone) lives with the local Playwright harness (`pw/pv-test.mjs`,
-  `pw/pv-server.mjs`): every preview type, live/blocked/offline sites, repos with/without README, PDFs, galleries with
-  broken images, loading and error states, keyboard/fullscreen behaviour, CSP and console cleanliness.
+* `tests/preview/` holds the Node + Playwright suite (see its README): `npm test` runs ~55 checks against the built
+  `index.html` with a local stand-in for the API (desktop + phone); `npm run live` runs the production smoke test.
+  Together they cover every preview type, live/blocked/offline sites, repos with/without README (including the
+  rate-limited API fallback path), PDFs, galleries with broken images, loading and error states, keyboard/fullscreen
+  behaviour, CSP and console cleanliness.
 * Sites that send `X-Frame-Options: DENY/SAMEORIGIN` or a restrictive `frame-ancestors`, or block cross-origin
   requests, cannot be embedded by any browser — the modal shows the fallback card and the *Open in new tab* button.
 * README images come from the repo's raw content over the public API; privately hosted images inside an otherwise
   public README will not load.
 * PDFs hosted somewhere that refuses framing (GitHub's raw file host sends `X-Frame-Options: deny`) cannot render
   inline in any browser: they go straight to the PDF fallback card with **Download PDF** / **Open in new tab**. A
-  GitHub `blob/main/…​.pdf` document link is rewritten to its raw file URL so the download button fetches the actual PDF.
+  GitHub `blob/main/...pdf` document link is rewritten to its raw file URL so the download button fetches the actual PDF.
 
 ## Run locally
 
@@ -282,6 +284,7 @@ server and are never sent to the browser.
     E2E_URL=http://127.0.0.1:3100 E2E_LOG=/tmp/server.log python3 tests/e2e/e2e.py     # browser tests (admin UI + public)
     python3 tests/e2e/features.py                                 # project buttons + assistant questions (needs tools/dev.sh running)
     python3 tests/baseline/baseline.py index.html                # regression checks of the public page (offline fallback path)
+    cd tests/preview && npm install && npm test                  # project preview showcase, local (npm run live for production)
 
 Some older scripts in `tests/e2e/` (`cockpit.py`, `physics.py`, `pages_drive.py`) and `tests/baseline/autotour.py`
 target the removed 3D Drive Mode and are kept only as historical references. The only 3D the current site loads is
@@ -297,7 +300,7 @@ the companion robot: `assets/companion/three.r128.min.js`, `GLTFLoader.js` and `
 | `original/` | Pristine prototype (never edit) |
 | `tools/` | `build_public_v2.py` (builds the current `index.html` from the pre-rebuild revision), `project_preview.js` / `project_preview.css` (preview window), `projects.json` (showcase config), `patch_index.py`, `dev.sh` |
 | `assets/projects/` | Project preview screenshots used on cards, fallbacks and briefs |
-| `tests/` | Baseline regression, end-to-end scripts and screenshots |
+| `tests/` | Baseline regression, end-to-end scripts and screenshots, `tests/preview/` (project showcase suite) |
 | `docs/` | Phase 0 report, content reconciliation, baseline report |
 
 ## Deploy (GitHub + Render)

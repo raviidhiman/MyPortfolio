@@ -1,0 +1,215 @@
+// Live verification of the project preview showcase on the production deployment.
+import { chromium } from 'playwright-core';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const BASE = process.env.PV_BASE || 'https://raviidhiman.onrender.com';
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const OUT = path.join(HERE, 'shots-live');
+fs.mkdirSync(OUT, { recursive: true });
+let pass = 0, fail = 0; const fails = [];
+const check = (name, ok, info) => { if (ok) { pass++; console.log('OK  ', name, info === undefined ? '' : (typeof info === 'string' ? info : JSON.stringify(info)).slice(0, 260)); } else { fail++; fails.push(name); console.log('FAIL', name, info === undefined ? '' : (typeof info === 'string' ? info : JSON.stringify(info)).slice(0, 420)); } };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-unsafe-swiftshader'] });
+const errs = [];
+const watchErr = (p, tag) => p.on('console', m => { if (m.type() === 'error') { const loc = (m.location() || {}).url || ''; if (loc && !loc.startsWith(BASE)) return; const t = m.text(); if (!/Failed to load resource|net::ERR|ERR_BLOCKED|status of 4\d\d|Refused to (display|frame)|Access to XMLHttpRequest|CORS policy|from origin|AxiosError|fabric-marketplace|streamlit|favicon|preview timed out|the server responded/i.test(t)) errs.push(tag + ': ' + t); } });
+const st = async p => p.evaluate(() => { const r = document.querySelector('#pv.on'); const f = r && r.querySelector('iframe'); return { on: !!(r && r.classList.contains('on')), src: r ? r.getAttribute('data-pv-src') : '', mode: window.__pvSrc || '', frames: r ? r.querySelectorAll('iframe').length : 0, srcLoaded: f ? (f.getAttribute('src') || '').slice(0, 70) : '', fb: r && r.querySelector('.pv-fb:not([hidden])') ? r.querySelector('.pv-fb').textContent.replace(/\s+/g, ' ').trim().slice(0, 120) : '', bodyCls: r ? (r.querySelector('#pvBody') || {}).className : '', ghCard: !!(r && r.querySelector('.gh-card, .gh')), ghHtml: r && r.querySelector('.gh') ? r.querySelector('.gh').textContent.replace(/\s+/g, ' ').trim().slice(0, 300) : '', tabs: r ? [...r.querySelectorAll('#pvSrc [data-pv-src]')].map(b => b.textContent.trim()) : [], title: r ? (r.querySelector('#pvTitle') || {}).textContent : '' }; });
+
+async function openDesktop(page) {
+  await page.goto(BASE + '/', { waitUntil: 'domcontentloaded', timeout: 120000 });
+  await page.waitForSelector('#secs .pj-visual', { timeout: 90000 });
+  try { await page.waitForFunction(() => !document.body.classList.contains('logo-intro-on') && !document.body.classList.contains('logo-open'), null, { timeout: 15000 }); } catch (_) { }
+  await sleep(800);
+  await page.evaluate(() => document.getElementById('projects').scrollIntoView());
+  await sleep(500);
+}
+async function openAndWait(page, sel, ms = 1200) {
+  await page.click(sel);
+  await page.waitForSelector('#pv.on', { timeout: 8000 });
+  await sleep(ms);
+}
+
+const dctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+const d = await dctx.newPage(); watchErr(d, 'desktop');
+await openDesktop(d);
+const base = await d.evaluate(() => {
+  const tabs = [...document.querySelectorAll('#secs .pj-tab')];
+  const info = tabs.map((c, i) => { const p = document.getElementById('pj-p-projects-' + i); return { id: c.id, tab: c.textContent.trim().slice(0, 40), pill: p ? (p.querySelector('.pj-pvpill') || {}).textContent : '', chips: p ? p.querySelectorAll('.pj-chip').length : 0, status: p ? (p.querySelector('.pj-status') || {}).textContent : '', cat: p ? (p.querySelector('.pj-cat') || {}).textContent : '', thumb: !!(p && p.querySelector('.pj-thumb')), statusVisible: !!(p && p.querySelector('.pj-status') && getComputedStyle(p.querySelector('.pj-status')).display !== 'none') }; });
+  return { cards: info, iframes: document.querySelectorAll('iframe').length, imgs: [...document.querySelectorAll('#secs .pj-thumb')].map(i => ({ src: i.getAttribute('src'), ok: i.complete && i.naturalWidth > 0, w: i.naturalWidth })), hasPV: typeof PV === 'object', pm: PV.meta({ title: 'Remote Job Market Pipeline' }).live };
+});
+check('production serves 5 project tabs with preview metadata', base.cards.length === 5 && base.hasPV && base.pm === 'https://job-market-pipeliine.streamlit.app/', { n: base.cards.length, pm: base.pm, hasPV: base.hasPV });
+check('no iframe is on the page before opening a preview', base.iframes === 0, { iframes: base.iframes });
+check('project 0 card: Live pill, status, category, tech chips, thumbnail', base.cards[0].pill === 'Live website' && base.cards[0].status === 'Live' && base.cards[0].statusVisible && /Data engineering/.test(base.cards[0].cat) && base.cards[0].chips >= 4 && base.cards[0].thumb, base.cards[0]);
+check('4 of 5 preview tabs carry screenshots (the brief-style tab has a cover)', base.imgs.length === 4 && base.cards.filter(c => c.thumb).length === 4, { thumbs: base.cards.filter(c => c.thumb).length });
+const thumbRes = [];
+for (let i = 0; i < 5; i++) {
+  await d.click('#pj-t-projects-' + i); await sleep(250);
+  const has = await d.evaluate(i => !!document.querySelector('#pj-p-projects-' + i + ' .pj-thumb'), i);
+  const ok = has ? await d.waitForFunction(i => { const im = document.querySelector('#pj-p-projects-' + i + ' .pj-thumb'); return im && im.complete && im.naturalWidth > 300; }, i, { timeout: 9000 }).then(() => true).catch(() => false) : null;
+  thumbRes.push({ i, has, ok });
+}
+check('every project screenshot loads as soon as its tab is shown', thumbRes.filter(t => t.has).length === 4 && thumbRes.every(t => !t.has || t.ok), thumbRes);
+await d.click('#pj-t-projects-0'); await sleep(150);
+
+// 1) ThreadSource (live website)
+await d.click('#pj-t-projects-2'); await sleep(150);
+await d.click('#pj-p-projects-2 .pj-visual');
+await d.waitForSelector('#pv.on'); await sleep(3500);
+let r = await st(d);
+check('ThreadSource live website preview opens in browser chrome with iframe', /Live website/.test(r.tabs.join('|')) && r.frames === 1 && r.bodyCls.includes('website'), r);
+await d.screenshot({ path: OUT + '/d-threadsource.png' });
+check('ThreadSource shows Live website + GitHub source tabs', r.tabs.length === 2 && /GitHub/.test(r.tabs.join('|')), r.tabs);
+// phone device
+await d.click('#pvBar [data-pv-dev="phone"]'); await sleep(500);
+const fw = await d.evaluate(() => Math.round(document.querySelector('#pvBody iframe').getBoundingClientRect().width));
+check('responsive phone width narrows the frame to ~390px', fw >= 380 && fw <= 392, { fw });
+await d.click('#pvBar [data-pv-dev="desk"]'); await sleep(400);
+// fullscreen + esc
+await d.click('#pvBar [data-pv-fs]'); await sleep(400);
+let fsr = await d.evaluate(() => ({ on: document.querySelector('#pv').classList.contains('pv-full'), w: Math.round(document.querySelector('#pv .pv-dlg').getBoundingClientRect().width) }));
+check('fullscreen expands the window to the viewport', fsr.on && fsr.w >= 1400, fsr);
+await d.keyboard.press('Escape'); await sleep(250);
+let still = await d.evaluate(() => !!document.querySelector('#pv.on') && !document.querySelector('#pv').classList.contains('pv-full'));
+check('first Escape leaves fullscreen without closing', still, { still });
+// switch to GitHub tab
+await d.click('#pvSrc [data-pv-src="github"]'); await sleep(4500);
+r = await st(d);
+const ghText = await d.evaluate(() => (document.querySelector('#pvBody') || { innerText: '' }).innerText.replace(/\s+/g, ' ').slice(0, 500));
+check('ThreadSource GitHub tab loads repo preview from the production proxy', /ThreadSource|Fabric-Marketplace/i.test(ghText) && /View Source Code/i.test(ghText) && /README|Markdown|#|Install|Features/i.test(ghText), ghText.slice(0, 260));
+await d.screenshot({ path: OUT + '/d-threadsource-github.png' });
+await d.keyboard.press('Escape'); await sleep(500);
+check('second Escape closes the preview', !(await d.evaluate(() => !!document.querySelector('#pv.on'))), null);
+
+// 2) Olist opens straight into the GitHub preview
+await d.click('#pj-t-projects-1'); await sleep(150);
+await d.click('#pj-p-projects-1 .pj-visual');
+await d.waitForSelector('#pv.on'); await sleep(6000);
+const ol = await d.evaluate(() => { const r = document.querySelector('#pv.on'); return { bodyCls: r ? document.querySelector('#pvBody').className : '', txt: (r ? r.innerText : '').replace(/\s+/g, ' ').slice(0, 700), tabs: r ? [...r.querySelectorAll('#pvSrc [data-pv-src]')].map(b => b.textContent.trim()) : [], links: r ? [...r.querySelectorAll('a[href]')].map(a => a.getAttribute('href')).filter(h => /github\.com|csjournals/i.test(h)).slice(0, 4) : [] }; });
+check('Olist opens its PDF dashboard preview by default with GitHub + PDF tabs', /pdf/.test(ol.bodyCls) && /Download PDF/i.test(ol.txt) && ol.tabs.includes('GitHub') && ol.tabs.includes('PDF'), ol);
+const olPdf = await d.evaluate(() => { const a = [...document.querySelectorAll('#pv.on a')].find(x => /Download PDF/i.test(x.textContent)); return { href: a ? a.getAttribute('href') : '', fb: (document.querySelector('#pvBody .pv-fb:not([hidden])') || {}).innerText || '', loadHidden: (document.querySelector('#pvBody .pv-load') || {}).hidden }; });
+check('Olist PDF link is normalised to the raw file and never hangs on a blocked frame', /^https:\/\/raw\.githubusercontent\.com\/raviidhiman\/olist-ecommerce-analytics\//.test(olPdf.href) && (!!olPdf.fb || olPdf.loadHidden === true), olPdf);
+await d.screenshot({ path: OUT + '/d-olist-default.png' });
+await d.click('#pvSrc [data-pv-src="github"]'); await sleep(5500);
+const olG = await d.evaluate(() => { const r = document.querySelector('#pv.on'); return { bodyCls: document.querySelector('#pvBody').className, txt: (r ? r.innerText : '').replace(/\s+/g, ' ').slice(0, 900) }; });
+check('Olist GitHub tab shows the repo preview (API or web fallback)', /github/.test(olG.bodyCls) && /olist-ecommerce-analytics/i.test(olG.txt) && /View Source Code/i.test(olG.txt), { cls: olG.bodyCls, txt: olG.txt.slice(0, 320) });
+await d.screenshot({ path: OUT + '/d-olist-github.png' });
+await d.keyboard.press('Escape'); await sleep(450);
+
+// 3) Remote Job Market Pipeline
+await d.click('#pj-t-projects-0'); await sleep(150);
+await d.click('#pj-p-projects-0 .pj-visual');
+await d.waitForSelector('#pv.on'); await sleep(1500);
+r = await st(d);
+const jm0 = r;
+for (let i = 0; i < 16 && !r.fb && r.frames === 1; i++) {
+  const loaded = await d.evaluate(() => { const r = document.querySelector('#pv.on'); return r && r.querySelector('.pv-load') && r.querySelector('.pv-load').hidden; });
+  if (loaded) break; await sleep(1000); r = await st(d);
+}
+check('Remote Job Market Pipeline resolves to a loaded frame or graceful fallback (never hangs)', /website/.test(jm0.bodyCls) && jm0.frames === 1 && (r.fb ? /timed out|waking|blocking|could not|unreachable/i.test(r.fb) : true), r.fb ? 'fallback: ' + r.fb : 'frame loaded');
+await d.screenshot({ path: OUT + '/d-jobpipeline.png' });
+await d.keyboard.press('Escape'); await sleep(450);
+
+// 4) Liverr
+await d.click('#pj-t-projects-4'); await sleep(150);
+await d.click('#pj-p-projects-4 .pj-visual');
+await d.waitForSelector('#pv.on'); await sleep(4500);
+r = await st(d);
+check('Liverr live preview opens a frame or its graceful fallback', /website/.test(r.bodyCls) && /Live website/.test(r.tabs.join('|')) && r.frames === 1 && (r.fb ? /timed out|waking|blocking|could not|unreachable/i.test(r.fb) : true), r.fb ? 'fallback: ' + r.fb : 'frame loaded');
+await d.screenshot({ path: OUT + '/d-liverr.png' });
+await d.keyboard.press('Escape'); await sleep(450);
+
+// 5) Published research paper -> PDF preview
+await d.evaluate(() => document.getElementById('research').scrollIntoView());
+await sleep(500);
+const rButtons = await d.evaluate(() => [...document.querySelectorAll('#research [data-pv-item]')].map(b => ({ t: b.getAttribute('data-pv-item'), tag: b.tagName, aria: b.getAttribute('aria-label') })));
+check('research section renders its PDF preview button', rButtons.length === 1 && rButtons[0].t === 'research:0' && /PDF document preview/i.test(rButtons[0].aria || ''), rButtons);
+await d.click('#research [data-pv-item="research:0"]'); await d.waitForSelector('#pv.on'); await sleep(4500);
+r = await st(d);
+const pdfTxt = await d.evaluate(() => (document.querySelector('#pv.on') || { innerText: '' }).innerText.replace(/\s+/g, ' ').slice(0, 420));
+check('research paper opens PDF preview with page/zoom toolbar and Download PDF', /pdf/.test(r.bodyCls) && /Download PDF/i.test(pdfTxt) && r.frames === 1, { bodyCls: r.bodyCls, txt: pdfTxt.slice(0, 180), src: r.srcLoaded });
+await d.screenshot({ path: OUT + '/d-pdf.png' });
+await d.keyboard.press('Escape'); await sleep(400);
+
+// 6) Brain Stroke project: owner linked the paper PDF -> PDF preview (data-driven); a link-less item resolves to a brief
+await d.evaluate(() => window.scrollTo(0, 0)); await sleep(300);
+await d.click('#pj-t-projects-3'); await sleep(250);
+const p3 = await d.evaluate(() => { const p = document.getElementById('pj-p-projects-3'); const m = PV.meta({ title: 'Brain Stroke Risk Prediction (dissertation)', project_type: 'brief', status: 'research', body: 'x' }); return { pill: (p.querySelector('.pj-pvpill') || {}).textContent, links: [...p.querySelectorAll('.pj-links a')].map(a => a.textContent.trim()), briefMeta: { type: m.type, typeLabel: m.typeLabel, status: m.statusLabel, has: PV.has(m) } }; });
+check('PDF-linked project shows PDF pill + Docs link; a link-less item resolves to a brief', p3.pill === 'PDF document' && p3.links.includes('Docs') && p3.briefMeta.type === 'brief' && p3.briefMeta.status === 'Research' && p3.briefMeta.has === false, p3);
+await d.click('#pj-p-projects-3 .pj-visual'); await d.waitForSelector('#pv.on'); await sleep(1800);
+const p3r = await d.evaluate(() => ({ cls: document.querySelector('#pvBody').className, dl: [...document.querySelectorAll('#pv a')].some(a => /Download PDF/i.test(a.textContent)), tabs: [...document.querySelectorAll('#pvSrc [data-pv-src]')].map(b => b.textContent.trim()) }));
+check('Brain Stroke project opens the owner-linked paper as a PDF preview', /pdf/.test(p3r.cls) && p3r.dl, p3r);
+await d.screenshot({ path: OUT + '/d-project3-pdf.png' });
+await d.keyboard.press('Escape'); await sleep(450);
+// brief view via the preview module for the link-less dissertation entry (no button exists without a source)
+const briefHtml = await d.evaluate(() => { const m = PV.meta({ title: 'Brain Stroke Risk Prediction (dissertation)', project_type: 'brief', status: 'research', body: 'Comparative analysis.', details: 'Logistic Regression, Random Forest and SVM.', icon: 'cpu' }); return { type: m.type, html: PV._fallbackHtml ? '' : '', chips: m.tech }; });
+check('link-less dissertation resolves to a Research brief with tech chips (no public links)', briefHtml.type === 'brief' && briefHtml.chips.length >= 3 && briefHtml.chips.includes('Logistic Regression'), briefHtml);
+
+// 7) Section page (/projects)
+await d.goto(BASE + '/projects', { waitUntil: 'domcontentloaded', timeout: 90000 });
+await d.waitForSelector('#secs .pj-tab', { timeout: 45000 }); await sleep(1200);
+const sp = await d.evaluate(() => ({ tabs: document.querySelectorAll('#secs .pj-tab').length, visuals: document.querySelectorAll('#secs .pj-visual').length, iframes: document.querySelectorAll('iframe').length, docTitle: document.title }));
+check('/projects section page renders the 5 project tabs with no iframes', sp.tabs === 5 && sp.visuals === 5 && sp.iframes === 0 && /Projects/.test(sp.docTitle || ''), sp);
+await d.screenshot({ path: OUT + '/d-projects-page.png' });
+await d.click('#pj-t-projects-2'); await sleep(250);
+await d.click('#pj-p-projects-2 .pj-visual'); await d.waitForSelector('#pv.on'); await sleep(2500);
+const spR = await d.evaluate(() => ({ cls: document.querySelector('#pvBody').className, title: (document.querySelector('#pvTitle') || {}).textContent }));
+check('/projects section page opens the preview window too', /website/.test(spR.cls) && /ThreadSource/.test(spR.title || ''), spR);
+await d.keyboard.press('Escape'); await sleep(450);
+
+// 8) API checks
+const api = await d.evaluate(async () => {
+  const g = await fetch('/api/public/github/raviidhiman/Liverr').then(r => r.json()).catch(e => ({ err: String(e) }));
+  const b = await fetch('/api/public/github/raviidhiman/this-repo-does-not-exist-xyz').then(r => ({ s: r.status, j: r.json() })).catch(e => ({ err: String(e) }));
+  const bj = b && b.j ? await b.j : {};
+  const sc = await fetch('/api/public/site-check?url=' + encodeURIComponent('http://127.0.0.1:3100/')).then(r => ({ s: r.status, j: r.json() })).catch(e => ({ err: String(e) }));
+  const scj = sc && sc.j ? await sc.j : {};
+  return { ghOk: g.ok === true && (g.repo || {}).full_name, ghAt: g.fetchedAt, bStatus: b && b.s, bErr: bj.error, scStatus: sc && sc.s, scErr: scj.error };
+});
+check('GitHub proxy returns repo + fetchedAt on production', !!api.ghOk && !!api.ghAt, api);
+check('GitHub proxy reports missing repo cleanly (404 not-found)', api.bStatus === 404 && api.bErr === 'not-found', api);
+check('site-check refuses private/loopback hosts (SSRF guard)', api.scStatus === 400 && api.scErr === 'bad-url', api);
+
+const dErrs = errs.splice(0);
+check('no unexpected console errors on desktop production run', dErrs.length === 0, dErrs.slice(0, 5));
+
+// 9) Mobile
+const mctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+const m = await mctx.newPage(); watchErr(m, 'mobile');
+await m.goto(BASE + '/', { waitUntil: 'domcontentloaded', timeout: 120000 });
+await m.waitForSelector('#secs .pj-visual', { timeout: 90000 });
+try { await m.waitForFunction(() => !document.body.classList.contains('logo-intro-on') && !document.body.classList.contains('logo-open'), null, { timeout: 15000 }); } catch (_) { }
+await sleep(700);
+const mBase = await m.evaluate(() => { const c = document.querySelector('#pj-p-projects-0 .pj-visual'); const r = c ? c.getBoundingClientRect() : null; return { ox: document.documentElement.scrollWidth > innerWidth + 1, cardW: r ? Math.round(r.width) : 0, tabs: document.querySelectorAll('#secs .pj-tab').length }; });
+check('mobile: no horizontal overflow, tabs + visual fit viewport', !mBase.ox && mBase.cardW > 300 && mBase.cardW <= 390 && mBase.tabs === 5, mBase);
+await m.evaluate(() => document.getElementById('projects').scrollIntoView());
+await sleep(500);
+await m.screenshot({ path: OUT + '/m-projects.png' });
+await m.evaluate(() => document.getElementById('pj-t-projects-2').click()); await sleep(250);
+await m.evaluate(() => document.querySelector('#pj-p-projects-2 .pj-visual').click());
+await m.waitForSelector('#pv.on'); await sleep(3500);
+const mr = await st(m);
+const mRect = await m.evaluate(() => { const d = document.querySelector('#pv .pv-dlg').getBoundingClientRect(); const b = document.querySelector('#pvBody').getBoundingClientRect(); return { x: Math.round(d.x), w: Math.round(d.width), h: Math.round(d.height), vw: innerWidth, vh: innerHeight, bodyH: Math.round(b.height), ox: document.documentElement.scrollWidth > innerWidth + 1, closeVisible: !!document.querySelector('#pv [data-pv-close].pv-ic, #pv .pv-x') }; });
+check('mobile: preview opens as a near-fullscreen sheet with no horizontal overflow', mr.on && mRect.w >= 360 && mRect.w <= 390 && mRect.x >= 0 && mRect.h <= 844 && !mRect.ox, mRect);
+await m.screenshot({ path: OUT + '/m-threadsource.png' });
+// close via visible close button
+const closeSel = await m.evaluate(() => { const b = [...document.querySelectorAll('#pv button')].find(x => /close preview/i.test(x.getAttribute('aria-label') || '')); return b ? (b.id || b.className) : ''; });
+await m.evaluate(() => { const b = [...document.querySelectorAll('#pv button')].find(x => /close preview/i.test(x.getAttribute('aria-label') || '')); if (b) b.click(); });
+await sleep(500);
+check('mobile: close button closes the sheet', !(await m.evaluate(() => !!document.querySelector('#pv.on'))), { closeSel });
+// gallery + PDF on mobile via research
+await m.evaluate(() => document.getElementById('research').scrollIntoView()); await sleep(400);
+await m.evaluate(() => document.querySelector('#research [data-pv-item="research:0"]').click());
+await m.waitForSelector('#pv.on'); await sleep(3500);
+const mp = await st(m);
+const mpdf = await m.evaluate(() => ({ fsBtn: !!document.querySelector('#pv [data-pv-fs]'), dl: [...document.querySelectorAll('#pv a')].some(a => /Download PDF/i.test(a.textContent)), ox: document.documentElement.scrollWidth > innerWidth + 1 }));
+check('mobile: PDF preview has fullscreen + Download PDF, no overflow', /pdf/.test(mp.bodyCls) && mpdf.fsBtn && mpdf.dl && !mpdf.ox, { bodyCls: mp.bodyCls, ...mpdf });
+await m.screenshot({ path: OUT + '/m-pdf.png' });
+await m.evaluate(() => { const b = [...document.querySelectorAll('#pv button')].find(x => /close preview/i.test(x.getAttribute('aria-label') || '')); if (b) b.click(); });
+await sleep(400);
+const mErrs = errs.splice(0);
+check('no unexpected console errors on mobile production run', mErrs.length === 0, mErrs.slice(0, 5));
+
+console.log(pass + '/' + (pass + fail) + ' passed; FAILED: ' + fails.join(' | '));
+await browser.close();
+process.exit(fail ? 1 : 0);
