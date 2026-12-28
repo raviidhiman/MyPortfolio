@@ -194,7 +194,9 @@ is added or changed once (in `/admin`, or in the central config) and the preview
 * GitHub data is fetched on demand (never on page load), cached in memory on the server (10 min fresh, 30 min stale
   fallback on error) and in `sessionStorage` for 30 min; each card shows when it was last updated. No polling.
 * Set `GITHUB_TOKEN` on the server to raise GitHub's 60 req/h anonymous limit to 5,000 req/h; the token never reaches
-  the browser. 404 / 410 / 429 are reported to the UI as readable states.
+  the browser. 404 / 410 / 429 are reported to the UI as readable states. If the API is rate-limited or unreachable,
+  the proxy falls back to the public repo page and the raw README (`raw.githubusercontent.com`, no API quota), so the
+  preview keeps working even without a token.
 * `site-check` only probes public hosts (private/loopback IPs are refused) and reads `X-Frame-Options` and CSP
   `frame-ancestors`. Some sites still refuse framing for other reasons; those land on the timeout fallback.
 * Security: iframes are `sandbox="allow-scripts allow-same-origin allow-forms allow-popups"` with `referrerpolicy`,

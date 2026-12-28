@@ -131,14 +131,49 @@ function createApp({ pool, mail, llm = rag.makeLlm() }) {
     const hdr = { 'user-agent': 'RaviDhimanPortfolio/1.0 (+https://raviidhiman.onrender.com)', accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28' };
     if (ENV.GITHUB_TOKEN) hdr.authorization = 'Bearer ' + ENV.GITHUB_TOKEN;   /* optional; raises the rate limit. Never sent to the browser. */
     const get = async (u, accept) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 9000); try { return await fetch(u, { headers: accept ? { ...hdr, accept } : hdr, signal: c.signal }); } finally { clearTimeout(t); } };
+    /* No-token / rate-limited fallback: read the public repo page and raw README (not counted against the API quota). */
+    const fetchText = async (u, accept) => {
+      const c = new AbortController(), t = setTimeout(() => c.abort(), 9000);
+      try {
+        const r = await fetch(u, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; RaviDhimanPortfolioPreview/1.0)', accept: accept || 'text/html' }, signal: c.signal });
+        return { status: r.status, text: r.ok ? (await r.text()).slice(0, 300000) : '' };
+      } catch (e) { return { status: 0, text: '' }; } finally { clearTimeout(t); }
+    };
+    const ghWeb = async () => { try { return await ghWebRead(); } catch (e) { return null; } };
+    const ghWebRead = async () => {
+      const page = await fetchText(`https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`);
+      if (page.status === 404) return { status: 404 };
+      if (page.status !== 200) return null;
+      const h = page.text, m = re => { const x = h.match(re); return x ? x[1] : ''; };
+      const dec = s => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)));
+      let desc = dec(m(/<meta\s+name="description"\s+content="([^"]*)"/i) || m(/<meta\s+property="og:description"\s+content="([^"]*)"/i));
+      desc = desc.replace(/\s*Contribute to [\s\S]*$/i, '').replace(/^GitHub - [^:]+:\s*/, '').trim();
+      const stars = Number(m(/"stargazerCount":(\d+)/) || (m(/id="repo-stars-counter-star"[^>]*title="([\d,]+)"/) || '0').replace(/,/g, '')) || 0;
+      const forks = Number(m(/"forksCount":(\d+)/) || (m(/id="repo-network-counter"[^>]*title="([\d,]+)"/) || '0').replace(/,/g, '')) || 0;
+      const language = dec(m(/itemprop="programmingLanguage">([^<]+)</));
+      const homepage = dec(m(/"website":"(https?:\/\/[^"]+)"/));
+      const avatar = dec(m(/"ownerAvatar":"([^"]+)"/));
+      const branch = m(/"defaultBranch":"([^"]+)"/) || 'HEAD';
+      let readme = null;
+      for (const name of ['README.md', 'readme.md', 'Readme.md', 'README.markdown', '.github/README.md', 'README.rst', 'README.txt']) {
+        const rr = await fetchText(`https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/HEAD/${name}`, 'text/plain');
+        if (rr.status === 200 && rr.text.trim()) { readme = { markdown: rr.text.slice(0, 80000) }; break; }
+      }
+      return { status: 200, body: { ok: true, source: 'web-fallback', repo: { full_name: `${owner}/${repo}`, name: repo, owner, avatar, description: desc, html_url: `https://github.com/${owner}/${repo}`, homepage, language, stars, forks, topics: [], default_branch: branch, license: '', updated_at: null, archived: /"isArchived":true/.test(h) }, readme, fetchedAt: new Date().toISOString() } };
+    };
     let out, status = 200, ttl = GH_TTL;
     try {
       const r = await get(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`);
       if (r.status === 404) { out = { error: 'not-found', message: 'Repository not found, or it is private.' }; status = 404; ttl = 2 * 60e3; }
       else if (r.status === 403 || r.status === 429) {
-        const reset = Number(r.headers.get('x-ratelimit-reset')) * 1000 || now + 5 * 60e3;
-        out = { error: 'rate-limited', message: 'GitHub is rate-limiting requests right now.', retryAt: new Date(reset).toISOString() }; status = 429;
-        ttl = Math.min(Math.max(reset - now, 30e3), 10 * 60e3);
+        const fb = await ghWeb();
+        if (fb && fb.status === 404) { out = { error: 'not-found', message: 'Repository not found, or it is private.' }; status = 404; ttl = 2 * 60e3; }
+        else if (fb && fb.status === 200) { out = fb.body; }
+        else {
+          const reset = Number(r.headers.get('x-ratelimit-reset')) * 1000 || now + 5 * 60e3;
+          out = { error: 'rate-limited', message: 'GitHub is rate-limiting requests right now.', retryAt: new Date(reset).toISOString() }; status = 429;
+          ttl = Math.min(Math.max(reset - now, 30e3), 10 * 60e3);
+        }
       } else if (!r.ok) throw new Error('GitHub responded ' + r.status);
       else {
         const j = await r.json(), login = (j.owner && j.owner.login) || owner, name = j.name || repo;
@@ -151,7 +186,10 @@ function createApp({ pool, mail, llm = rag.makeLlm() }) {
       }
     } catch (e) {
       if (hit && hit.body && hit.status === 200) { res.set('X-Cache', 'STALE'); return send(200, hit.body); }   /* stale-while-error */
-      out = { error: 'unavailable', message: 'GitHub could not be reached right now.' }; status = 502; ttl = 45e3;
+      const fb = await ghWeb();
+      if (fb && fb.status === 200) { out = fb.body; }
+      else if (fb && fb.status === 404) { out = { error: 'not-found', message: 'Repository not found, or it is private.' }; status = 404; ttl = 2 * 60e3; }
+      else { out = { error: 'unavailable', message: 'GitHub could not be reached right now.' }; status = 502; ttl = 45e3; }
     }
     ghCache.set(key, { exp: Date.now() + ttl, status, body: out });
     if (ghCache.size > 300) ghCache.delete(ghCache.keys().next().value);
