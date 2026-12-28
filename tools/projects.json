@@ -1,0 +1,116 @@
+[
+  {
+    "title": "Remote Job Market Pipeline",
+    "key": "remote-job-market-pipeline",
+    "category": "Data engineering",
+    "status": "live",
+    "featured": true,
+    "tech": [
+      "Python",
+      "n8n",
+      "PostgreSQL",
+      "Streamlit",
+      "Groq API",
+      "Docker"
+    ],
+    "live": "https://job-market-pipeliine.streamlit.app/",
+    "repo": "https://github.com/raviidhiman/job-market-pipeline",
+    "preview": "/assets/projects/job-pipeline.png"
+  },
+  {
+    "title": "Olist Brazilian E-commerce Analytics",
+    "key": "olist-brazilian-e-commerce-analytics",
+    "category": "Data analytics",
+    "status": "open-source",
+    "featured": false,
+    "tech": [
+      "PostgreSQL",
+      "Python",
+      "Power BI",
+      "RFM segmentation"
+    ],
+    "repo": "https://github.com/raviidhiman/olist-ecommerce-analytics",
+    "preview": "/assets/projects/olist.png"
+  },
+  {
+    "title": "ThreadSource — B2B Textile Marketplace",
+    "key": "threadsource-b2b-textile-marketplace",
+    "category": "Full-stack marketplace",
+    "status": "live",
+    "featured": true,
+    "tech": [
+      "React",
+      "Vite",
+      "Tailwind CSS",
+      "Node.js",
+      "Express",
+      "MongoDB Atlas",
+      "JWT"
+    ],
+    "live": "https://fabric-marketplace.vercel.app",
+    "repo": "https://github.com/raviidhiman/Fabric-Marketplace",
+    "preview": "/assets/projects/threadsource.jpg"
+  },
+  {
+    "title": "Brain Stroke Risk Prediction",
+    "key": "brain-stroke-risk-prediction",
+    "category": "Machine learning research",
+    "status": "research",
+    "featured": false,
+    "tech": [
+      "Python",
+      "Pandas",
+      "Scikit-learn",
+      "Logistic Regression",
+      "Random Forest",
+      "SVM"
+    ]
+  },
+  {
+    "title": "Liverr — Freelance Marketplace",
+    "key": "liverr-freelance-marketplace",
+    "category": "Full-stack marketplace",
+    "status": "live",
+    "featured": true,
+    "tech": [
+      "React 18",
+      "Vite",
+      "Tailwind CSS",
+      "Node.js",
+      "Express",
+      "MongoDB Atlas",
+      "JWT"
+    ],
+    "live": "https://liverr-mauve.vercel.app",
+    "repo": "https://github.com/raviidhiman/Liverr",
+    "preview": "/assets/projects/liverr.jpg"
+  },
+  {
+    "title": "Published research paper (PDF)",
+    "key": "published-research-paper-pdf",
+    "category": "Journal publication",
+    "status": "publication",
+    "featured": false,
+    "tech": [
+      "IJCSC",
+      "Machine learning",
+      "Stroke risk prediction"
+    ],
+    "doc": "https://csjournals.com/IJCSC/PDF%2017-2/37.%20Ravi.pdf",
+    "pdf": "https://csjournals.com/IJCSC/PDF%2017-2/37.%20Ravi.pdf"
+  },
+  {
+    "title": "Brain Stroke Risk Prediction (dissertation)",
+    "key": "brain-stroke-risk-prediction-dissertation",
+    "category": "Dissertation",
+    "status": "research",
+    "featured": false,
+    "tech": [
+      "Python",
+      "Scikit-learn",
+      "Logistic Regression",
+      "Random Forest",
+      "SVM"
+    ]
+  }
+]

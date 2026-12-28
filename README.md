@@ -9,6 +9,7 @@ they can chat with about Ravi's services, projects, skills, experience and how t
 * **Sections:** add, rename, reorder, hide, delete whole sections (title, optional subtitle, colour, icon, layout).
 * **Content:** add, edit, reorder, hide, delete items inside any section, and move an item to another section.
 * **Project buttons:** each item has optional **Live**, **GitHub** and **Docs** links (Docs is a link to a PDF / Google Doc / Notion page; file upload is not built). A small button appears on the site only for links you fill in; clicking the project box or + only expands it.
+* **Project preview fields:** every item can also carry a preview type (auto / website / GitHub / image gallery / PDF / document / brief), a status pill, a category line, a comma-separated tech list, a gallery of image URLs (one per line), a wide preview screenshot, and a "featured" flag. These drive the cards, tab strip and preview modal described under *Project previews* below.
 * **Site & hero:** browser title, search description, name, role phrases (shown together on the hero line), hero paragraph, button label, and the social/contact icons.
 * **Activity:** audit log of every change and sign-in.
 * Sign-in is by one-time code emailed to `ADMIN_EMAIL` only: the login page shows just **Admin Login** and a **Send code** button (no email field), a Resend button unlocks after 30 seconds, and a small back arrow returns to the site. Changes appear on the public site within about 30 seconds.
@@ -158,6 +159,68 @@ they can chat with about Ravi's services, projects, skills, experience and how t
   system prompt says the same for any question that does reach the model.
 * **Section pages, Connect page** (contact form + WhatsApp), reach-out switch, copy-email toast.
 
+## Project previews (live showcase)
+
+Projects open in a browser-style preview window instead of only linking away. Everything is data-driven: a project
+is added or changed once (in `/admin`, or in the central config) and the preview window adapts by itself.
+
+**Where the data lives**
+
+* **`tools/projects.json`** — the central, hand-editable showcase config, a JSON array keyed by `title` (or an explicit
+  `key`). It is baked into `index.html` at build time as `PROJECT_META` and read by the preview module (`PV.meta`).
+  Each entry may contain: `title`, `key`, `category`, `type` (`website` | `github` | `image` | `pdf` | `doc` | `brief`),
+  `status` (`live` | `beta` | `wip` | `research` | `open-source` | `publication` | `archived` | `case-study`),
+  `live`, `repo`, `doc`, `pdf`, `preview` (card/fallback image), `images` (gallery), `tech`, `featured`.
+* **`/admin` → Content** — the same fields per item (preview type, status, category, technologies, gallery URLs, preview
+  image, featured). Values saved in the database override the baked config for that item, so new projects never need a
+  code change. Links from the item's **Live / GitHub / Docs** fields are used when the config entry has none.
+* Resolution: `PV.meta(x)` merges the DB/API item with the config entry matched by title slug; `PV.fromItem(x)` turns
+  an item row into that shape. With no explicit type the order is `pdf` → `image` (gallery) → `website` (live URL) →
+  `github` (repo URL) → `doc` → `brief`; an explicit type degrades to the next available source when its URL is missing.
+  With no explicit status the pill is inferred (`live`, `publication`, `open-source`, `case-study`).
+
+**Preview types**
+
+| Type | What opens |
+|---|---|
+| Website | Sandboxed iframe inside browser chrome (address bar, reload, responsive desktop / tablet / phone widths, fullscreen, open in new tab). A loading skeleton shows at once; `/api/public/site-check` pre-checks blocking headers, and a 12 s timeout or error swaps in a fallback card with the preview image, **Try again** and **Open in new tab**. |
+| GitHub | Live repo card through the server-side proxy `/api/public/github/:owner/:repo`: name, description, owner, stars, forks, language, topics, sanitized README (headings, lists, code, links, images), **View Source Code** and **Live site** links. Private/missing/rate-limited repos show a clear message with retry. |
+| Images | Gallery with previous/next, thumbnail dots, zoom (1× → 1.5× → 2×, click to pan), fullscreen, lazy loading, per-image error state and an "Open original" link. |
+| PDF | Inline PDF.js-style browser viewer in an iframe with page navigation, zoom presets, fullscreen and **Download PDF**; other document links open as a document card. |
+| Doc / Brief | A tidy document card or a project brief (your description, tech chips, status, and an "Ask Kookie about this project" button) when no public preview exists. |
+
+**Live data, caching, limits**
+
+* GitHub data is fetched on demand (never on page load), cached in memory on the server (10 min fresh, 30 min stale
+  fallback on error) and in `sessionStorage` for 30 min; each card shows when it was last updated. No polling.
+* Set `GITHUB_TOKEN` on the server to raise GitHub's 60 req/h anonymous limit to 5,000 req/h; the token never reaches
+  the browser. 404 / 410 / 429 are reported to the UI as readable states.
+* `site-check` only probes public hosts (private/loopback IPs are refused) and reads `X-Frame-Options` and CSP
+  `frame-ancestors`. Some sites still refuse framing for other reasons; those land on the timeout fallback.
+* Security: iframes are `sandbox="allow-scripts allow-same-origin allow-forms allow-popups"` with `referrerpolicy`,
+  README markdown is sanitized in `PV.mdToHtml` (no raw HTML, scripts, event handlers or `javascript:` URLs), URLs are
+  validated to `http(s):`/`mailto:`/relative, CSP now allows `frame-src https:` and `img-src … https:`.
+* Accessibility: the window is a labelled `role="dialog"` with a focus trap, background `inert`, source tabs, Esc to
+  leave fullscreen then close, focus return to the opener, arrow-key gallery navigation and reduced-motion support.
+
+**Adding a project**
+
+1. `/admin` → Content → add/edit the item; fill title, description, details, **Live** / **GitHub** / **Docs** links, and
+   optionally pick a preview type, status, category, tech, gallery and preview image. Save. (Or add an entry to
+   `tools/projects.json` and rebuild `index.html` with `python tools/build_public_v2.py <pre-rebuild source>`.)
+2. Put preview screenshots in `assets/projects/` and reference them as `/assets/projects/<name>.jpg`.
+3. Nothing in `project_preview.js` / `.css` needs to change unless you want a brand-new preview type.
+
+**Tests / limitations**
+
+* The preview suite (55 checks, desktop + phone) lives with the local Playwright harness (`pw/pv-test.mjs`,
+  `pw/pv-server.mjs`): every preview type, live/blocked/offline sites, repos with/without README, PDFs, galleries with
+  broken images, loading and error states, keyboard/fullscreen behaviour, CSP and console cleanliness.
+* Sites that send `X-Frame-Options: DENY/SAMEORIGIN` or a restrictive `frame-ancestors`, or block cross-origin
+  requests, cannot be embedded by any browser — the modal shows the fallback card and the *Open in new tab* button.
+* README images come from the repo's raw content over the public API; privately hosted images inside an otherwise
+  public README will not load.
+
 ## Run locally
 
     cd server && npm install
@@ -204,7 +267,8 @@ server and are never sent to the browser.
 
 * Admin e-mail is never pre-filled, never hard-coded and never returned by any API; it is set only via `ADMIN_EMAIL` and stored only as a keyed HMAC. OTP codes are HMAC-hashed. Session tokens are SHA-256 hashed. The CSRF token is derived from the session and not stored.
 * Each login revokes every older session and starts a new one. The cookie is a browser-session cookie (`__Host-sid`, HttpOnly, Secure, SameSite=Strict in production), the server expires sessions after 20 min idle / 2 h total, and logout revokes all sessions and reloads the admin page.
-* Admin API responses are `Cache-Control: no-store`; public content no longer exposes internal database ids. Added Permissions-Policy, COOP/CORP, HSTS (production), a 20 KB JSON body limit and stricter rate limits. CSP allows Google Fonts stylesheets/font files only (no third-party scripts).
+* Admin API responses are `Cache-Control: no-store`; public content no longer exposes internal database ids. Added Permissions-Policy, COOP/CORP, HSTS (production), a 20 KB JSON body limit and stricter rate limits. CSP allows Google Fonts stylesheets/font files only (no third-party scripts); for the preview window it additionally allows `frame-src https:` and `img-src … https:`.
+* Project previews load only when opened. The GitHub proxy keeps `GITHUB_TOKEN` server-side and caches responses; `site-check` refuses non-public hosts (SSRF guard). Preview iframes are sandboxed, README markdown is sanitized, and all preview URLs are validated before rendering.
 * Note: anything a browser *receives* is visible in its Network tab by design. The protection is that the browser is never sent secrets (keys, e-mail allow-list, hashes, internal ids) and that admin data requires a valid session.
 
 ## Tests
@@ -226,7 +290,8 @@ the companion robot: `assets/companion/three.r128.min.js`, `GLTFLoader.js` and `
 | `admin/index.html` | Admin panel |
 | `server/` | API (`index.js`), RAG (`rag.js`), schema (`migrations/`), starting content (`seed.json`), API tests |
 | `original/` | Pristine prototype (never edit) |
-| `tools/` | `build_public_v2.py` (builds the current `index.html` from the pre-rebuild revision), `patch_index.py`, `dev.sh` |
+| `tools/` | `build_public_v2.py` (builds the current `index.html` from the pre-rebuild revision), `project_preview.js` / `project_preview.css` (preview window), `projects.json` (showcase config), `patch_index.py`, `dev.sh` |
+| `assets/projects/` | Project preview screenshots used on cards, fallbacks and briefs |
 | `tests/` | Baseline regression, end-to-end scripts and screenshots |
 | `docs/` | Phase 0 report, content reconciliation, baseline report |
 
@@ -245,4 +310,5 @@ the companion robot: `assets/companion/three.r128.min.js`, `GLTFLoader.js` and `
 Migrations run automatically on server start, in filename order, each exactly once.
 `006_service_agent.sql` refreshed the default hero paragraph / button label / site description from the old
 Drive Mode wording, and `007_companion_wording.sql` does the same for the old service-agent wording (custom
-owner-edited copy is left untouched). The search index is rebuilt on every boot.
+owner-edited copy is left untouched). `008_project_preview.sql` adds the per-item preview columns (`project_type`,
+`category`, `status`, `featured`, `tech`, `images`, `preview_image`) used by the showcase. The search index is rebuilt on every boot.

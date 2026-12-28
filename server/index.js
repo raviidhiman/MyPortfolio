@@ -29,6 +29,10 @@ const str = (v, max, name, req = false) => {
 };
 const url = (v, name) => { v = str(v, 500, name); if (v && !/^(https?:\/\/[^\s]+|mailto:[^\s@]+@[^\s@]+)$/i.test(v)) throw bad(name + ' must be an http(s) or mailto link'); return v; };
 const color = v => { v = str(v, 7, 'color'); if (!/^#[0-9a-fA-F]{6}$/.test(v)) throw bad('color must look like #16ad70'); return v; };
+/* project preview metadata: which viewer opens, and the extra sources it can show */
+const PTYPES = ['auto', 'website', 'github', 'image', 'pdf', 'doc', 'brief'];
+const PSTATUS = ['auto', 'live', 'beta', 'wip', 'research', 'open-source', 'publication', 'archived', 'case-study'];
+const media = (v, name) => { v = str(v, 500, name); if (v && !/^(https?:\/\/[^\s]+|\/(?!\/)[^\s]*)$/i.test(v)) throw bad(name + ' must be an http(s) link or a site path'); return v; };
 /* older database copy still says "AI companion"/"Drive Mode": normalise it before it leaves the API */
 const kookieCopy = s => String(s || '').replace(/\s*(Explore the portfolio or take the wheel in Drive Mode\.?|Take the wheel[^.]*\.?|or take the wheel\.?|or ask (?:the|his) service agent[^.]*\.?|Ask (?:my|his|the) service agent[^.]*\.?)/gi, ' ').replace(/ask (?:his|my|the) (?:AI )?companion/gi, 'ask Kookie').replace(/\b(?:his|my|the) (?:AI )?companion\b/gi, 'Kookie').replace(/\s+/g, ' ').trim();
 const icon = v => { v = str(v, 20, 'icon'); if (!/^[a-z]{2,20}$/.test(v)) throw bad('icon is invalid'); return v; };
@@ -53,6 +57,13 @@ const itemIn = (b, partial) => {
   if (has('live_url')) o.live_url = url(b.live_url, 'live link');
   if (has('repo_url')) o.repo_url = url(b.repo_url, 'GitHub link');
   if (has('doc_url')) o.doc_url = url(b.doc_url, 'document link');
+  if (has('project_type')) { const t = str(b.project_type, 20, 'project type') || 'auto'; if (!PTYPES.includes(t)) throw bad('project type is invalid'); o.project_type = t === 'auto' ? '' : t; }
+  if (has('status')) { const t = str(b.status, 20, 'status') || 'auto'; if (!PSTATUS.includes(t)) throw bad('status is invalid'); o.status = t === 'auto' ? '' : t; }
+  if (has('category')) o.category = str(b.category, 60, 'category');
+  if (has('tech')) o.tech = str(b.tech, 400, 'tech');
+  if (has('featured')) o.featured = !!b.featured;
+  if (has('images')) { if (!Array.isArray(b.images) || b.images.length > 12) throw bad('images must be a list of up to 12 links'); o.images = JSON.stringify(b.images.map(x => media(x, 'image link')).filter(Boolean)); }
+  if (has('preview_image')) o.preview_image = media(b.preview_image, 'preview image');
   if (b.published !== undefined) o.published = !!b.published;
   return o;
 };
@@ -80,7 +91,7 @@ function createApp({ pool, mail, llm = rag.makeLlm() }) {
   app.use(express.json({ limit: '20kb' })); app.use(cookieParser());
   app.use((req, res, next) => {
     res.set({ 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'X-Frame-Options': 'DENY', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()', 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Resource-Policy': 'same-origin', ...(PROD ? { 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains' } : {}),
-      'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" });
+      'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' blob: data:; frame-src https:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" });
     next();
   });
   const wrap = f => (req, res, next) => Promise.resolve(f(req, res, next)).catch(next);
@@ -99,12 +110,87 @@ function createApp({ pool, mail, llm = rag.makeLlm() }) {
   app.get('/api/public/content', wrap(async (req, res) => {
     const st = await q('select key,value from settings'), settings = Object.fromEntries(st.rows.map(r => [r.key, r.value]));
     const secs = await q('select id,slug,title,street,color,icon,layout from sections where published order by position,id');
-    const its = await q('select i.section_id,i.title,i.body,i.details,i.icon,i.url,i.live_url,i.repo_url,i.doc_url from items i join sections s on s.id=i.section_id where i.published and s.published order by i.position,i.id');
+    const its = await q('select i.section_id,i.title,i.body,i.details,i.icon,i.url,i.live_url,i.repo_url,i.doc_url,i.project_type,i.category,i.status,i.featured,i.tech,i.images,i.preview_image from items i join sections s on s.id=i.section_id where i.published and s.published order by i.position,i.id');
     const sections = secs.rows.map(({ id, ...s }) => ({ ...s, items: its.rows.filter(i => i.section_id === id).map(({ section_id, ...i }) => i) }));
     const cleanSettings = { ...settings };
     if (cleanSettings.site && cleanSettings.site.description) cleanSettings.site = { ...cleanSettings.site, description: kookieCopy(cleanSettings.site.description) };
     if (cleanSettings.hero && cleanSettings.hero.lead) cleanSettings.hero = { ...cleanSettings.hero, lead: kookieCopy(cleanSettings.hero.lead) };
     res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=300').json({ settings: cleanSettings, sections });
+  }));
+
+  /* ----- project preview helpers (public, cached, no secrets leave the server) ----- */
+  const GH_TTL = 10 * 60e3, SC_TTL = 5 * 60e3, ghCache = new Map(), scCache = new Map();
+  const cleanRepoPart = s => typeof s === 'string' && /^[A-Za-z0-9_.-]{1,100}$/.test(s) && s !== '.' && s !== '..';
+  /* GitHub repository preview: repo metadata + README markdown. Cached in memory; optional GITHUB_TOKEN stays server-side. */
+  app.get('/api/public/github/:owner/:repo', limit('gh', 60, 600e3), wrap(async (req, res) => {
+    const owner = req.params.owner, repo = req.params.repo.replace(/\.git$/i, '');
+    if (!cleanRepoPart(owner) || !cleanRepoPart(repo)) return res.status(400).json({ error: 'bad-repository', message: 'That is not a valid GitHub repository address.' });
+    const key = (owner + '/' + repo).toLowerCase(), now = Date.now(), hit = ghCache.get(key);
+    const send = (status, body, cache) => { res.set('Cache-Control', cache || 'public, max-age=120, stale-while-revalidate=600'); return res.status(status).json(body); };
+    if (hit && hit.exp > now) { res.set('X-Cache', 'HIT'); return send(hit.status, hit.body); }
+    const hdr = { 'user-agent': 'RaviDhimanPortfolio/1.0 (+https://raviidhiman.onrender.com)', accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28' };
+    if (ENV.GITHUB_TOKEN) hdr.authorization = 'Bearer ' + ENV.GITHUB_TOKEN;   /* optional; raises the rate limit. Never sent to the browser. */
+    const get = async (u, accept) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 9000); try { return await fetch(u, { headers: accept ? { ...hdr, accept } : hdr, signal: c.signal }); } finally { clearTimeout(t); } };
+    let out, status = 200, ttl = GH_TTL;
+    try {
+      const r = await get(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`);
+      if (r.status === 404) { out = { error: 'not-found', message: 'Repository not found, or it is private.' }; status = 404; ttl = 2 * 60e3; }
+      else if (r.status === 403 || r.status === 429) {
+        const reset = Number(r.headers.get('x-ratelimit-reset')) * 1000 || now + 5 * 60e3;
+        out = { error: 'rate-limited', message: 'GitHub is rate-limiting requests right now.', retryAt: new Date(reset).toISOString() }; status = 429;
+        ttl = Math.min(Math.max(reset - now, 30e3), 10 * 60e3);
+      } else if (!r.ok) throw new Error('GitHub responded ' + r.status);
+      else {
+        const j = await r.json(), login = (j.owner && j.owner.login) || owner, name = j.name || repo;
+        let readme = null;
+        try {
+          const rr = await get(`https://api.github.com/repos/${encodeURIComponent(login)}/${encodeURIComponent(name)}/readme`, 'application/vnd.github.raw');
+          if (rr.ok) readme = { markdown: (await rr.text()).slice(0, 80000) };   /* sanitised and rendered in the browser */
+        } catch (e) { /* README is optional */ }
+        out = { ok: true, repo: { full_name: j.full_name, name, owner: login, avatar: (j.owner && j.owner.avatar_url) || '', description: j.description || '', html_url: j.html_url, homepage: j.homepage || '', language: j.language || '', stars: j.stargazers_count || 0, forks: j.forks_count || 0, topics: Array.isArray(j.topics) ? j.topics.slice(0, 12) : [], default_branch: j.default_branch || 'main', license: (j.license && j.license.spdx_id) || '', updated_at: j.pushed_at || j.updated_at || null, archived: !!j.archived }, readme, fetchedAt: new Date().toISOString() };
+      }
+    } catch (e) {
+      if (hit && hit.body && hit.status === 200) { res.set('X-Cache', 'STALE'); return send(200, hit.body); }   /* stale-while-error */
+      out = { error: 'unavailable', message: 'GitHub could not be reached right now.' }; status = 502; ttl = 45e3;
+    }
+    ghCache.set(key, { exp: Date.now() + ttl, status, body: out });
+    if (ghCache.size > 300) ghCache.delete(ghCache.keys().next().value);
+    return send(status, out);
+  }));
+  /* Can this link be shown inside an iframe? Blocks local/private hosts, reads X-Frame-Options and CSP frame-ancestors. */
+  const publicHost = h => {
+    h = String(h || '').toLowerCase().replace(/^\[|\]$/g, '');
+    if (!h || h === 'localhost' || /\.(local|internal|localhost|home\.arpa)$/.test(h)) return false;
+    if (h === '::1' || /^f[cd][0-9a-f]{2}:/.test(h) || /^fe80:/.test(h)) return false;
+    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(h)) { const p = h.split('.').map(Number); if (p.some(n => n > 255) || p[0] === 0 || p[0] === 10 || p[0] === 127 || (p[0] === 169 && p[1] === 254) || (p[0] === 192 && p[1] === 168) || (p[0] === 172 && p[1] >= 16 && p[1] <= 31) || (p[0] === 100 && p[1] >= 64 && p[1] <= 127)) return false; }
+    return true;
+  };
+  app.get('/api/public/site-check', limit('sc', 90, 600e3), wrap(async (req, res) => {
+    const raw = typeof req.query.url === 'string' ? req.query.url : ''; let u;
+    try { u = new URL(raw); } catch (e) { return res.status(400).json({ error: 'bad-url', message: 'That is not a valid link.' }); }
+    if (!/^https?:$/.test(u.protocol) || !publicHost(u.hostname)) return res.status(400).json({ error: 'bad-url', message: 'Only public http(s) links can be checked.' });
+    const key = u.href, now = Date.now(), hit = scCache.get(key);
+    if (hit && hit.exp > now) { res.set('X-Cache', 'HIT'); return res.json(hit.body); }
+    const out = { url: u.href, reachable: false, embeddable: 'unknown', reason: 'unreachable', status: 0, contentType: '', redirect: '', checkedAt: new Date().toISOString() };
+    try {
+      const c = new AbortController(), t = setTimeout(() => c.abort(), 7000);
+      let r;
+      try { r = await fetch(u.href, { redirect: 'manual', signal: c.signal, headers: { 'user-agent': 'Mozilla/5.0 (compatible; RaviDhimanPortfolioPreview/1.0)', accept: 'text/html,application/xhtml+xml,application/pdf;q=0.9,*/*;q=0.8' } }); } finally { clearTimeout(t); }
+      const loc = r.headers.get('location');
+      out.status = r.status; out.reachable = r.status >= 200 && r.status < 400;
+      if (out.reachable && r.status >= 300 && loc) { try { const l = new URL(loc, u); out.redirect = l.href; } catch (e) { /* ignore */ } }
+      out.contentType = (r.headers.get('content-type') || '').split(';')[0].toLowerCase();
+      const xfo = (r.headers.get('x-frame-options') || '').toLowerCase();
+      const fa = ((r.headers.get('content-security-policy') || '').match(/frame-ancestors\s+([^;]+)/i) || [])[1] || '';
+      if (/deny|sameorigin/.test(xfo)) { out.embeddable = 'no'; out.reason = 'x-frame-options'; }
+      else if (fa) { const toks = fa.trim().toLowerCase().split(/\s+/); if (toks.includes('none') || (!toks.includes('*') && !toks.includes('https:') && !toks.includes('http:'))) { out.embeddable = 'no'; out.reason = 'csp-frame-ancestors'; } else { out.embeddable = 'yes'; out.reason = 'ok'; } }
+      else if (!out.reachable) out.reason = 'http-' + r.status;
+      else if (/^(application\/pdf|text\/html|application\/xhtml)/.test(out.contentType)) { out.embeddable = 'yes'; out.reason = 'ok'; }
+      else out.reason = 'content-type';
+    } catch (e) { out.reason = (e && e.name === 'AbortError') ? 'timeout' : 'unreachable'; }
+    scCache.set(key, { exp: Date.now() + SC_TTL, body: out });
+    if (scCache.size > 300) scCache.delete(scCache.keys().next().value);
+    res.set('Cache-Control', 'public, max-age=120').json(out);
   }));
 
   /* ----- admin auth: hashed e-mail, hashed OTP, hashed session token, one session at a time ----- */
@@ -301,8 +387,8 @@ function createApp({ pool, mail, llm = rag.makeLlm() }) {
     const o = itemIn(req.body), sid = Number(req.body.section_id);
     if (!(await q('select 1 from sections where id=$1', [sid])).rowCount) throw bad('section not found');
     const pos = (await q('select coalesce(max(position),0)+1 p from items where section_id=$1', [sid])).rows[0].p;
-    const r = await q('insert into items(section_id,title,body,details,icon,url,live_url,repo_url,doc_url,position,published) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) returning *',
-      [sid, o.title, o.body, o.details, o.icon, o.url, o.live_url || '', o.repo_url || '', o.doc_url || '', pos, o.published !== false]);
+    const r = await q('insert into items(section_id,title,body,details,icon,url,live_url,repo_url,doc_url,project_type,category,status,featured,tech,images,preview_image,position,published) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18) returning *',
+      [sid, o.title, o.body, o.details, o.icon, o.url, o.live_url || '', o.repo_url || '', o.doc_url || '', o.project_type || '', o.category || '', o.status || '', !!o.featured, o.tech || '', o.images || '[]', o.preview_image || '', pos, o.published !== false]);
     await audit('item.create', o.title); res.status(201).json(r.rows[0]);
   }));
   A.patch('/items/:id', wrap(async (req, res) => {

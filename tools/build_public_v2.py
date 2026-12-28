@@ -38,6 +38,8 @@ render = render.replace("let PENDING=null;\n", "")
 render = render.replace("function applyContent(c){if(typeof run!=='undefined'&&run){PENDING=c;return}\n", "function applyContent(c){\n")
 render = render.replace(" if(typeof ready!=='undefined'&&ready){try{ren.dispose()}catch(_){}ready=false;FT.length=0}\n", "")
 render = render.replace(" A=S.map((_,i)=>i*2*Math.PI/S.length);renderSecs();", " renderSecs();")
+render = render.replace("items:s.items.map(x=>[x.title,x.body,x.icon,x.url,x.details,x.live_url,x.repo_url,x.doc_url])",
+    "items:s.items.map(x=>[x.title,x.body,x.icon,x.url,x.details,x.live_url,x.repo_url,x.doc_url,{project_type:x.project_type,category:x.category,status:x.status,featured:x.featured,tech:x.tech,images:x.images,preview_image:x.preview_image}])")
 render = render.replace(" $('#bDrive').firstChild.textContent=(H.cta||'Enter game mode to explore')+' ';\n", "")
 render = render.replace(""" $('#dlinks').innerHTML='<div class="dg">Sections</div>'+(PAGE?it('/','home','Home'):'')+S.map(s=>it('/'+s.id,s.ic,s.title)).join('')+it('/connect','mail','Connect / Reach out')+'<div class="dg">Modes</div><button id="dDrive"><i>'+ico('bolt')+'</i><span>Game mode</span></button>'+(PAGE?'':'<button id="dTour"><i>'+ico('auto')+'</i><span>Guided tour</span></button>')+'<div class="dg">Owner</div><button id="bAdmin"><i>'+ico('briefcase')+'</i><span>Admin Login</span></button>';
  const dt=$('#dTour');if(dt)dt.onclick=()=>tour(true);$('#bAdmin').onclick=()=>{location.href='/admin/'}}""",
@@ -139,12 +141,16 @@ function renderSecs(){
  const secBody=s=>{
   const L=s.layout,its=s.items||[];
   if(!its.length)return '<p class="empty-sec">Nothing here yet.</p>';
-  if(L==='projects')return `<div class="pj" data-pj><div class="pj-tabs" role="tablist" aria-label="${esc(s.title)}">`+its.map((x,n)=>`<button type="button" role="tab" class="pj-tab" id="pj-t-${esc(s.id)}-${n}" aria-controls="pj-p-${esc(s.id)}-${n}" aria-selected="${n===0?'true':'false'}" tabindex="${n===0?'0':'-1'}"><span class="pj-n">${pad(n+1)}</span><span class="pj-name">${esc(x[0])}</span></button>`).join('')+`</div><div class="pj-panels">`+its.map((x,n)=>{const LK=lk(x),d=x[4];return `<div class="pj-panel" role="tabpanel" id="pj-p-${esc(s.id)}-${n}" aria-labelledby="pj-t-${esc(s.id)}-${n}" tabindex="0"${n?' hidden':''}><div class="pj-visual" aria-hidden="true"><div class="pj-vtop"><span class="pj-vd"></span><span class="pj-vd"></span><span class="pj-vd"></span><span class="pj-vname">${esc(x[0])}</span></div><span class="pj-vic">${ico(x[2])}</span><span class="pj-vno">${pad(n+1)}</span><span class="pj-vfoot"><i></i><i></i><i></i></span></div><div class="pj-info"><p class="pj-eyebrow">Selected build / ${pad(n+1)}</p><h3>${esc(x[0])}</h3><p class="pj-body">${esc(x[1])}</p>${d?`<p class="pj-det"><b>Stack &amp; scope</b>${esc(d)}</p>`:''}${LK.length?`<div class="pj-links">`+LK.map(q=>`<a href="${esc(q[1])}" target="_blank" rel="noopener noreferrer"${q[2]?' class="pri"':''}>${q[0]} ${AR}</a>`).join('')+`</div>`:''}</div></div>`}).join('')+`</div></div>`;
+  if(L==='projects')return `<div class="pj" data-pj data-sec="${esc(s.id)}"><div class="pj-tabs" role="tablist" aria-label="${esc(s.title)}">`+its.map((x,n)=>`<button type="button" role="tab" class="pj-tab" id="pj-t-${esc(s.id)}-${n}" aria-controls="pj-p-${esc(s.id)}-${n}" aria-selected="${n===0?'true':'false'}" tabindex="${n===0?'0':'-1'}"><span class="pj-n">${pad(n+1)}</span><span class="pj-name">${esc(x[0])}</span></button>`).join('')+`</div><div class="pj-panels">`+its.map((x,n)=>{const P=PV.meta(x),LK=[['Live',P.live,1],['GitHub',P.repo,0],['Docs',P.doc||P.pdf,0]].filter(q=>q[1]),d=x[4],av=PV.has(P),chips=P.tech.map(t=>`<span class="pj-chip">${esc(t)}</span>`).join(''),st=P.statusLabel?`<span class="pj-status s-${esc(P.status)}">${esc(P.statusLabel)}</span>`:'',pv=`<button type="button" class="pri" data-pv-open="${n}" aria-label="${av?esc(P.typeLabel)+' preview':'Project brief'}: ${esc(x[0])}">${PV.icon(P.type)}<span>${av?'Preview':'View brief'}</span></button>`;
+   const vis=`<button type="button" class="pj-visual" data-pv-open="${n}" aria-label="${av?esc(P.typeLabel)+' preview':'Project brief'}: ${esc(x[0])}"><span class="pj-vtop" aria-hidden="true"><i class="pj-vd"></i><i class="pj-vd"></i><i class="pj-vd"></i><span class="pj-vname">${esc(P.category||x[0])}</span></span><span class="pj-stage"><span class="pj-cover"><span class="pj-cicon">${ico(x[2])}</span><span class="pj-cno" aria-hidden="true">${pad(n+1)}</span></span>${P.preview?`<img class="pj-thumb" src="${esc(P.preview)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}<span class="pj-pvpill">${PV.icon(P.type)}<span>${av?esc(P.typeLabel):'Project brief'}</span></span></span><span class="pj-vhint">${av?'Open preview':'Read brief'} ${AR}</span><span class="pj-vfoot" aria-hidden="true"><i></i><i></i><i></i></span></button>`;
+   return `<div class="pj-panel" role="tabpanel" id="pj-p-${esc(s.id)}-${n}" aria-labelledby="pj-t-${esc(s.id)}-${n}" tabindex="0"${n?' hidden':''}>${vis}<div class="pj-info"><p class="pj-eyebrow">${st}<span class="pj-cat">${esc(P.category?P.category+' / ':'')}Build ${pad(n+1)}</span></p><h3>${esc(x[0])}</h3><p class="pj-body">${esc(x[1])}</p>${d?`<p class="pj-det"><b>Stack &amp; scope</b>${esc(d)}</p>`:''}${chips?`<div class="pj-chips">${chips}</div>`:''}<div class="pj-links">${pv}`+LK.map(q=>`<a href="${esc(q[1])}" target="_blank" rel="noopener noreferrer">${q[0]} ${AR}</a>`).join('')+`</div>${av?'':'<p class="pj-note">No public demo, repository or document is linked for this project yet. Open the brief for the stack and scope, or ask Kookie about it.</p>'}</div></div>`}).join('')+`</div></div>`;
+
   if(L==='skills')return `<div class="list lay-skills">`+its.map((x,n)=>{const parts=String(x[1]||'').split(',').map(t=>t.trim()).filter(Boolean),tags=parts.length>1;return `<div class="row it" style="--i:${n}"><div class="sk-top"><span class="sk-n" aria-hidden="true">${pad(n+1)}</span><span class="sk-ic" aria-hidden="true">${ico(x[2])}</span></div><div class="tx"><h3>${esc(x[0])}</h3></div>${tags?`<div class="sk-tags">`+parts.map(t=>`<span class="sk-tag">${esc(t)}</span>`).join('')+`</div>`:`<p>${esc(x[1])}</p>`}</div>`}).join('')+`</div>`;
   if(L==='education')return `<div class="list lay-education">`+its.map((x,n)=>`<div class="row it" style="--i:${n}"><div class="ed-top"><span class="ed-n" aria-hidden="true">${pad(n+1)}</span><span class="ed-ic" aria-hidden="true">${ico(x[2])}</span></div><div class="tx"><h3>${esc(x[0])}</h3><p>${esc(x[1])}</p></div></div>`).join('')+`</div>`;
   if(L==='contact')return `<div class="list lay-contact">`+its.map((x,n)=>{const U=safeUrl(x[3]),T=U?'a':'div';return `<${T} class="row it${n===0?' pri':''}" style="--i:${n}"${U?` href="${esc(U)}" target="_blank" rel="noopener noreferrer"${U.startsWith('mailto')?' data-copy="'+esc(U.slice(7))+'"':''}`:''}><span class="ic c-ic" aria-hidden="true">${ico(x[2])}</span><span class="c-ar" aria-hidden="true">${AR}</span><h3>${esc(x[0])}</h3><p>${esc(x[1])}</p></${T}>`}).join('')+`</div>`;
   if(L==='experience')return `<div class="list lay-experience">`+its.map((x,n)=>{const ac=!!(x[4]||lk(x).length),U=ac?'':safeUrl(x[3]),T=U?'a':'div',raw=String(x[1]||''),parts=raw.split(/\s+[·\u2022]\s+/),co=parts.length>1?parts.shift():'',when=parts.join(' · ');return `<${T} class="row it exp-row${ac?' acc':''}" style="--i:${n}"${ac?' tabindex="0" role="button" aria-expanded="false"':''}${U?` href="${esc(U)}" target="_blank" rel="noopener noreferrer"`:''}><span class="exp-n" aria-hidden="true">${pad(n+1)}</span><div class="tx">${co?`<p class="exp-co">${esc(co)}</p>`:''}<h3>${esc(x[0])}</h3>${when?`<p class="exp-when">${esc(when)}</p>`:''}${!co?`<p>${esc(raw)}</p>`:''}${accMore(x)}</div>${ac?'<span class="pl" aria-hidden="true"></span>':''}</${T}>`}).join('')+`</div>`;
-  return `<div class="list lay-list">`+its.map((x,n)=>{const U=safeUrl(x[3]),T=U?'a':'div',d=x[4];return `<${T} class="row it" style="--i:${n}"${U?` href="${esc(U)}" target="_blank" rel="noopener noreferrer"`:''}><span class="li-n" aria-hidden="true">${pad(n+1)}</span><div class="tx"><h3>${esc(x[0])}</h3><p>${esc(x[1])}</p>${d?`<p class="li-d">${esc(d)}</p>`:''}</div>${U?`<span class="li-ar" aria-hidden="true">${AR}</span>`:''}</${T}>`}).join('')+`</div>`;
+  return `<div class="list lay-list">`+its.map((x,n)=>{const U=safeUrl(x[3]),d=x[4],P=PV.meta(x),av=PV.has(P),pv=(av||P.pdf)?`<button type="button" class="li-pv" data-pv-item="${esc(s.id)}:${n}" aria-label="${av?esc(P.typeLabel)+' preview':'Open document'}: ${esc(x[0])}">${PV.icon(P.type)}<span>${P.type==='pdf'?'Preview PDF':(av?'Preview':'Open')}</span></button>`:'';return `<div class="row it" style="--i:${n}"><span class="li-n" aria-hidden="true">${pad(n+1)}</span><div class="tx">${U?`<h3><a href="${esc(U)}" target="_blank" rel="noopener noreferrer">${esc(x[0])}</a></h3>`:`<h3>${esc(x[0])}</h3>`}<p>${esc(x[1])}</p>${d?`<p class="li-d">${esc(d)}</p>`:''}${P.tech.length?`<div class="pj-chips">${P.tech.map(t=>`<span class="pj-chip">${esc(t)}</span>`).join('')}</div>`:''}</div>${pv||U?`<div class="li-acts">${pv}${U?`<a class="li-pv li-ar" href="${esc(U)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(x[0])} (opens in a new tab)">${AR}</a>`:''}</div>`:''}</div>`}).join('')+`</div>`;
+
  };
  $('#secs').innerHTML=PGS().map(s=>`<section id="${esc(s.id)}" data-a="${esc(s.a)}" style="--c:${esc(s.c)}">${head(s)}${secBody(s)}${s.id==='about'?'<div class="stat-strip" data-strip></div>':''}${s.layout==='contact'?RTG:''}</section>`).join('');
  if(PAGE&&!S.some(s=>s.id===PAGE))$('#secs').innerHTML='<div class="nf"><div class="eb"><span class="ix pg-ix" aria-hidden="true"></span><i class="eb-l" aria-hidden="true"></i><span class="eb-k">Error 404</span></div><h2>Page not found.</h2><p>This page is not available. <a href="/">Back to the portfolio</a></p></div>';
@@ -795,7 +801,6 @@ body.logo-intro-on .brand .bn{opacity:0}
  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
  .more{transition:none}
 }
-
 """
 
 MARKUP = r"""
@@ -2252,6 +2257,7 @@ html = """<!DOCTYPE html>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 __CSS__
+__PREVIEW_CSS__
 </style>
 </head>
 <body>
@@ -2269,6 +2275,7 @@ __AGENT__
 __HOME__
 __BENCH__
 __LOGO__
+__PREVIEW_JS__
 __BOOT__
 </script>
 </body>
@@ -2290,6 +2297,12 @@ html = (html.replace('__CSS__', CSS.strip())
             .replace('__BENCH__', BENCH_JS.strip())
             .replace('__LOGO__', LOGO_JS.strip())
             .replace('__BOOT__', BOOTSTRAP))
+
+PREVIEW_CSS = (root / 'tools' / 'project_preview.css').read_text(encoding='utf-8').strip()
+PREVIEW_JS = (root / 'tools' / 'project_preview.js').read_text(encoding='utf-8').strip()
+PROJECT_META = (root / 'tools' / 'projects.json').read_text(encoding='utf-8').strip().replace('</', '<\\/')
+html = (html.replace('__PREVIEW_CSS__', PREVIEW_CSS)
+            .replace('__PREVIEW_JS__', PREVIEW_JS.replace('/*__PROJECT_META__*/[]', PROJECT_META)))
 
 (root / 'index.html').write_text(html, encoding='utf-8')
 print('wrote index.html', len(html), 'bytes')
