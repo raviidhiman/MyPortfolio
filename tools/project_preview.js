@@ -36,14 +36,16 @@ const PV=(function(){
  function techList(a,b){const out=[];const add=v=>{String(v||'').split(/[,;\n]/).map(t=>t.trim()).filter(Boolean).forEach(t=>{if(t.length<=32&&!out.some(o=>o.toLowerCase()===t.toLowerCase()))out.push(t)})};if(Array.isArray(a))add(a.join(','));else add(a);add(b);return out.slice(0,14)}
  function ghParts(u){const m=String(u||'').match(/^https?:\/\/(?:www\.)?github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)(?:[/?#]|$)/i);if(!m)return null;const name=m[2].replace(/\.git$/i,'');return {owner:m[1],name:name,full:m[1]+'/'+name}}
  function isPdf(u){return /\.pdf(?:$|[?#])/i.test(String(u||''))}
+ /* GitHub's blob page for a PDF is HTML that refuses to be framed; its raw file link is the actual PDF (for download / new tab). */
+ function ghRawPdf(u){const m=String(u||'').match(/^https?:\/\/(?:www\.)?github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\/blob\/(main|master|HEAD)\/(.+\.pdf)$/i);return m?'https://raw.githubusercontent.com/'+m[1]+'/'+m[2]+'/'+m[3]+'/'+m[4]:u}
  function degrade(type,has){const order=['website','github','image','pdf','doc'];for(const t of order){if(has[t])return t}return 'brief'}
  function meta(x,arr){
   if(Array.isArray(x))return fromItem(x);
   x=x||{};const key=keyOf(x.title),cm=KEY_META[key]||{};
-  const live=pick(SU(x.live_url),SU(cm.live)),repo=pick(SU(x.repo_url),SU(cm.repo)),doc=pick(SU(x.doc_url),SU(cm.doc));
+  const live=pick(SU(x.live_url),SU(cm.live)),repo=pick(SU(x.repo_url),SU(cm.repo)),doc=ghRawPdf(pick(SU(x.doc_url),SU(cm.doc)));
   let imgs=Array.isArray(x.images)?x.images.map(M).filter(Boolean):[];if(!imgs.length&&Array.isArray(cm.images))imgs=cm.images.map(M).filter(Boolean);
   imgs=imgs.slice(0,12);
-  const preview=pick(M(x.preview_image),M(cm.preview)),gh=ghParts(repo),pdf=isPdf(doc)?doc:(cm.pdf?SU(cm.pdf):'');
+  const preview=pick(M(x.preview_image),M(cm.preview)),gh=ghParts(repo),pdf=ghRawPdf(isPdf(doc)?doc:(cm.pdf?SU(cm.pdf):''));
   const has={website:!!live,github:!!gh,image:imgs.length>0,pdf:!!pdf,doc:!!doc&&!pdf};
   let type=TYPES.includes(x.project_type)?x.project_type:'';
   if(!type){type=pdf?'pdf':(has.image?'image':(has.website?'website':(has.github?'github':(has.doc?'doc':'brief'))))}
@@ -271,7 +273,11 @@ const PV=(function(){
   }
   state.pdf.start=start;state.pdfLoaded=false;
   if(opts.skipCheck){start();return}
-  siteCheck(url).then(chk=>{if(!live())return;if(chk&&chk.reachable===false&&chk.reason!=='content-type'){fail();return}start()});
+  siteCheck(url).then(chk=>{if(!live())return;
+   // a PDF host that refuses framing (e.g. raw.githubusercontent.com sends X-Frame-Options: deny) goes straight to the fallback card
+   if(chk&&(chk.embeddable==='no'||(chk.reachable===false&&chk.reason!=='content-type'))){fail();return}
+   start()
+  });
  }
  function pdfSet(gen,patch){
   if(!state||!state.pdf||gen!==state.gen)return;Object.assign(state,patch);

@@ -222,6 +222,9 @@ is added or changed once (in `/admin`, or in the central config) and the preview
   requests, cannot be embedded by any browser — the modal shows the fallback card and the *Open in new tab* button.
 * README images come from the repo's raw content over the public API; privately hosted images inside an otherwise
   public README will not load.
+* PDFs hosted somewhere that refuses framing (GitHub's raw file host sends `X-Frame-Options: deny`) cannot render
+  inline in any browser: they go straight to the PDF fallback card with **Download PDF** / **Open in new tab**. A
+  GitHub `blob/main/…​.pdf` document link is rewritten to its raw file URL so the download button fetches the actual PDF.
 
 ## Run locally
 
