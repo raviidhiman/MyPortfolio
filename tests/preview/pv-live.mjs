@@ -117,10 +117,10 @@ await d.waitForSelector('#pv.on'); await sleep(1500);
 r = await st(d);
 const jm0 = r;
 for (let i = 0; i < 16 && !r.fb && r.frames === 1; i++) {
-  const loaded = await d.evaluate(() => { const r = document.querySelector('#pv.on'); return r && r.querySelector('.pv-load') && r.querySelector('.pv-load').hidden; });
+  const loaded = await d.evaluate(() => { const r = document.querySelector('#pv.on'); const l = r && r.querySelector('.pv-loading'); return !!(l && l.hidden); });
   if (loaded) break; await sleep(1000); r = await st(d);
 }
-check('Remote Job Market Pipeline resolves to a loaded frame or graceful fallback (never hangs)', /website/.test(jm0.bodyCls) && jm0.src === 'both' && jm0.pv && jm0.pv.view === 'website' && jm0.pv.panes === 2 && jm0.frames === 1 && (r.fb ? /timed out|waking|blocking|could not|unreachable/i.test(r.fb) : true), r.fb ? 'fallback: ' + r.fb : 'frame loaded');
+check('Remote Job Market Pipeline resolves to a loaded frame or graceful fallback (never hangs)', /pv-both/.test(jm0.bodyCls) && jm0.src === 'both' && jm0.pv && jm0.pv.view === 'website' && jm0.pv.panes === 2 && jm0.frames === 1 && (r.fb ? /timed out|waking|blocking|could not|unreachable/i.test(r.fb) : true), { cls: jm0.bodyCls, src: jm0.src, view: jm0.pv && jm0.pv.view, fb: r.fb || 'frame loaded' });
 await d.screenshot({ path: OUT + '/d-jobpipeline.png' });
 await d.keyboard.press('Escape'); await sleep(450);
 
