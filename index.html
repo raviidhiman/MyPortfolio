@@ -735,7 +735,25 @@ body.pv-open{overflow:hidden}
 .pv-open-new:hover{background:var(--prihov)}
 .pv-open-new svg{width:13px;height:13px}
 .pv-body{position:relative;flex:1;min-height:0;overflow:auto;background:var(--paper);outline:none;overscroll-behavior:contain}
-.pv-body.pv-website,.pv-body.pv-pdf,.pv-body.pv-image{overflow:hidden}
+.pv-body.pv-website,.pv-body.pv-pdf,.pv-body.pv-image,.pv-body.pv-both{overflow:hidden}
+/* live website + screenshots: "Both" mode keeps both panes mounted and rotates which one is visible */
+.pv-panes{position:relative;width:100%;height:100%;min-height:0}
+.pv-pane{position:absolute;inset:0;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.pv-pane[hidden]{display:none}
+.pv-pane>.pv-stage-wrap{flex:1;height:auto;min-height:0}
+.pv-pane .pv-frame{min-height:0}
+.pv-pane>.gal{flex:1;height:auto;min-height:0}
+.pv-rot{display:inline-flex;align-items:center;gap:7px;flex:none;min-height:34px;padding:0 10px 0 2px;border-radius:9px;border:1px solid var(--line);background:var(--card)}
+.pv-rot .pv-rotbtn{width:30px;height:30px}
+.pv-rot .pv-rotbtn svg{width:13px;height:13px}
+.pv-rot.paused .pv-rotlbl{color:var(--mut)}
+.pv-rotmeta{display:flex;flex-direction:column;gap:5px;min-width:88px}
+.pv-rotlbl{font:600 9.5px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);white-space:nowrap}
+.pv-rottrack{display:block;height:3px;border-radius:99px;background:rgba(12,42,34,.12);overflow:hidden}
+.pv-rotfill{display:block;width:100%;height:100%;border-radius:99px;background:var(--red);transform-origin:left center;animation:pvRotFill linear both}
+.pv-rotfill.paused{animation-play-state:paused}
+@keyframes pvRotFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.pv-rotfill{animation:none}.pv-rotfill.paused{transform:scaleX(0)}}
 .pv-foot{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;padding:9px 18px;border-top:1px solid var(--line);background:var(--card);font:500 11.5px/1.45 var(--f-mono);letter-spacing:.01em;color:var(--mut)}
 .pv-foot[hidden]{display:none}
 .pv-foot a{color:var(--red);font-weight:600;text-decoration:none}
@@ -2446,7 +2464,10 @@ const PROJECT_META=[
     ],
     "live": "https://job-market-pipeliine.streamlit.app/",
     "repo": "https://github.com/raviidhiman/job-market-pipeline",
-    "preview": "/assets/projects/job-pipeline.png"
+    "preview": "/assets/projects/job-pipeline.png",
+    "images": [
+      "/assets/projects/job-pipeline.png"
+    ]
   },
   {
     "title": "Olist Brazilian E-commerce Analytics",
@@ -2478,9 +2499,13 @@ const PROJECT_META=[
       "MongoDB Atlas",
       "JWT"
     ],
-    "live": "https://fabric-marketplace.vercel.app",
+    "live": "https://threadsource.onrender.com/",
     "repo": "https://github.com/raviidhiman/Fabric-Marketplace",
-    "preview": "/assets/projects/threadsource.jpg"
+    "preview": "/assets/projects/threadsource.jpg",
+    "images": [
+      "/assets/projects/threadsource.jpg",
+      "/assets/projects/threadsource-marketplace.jpg"
+    ]
   },
   {
     "title": "Brain Stroke Risk Prediction",
@@ -2514,7 +2539,11 @@ const PROJECT_META=[
     ],
     "live": "https://liverr-mauve.vercel.app",
     "repo": "https://github.com/raviidhiman/Liverr",
-    "preview": "/assets/projects/liverr.jpg"
+    "preview": "/assets/projects/liverr.jpg",
+    "images": [
+      "/assets/projects/liverr.jpg",
+      "/assets/projects/liverr-services.jpg"
+    ]
   },
   {
     "title": "Published research paper (PDF)",
@@ -2567,6 +2596,7 @@ const PV=(function(){
   repo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4a2 2 0 0 1 2-2h11v17H7a2 2 0 0 0-2 2z"/><path d="M5 21V4M9 7h6"/></svg>',
   img:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg>',
   play:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',
+  pause:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>',
   chevL:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
   chevR:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'
  };
@@ -2581,6 +2611,9 @@ const PV=(function(){
  function techList(a,b){const out=[];const add=v=>{String(v||'').split(/[,;\n]/).map(t=>t.trim()).filter(Boolean).forEach(t=>{if(t.length<=32&&!out.some(o=>o.toLowerCase()===t.toLowerCase()))out.push(t)})};if(Array.isArray(a))add(a.join(','));else add(a);add(b);return out.slice(0,14)}
  function ghParts(u){const m=String(u||'').match(/^https?:\/\/(?:www\.)?github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)(?:[/?#]|$)/i);if(!m)return null;const name=m[2].replace(/\.git$/i,'');return {owner:m[1],name:name,full:m[1]+'/'+name}}
  function isPdf(u){return /\.pdf(?:$|[?#])/i.test(String(u||''))}
+ /* a screenshot URL must look like an image, not a web page (e.g. the live site URL typed into a gallery / preview-image field) */
+ function isImgUrl(v){v=String(v||'').trim();if(!v)return false;try{const u=new URL(v,'https://x.invalid'),p=u.pathname.replace(/\/+$/,'');if(/\.(?:avif|gif|jpe?g|png|webp|svg|bmp|ico)$/i.test(p))return true;if(/\.(?:x?html?|php|aspx?|jsp|cgi)$/i.test(p))return false;if(/^https?:$/.test(u.protocol))return p!=='';return /^\/(?!\/)/.test(v)&&p!==''}catch(_){return false}}
+ function imgList(a){return (Array.isArray(a)?a:[]).map(M).filter(Boolean).filter(isImgUrl).filter((u,k,arr)=>arr.indexOf(u)===k)}
  /* GitHub's blob page for a PDF is HTML that refuses to be framed; its raw file link is the actual PDF (for download / new tab). */
  function ghRawPdf(u){const m=String(u||'').match(/^https?:\/\/(?:www\.)?github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\/blob\/(main|master|HEAD)\/(.+\.pdf)$/i);return m?'https://raw.githubusercontent.com/'+m[1]+'/'+m[2]+'/'+m[3]+'/'+m[4]:u}
  function degrade(type,has){const order=['website','github','image','pdf','doc'];for(const t of order){if(has[t])return t}return 'brief'}
@@ -2588,12 +2621,15 @@ const PV=(function(){
   if(Array.isArray(x))return fromItem(x);
   x=x||{};const key=keyOf(x.title),cm=KEY_META[key]||{};
   const live=pick(SU(x.live_url),SU(cm.live)),repo=pick(SU(x.repo_url),SU(cm.repo)),doc=ghRawPdf(pick(SU(x.doc_url),SU(cm.doc)));
-  let imgs=Array.isArray(x.images)?x.images.map(M).filter(Boolean):[];if(!imgs.length&&Array.isArray(cm.images))imgs=cm.images.map(M).filter(Boolean);
+  let imgs=imgList(x.images);if(!imgs.length)imgs=imgList(cm.images);
   imgs=imgs.slice(0,12);
-  const preview=pick(M(x.preview_image),M(cm.preview)),gh=ghParts(repo),pdf=ghRawPdf(isPdf(doc)?doc:(cm.pdf?SU(cm.pdf):''));
+  const rawPrev=M(x.preview_image),cfgPrev=M(cm.preview);
+  let preview=pick(isImgUrl(rawPrev)?rawPrev:'',isImgUrl(cfgPrev)?cfgPrev:'');if(!preview&&imgs.length)preview=imgs[0];
+  const gh=ghParts(repo),pdf=ghRawPdf(isPdf(doc)?doc:(cm.pdf?SU(cm.pdf):''));
   const has={website:!!live,github:!!gh,image:imgs.length>0,pdf:!!pdf,doc:!!doc&&!pdf};
   let type=TYPES.includes(x.project_type)?x.project_type:'';
-  if(!type){type=pdf?'pdf':(has.image?'image':(has.website?'website':(has.github?'github':(has.doc?'doc':'brief'))))}
+  // a live website named in the item stays a live website even when gallery screenshots are also configured
+  if(!type){type=pdf?'pdf':(has.website?'website':(has.image?'image':(has.github?'github':(has.doc?'doc':'brief'))))}
   if(type!=='brief'&&!has[type])type=degrade(type,has); // an explicit type with no matching source degrades gracefully to whatever is actually available
   let status=pick(x.status,cm.status);if(!STATUS_LABEL[status])status=live?'live':(pdf?'publication':(gh?'open-source':'case-study'));
   return {key:key,icon:x.icon||'',title:String(x.title||''),type:type,typeLabel:TYPE_LABEL[type]||'Project brief',status:status,statusLabel:STATUS_LABEL[status]||'Project',category:pick(x.category,cm.category),tech:techList(x.tech,cm.tech),live:live,repo:repo,gh:gh,doc:doc,pdf:pdf,images:imgs,preview:preview,featured:x.featured!==undefined?!!x.featured:!!cm.featured,summary:pick(x.body,cm.summary),details:pick(x.details,cm.details)};
@@ -2616,6 +2652,12 @@ const PV=(function(){
  const INERT=['#nav','#main','#rb','#dots','#drawer','#agent'];
  let inertDone=[];
  const GH_MEM={},SC_MEM={};
+ /* live + screenshots "Both" mode: how long each view stays on screen, and the visitor's saved choice (Live / Images / Both) */
+ const ROT={live:14000,image:6000};
+ const PREF_KEY='pv_mode_v1';
+ const REDUCE=(function(){try{return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)}catch(_){return false}})();
+ function loadPref(){try{const v=localStorage.getItem(PREF_KEY);return v==='website'||v==='image'||v==='both'?v:''}catch(_){return ''}}
+ function savePref(v){try{localStorage.setItem(PREF_KEY,v)}catch(_){}}
 
  function api(url,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||12000);return fetch(url,{headers:{accept:'application/json'},signal:c.signal}).then(r=>r.json().catch(()=>null).then(j=>({ok:r.ok,status:r.status,j:j||{}}))).catch(()=>({ok:false,status:0,j:{error:'network'}})).finally(()=>clearTimeout(t))}
 
@@ -2632,22 +2674,27 @@ const PV=(function(){
  }
  function iconFor(P){return (typeof ico==='function')?ico(P.icon||'globe'):MICON.globe}
  function frameSkeleton(msg,extra){return '<div class="pv-stage-wrap" data-dev="'+esc(state.dev)+'"><div class="pv-loading" role="status"><span class="pv-spin" aria-hidden="true"></span><div class="pv-skel" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p>'+esc(msg)+'</p></div><div class="pv-device"><iframe class="pv-frame" title="'+esc(state.P.title)+' — live website preview" tabindex="-1"></iframe></div>'+(extra||'<div class="pv-fb" hidden></div>')+'</div>'}
- function renderWebsite(gen,opts){
-  opts=opts||{};const P=state.P,url=P.live;
-  bodyEl.innerHTML=frameSkeleton('Loading live preview…',fallbackHtml(P,'unreachable'));
-  const wrap=bodyEl.querySelector('.pv-stage-wrap'),loadEl=wrap.querySelector('.pv-loading'),iframe=wrap.querySelector('.pv-frame'),fb=wrap.querySelector('.pv-fb');
+ function renderWebsite(gen,opts,hostEl){
+  opts=opts||{};const P=state.P,url=P.live,host=hostEl||bodyEl;
+  host.innerHTML=frameSkeleton('Loading live preview…',fallbackHtml(P,'unreachable'));
+  const wrap=host.querySelector('.pv-stage-wrap'),loadEl=wrap.querySelector('.pv-loading'),iframe=wrap.querySelector('.pv-frame'),fb=wrap.querySelector('.pv-fb');
   const live=function(){return !!state&&gen===state.gen};
-  function showFb(reason,chk){if(!live())return;clearFrameTimer();try{iframe.removeAttribute('src');iframe.src='about:blank'}catch(_){}loadEl.hidden=true;const f=fallbackHtml(P,reason,chk);fb.outerHTML=f;const now=bodyEl.querySelector('.pv-fb');now.hidden=false;state.fbShown=true;setTimeout(()=>{try{const b=now.querySelector('[data-pv-retry]');if(b&&root.contains(b))b.focus()}catch(_){}},30);}
+  function showFb(reason,chk){if(!live())return;clearFrameTimer();try{iframe.removeAttribute('src');iframe.src='about:blank'}catch(_){}loadEl.hidden=true;const f=fallbackHtml(P,reason,chk);fb.outerHTML=f;const now=wrap.querySelector('.pv-fb');now.hidden=false;state.fbShown=true;setTimeout(()=>{try{const b=now.querySelector('[data-pv-retry]');if(b&&root.contains(b))b.focus()}catch(_){}},30);}
   state.frame={iframe:iframe,gen:gen,showFb:showFb,loadEl:loadEl,wrap:wrap};
   function clearFrameTimer(){if(state&&state.frameTimer){clearTimeout(state.frameTimer);state.frameTimer=0}}
   state.cleanup.push(clearFrameTimer);
+  let bustNow=false;
   function start(){if(!live())return;clearFrameTimer();loadEl.hidden=false;state.frameLoaded=false;
+   const oldFb=wrap.querySelector('.pv-fb');if(oldFb)oldFb.hidden=true;
    state.frameTimer=setTimeout(()=>{if(live()&&!state.frameLoaded)showFb('timeout')},12000);
-   iframe.onload=()=>{if(!live())return;const s=iframe.getAttribute('src');if(!s||s==='about:blank')return;state.frameLoaded=true;clearFrameTimer();loadEl.hidden=true};
+   iframe.onload=()=>{if(!live())return;const s=iframe.getAttribute('src');if(!s||s==='about:blank')return;state.frameLoaded=true;clearFrameTimer();loadEl.hidden=true;
+    // in rotating "Both" mode a freshly loaded live site gets its full turn on screen
+    if(state.src==='both'&&state.view==='website'&&typeof state.rotRestart==='function')state.rotRestart();};
    iframe.onerror=()=>{if(live())showFb('unreachable')};
-   // first let the page paint its skeleton, then attach the real address
-   requestAnimationFrame(()=>requestAnimationFrame(()=>{if(live()&&state.frame)iframe.src=url}));
-   state.frameReload=start;
+   // first let the page paint its skeleton, then attach the real address (a manual reload adds a cache-buster so the newest content shows)
+   const bust=bustNow;bustNow=false;
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{if(live()&&state.frame)iframe.src=url+(bust?((url.indexOf('?')>=0?'&':'?')+'pv='+Date.now()):'')}));
+   state.frameReload=function(bust){bustNow=!!bust;start()};
   }
   if(opts.skipCheck){start();return}
   siteCheck(url).then(chk=>{if(!live())return;
@@ -2765,11 +2812,11 @@ const PV=(function(){
  }
 
  /* ---------- ImageGalleryPreview: gallery, zoom, fullscreen ---------- */
- function renderGallery(gen){
-  const P=state.P,imgs=P.images;if(!imgs.length){renderBrief();return}
+ function renderGallery(gen,hostEl){
+  const P=state.P,imgs=P.images,host=hostEl||bodyEl;if(!imgs.length){if(host===bodyEl)renderBrief();return}
   state.idx=Math.min(Math.max(state.idx||0,0),imgs.length-1);state.zoom=1;
-  bodyEl.innerHTML='<div class="gal'+(imgs.length<2?' single':'')+'"><div class="gal-stage" tabindex="0" role="group" aria-label="'+esc(P.title)+' image gallery. Use the left and right arrow keys to change image, plus and minus to zoom."><div class="gal-load" aria-hidden="true"><span class="pv-spin"></span></div><img class="gal-img" alt="" draggable="false" decoding="async">'+(imgs.length>1?'<button type="button" class="gal-nav gal-prev" data-gal-nav="-1" aria-label="Previous image" title="Previous image">'+MICON.chevL+'</button><button type="button" class="gal-nav gal-next" data-gal-nav="1" aria-label="Next image" title="Next image">'+MICON.chevR+'</button>':'')+'<span class="gal-count" aria-live="polite"></span><div class="gal-err" hidden><p>This image could not be loaded.</p><a class="pv-btn" data-gal-orig href="#" target="_blank" rel="noopener noreferrer">Open original '+MICON.ext+'</a></div></div>'+(imgs.length>1?'<div class="gal-thumbs" role="group" aria-label="Choose image">'+imgs.map((u,k)=>'<button type="button" class="gal-th" data-gal-i="'+k+'" aria-label="Show image '+(k+1)+' of '+imgs.length+'"><img src="'+esc(u)+'" alt="" loading="lazy" decoding="async"></button>').join('')+'</div>':'')+'</div>';
-  const gal=bodyEl.querySelector('.gal'),stage=gal.querySelector('.gal-stage'),img=gal.querySelector('.gal-img'),loadEl=gal.querySelector('.gal-load'),errEl=gal.querySelector('.gal-err'),countEl=gal.querySelector('.gal-count'),orig=gal.querySelector('[data-gal-orig]');
+  host.innerHTML='<div class="gal'+(imgs.length<2?' single':'')+'"><div class="gal-stage" tabindex="0" role="group" aria-label="'+esc(P.title)+' image gallery. Use the left and right arrow keys to change image, plus and minus to zoom."><div class="gal-load" aria-hidden="true"><span class="pv-spin"></span></div><img class="gal-img" alt="" draggable="false" decoding="async">'+(imgs.length>1?'<button type="button" class="gal-nav gal-prev" data-gal-nav="-1" aria-label="Previous image" title="Previous image">'+MICON.chevL+'</button><button type="button" class="gal-nav gal-next" data-gal-nav="1" aria-label="Next image" title="Next image">'+MICON.chevR+'</button>':'')+'<span class="gal-count" aria-live="polite"></span><div class="gal-err" hidden><p>This image could not be loaded.</p><a class="pv-btn" data-gal-orig href="#" target="_blank" rel="noopener noreferrer">Open original '+MICON.ext+'</a></div></div>'+(imgs.length>1?'<div class="gal-thumbs" role="group" aria-label="Choose image">'+imgs.map((u,k)=>'<button type="button" class="gal-th" data-gal-i="'+k+'" aria-label="Show image '+(k+1)+' of '+imgs.length+'"><img src="'+esc(u)+'" alt="" loading="lazy" decoding="async"></button>').join('')+'</div>':'')+'</div>';
+  const gal=host.querySelector('.gal'),stage=gal.querySelector('.gal-stage'),img=gal.querySelector('.gal-img'),loadEl=gal.querySelector('.gal-load'),errEl=gal.querySelector('.gal-err'),countEl=gal.querySelector('.gal-count'),orig=gal.querySelector('[data-gal-orig]');
   state.gal={gal:gal,stage:stage,img:img,loadEl:loadEl,errEl:errEl,countEl:countEl,orig:orig};
   img.onload=()=>{if(!state||gen!==state.gen)return;loadEl.hidden=true;errEl.hidden=true};
   img.onerror=()=>{if(!state||gen!==state.gen)return;loadEl.hidden=true;errEl.hidden=false;orig.href=imgs[state.idx]};
@@ -2783,9 +2830,12 @@ const PV=(function(){
   if(G.img.getAttribute('src')!==imgs[i]||force)G.img.src=imgs[i];
   G.countEl.textContent=String(i+1).padStart(2,'0')+' / '+String(n).padStart(2,'0');
   G.gal.querySelectorAll('.gal-th').forEach((th,k)=>th.setAttribute('aria-current',k===i?'true':'false'));
-  if(state.bar)state.bar.querySelectorAll('[data-gal-orig]').forEach(a=>{if(a.tagName==='A')a.href=imgs[i]});
-  const nz=barEl.querySelector('#pvGalNo');if(nz)nz.textContent=String(i+1);
-  const origLink=barEl.querySelector('.pv-open-new');if(origLink)origLink.href=imgs[i];
+  // only touch the toolbar while the gallery itself is the visible view (in "Both" mode the bar may still show the live website controls)
+  if((state.src==='both'?state.view:state.src)==='image'){
+   if(state.bar)state.bar.querySelectorAll('[data-gal-orig]').forEach(a=>{if(a.tagName==='A')a.href=imgs[i]});
+   const nz=barEl.querySelector('#pvGalNo');if(nz)nz.textContent=String(i+1);
+   const origLink=barEl.querySelector('.pv-open-new');if(origLink)origLink.href=imgs[i];
+  }
   if(n>1){const nx=new Image();nx.src=imgs[(i+1)%n]}
  }
  function galZoom(gen,d){
@@ -2845,8 +2895,21 @@ const PV=(function(){
 
  /* ---------- modal chrome: toolbar, footer, source tabs ---------- */
  function hlUrl(u){return host(u)||String(u||'')}
+ /* auto-rotation between the live website frame and the screenshot gallery ("Both" tab) */
+ function rotLabel(){
+  if(!state)return '';
+  if(state.rotPaused)return 'Paused';
+  const n=state.P.images.length;
+  if(state.view==='website')return 'Live \u2192 Images';
+  return (state.idx+1<n)?'Image '+(state.idx+1)+' \u2192 '+(state.idx+2):'Images \u2192 Live';
+ }
+ function rotHtml(){
+  if(!state||state.src!=='both')return '';
+  const paused=state.rotPaused,ms=state.view==='website'?ROT.live:ROT.image;
+  return '<span class="pv-rot'+(paused?' paused':'')+'"><button type="button" class="pv-ic pv-rotbtn" data-pv-rot aria-pressed="'+paused+'" aria-label="'+(paused?'Start auto-rotation through live site and images':'Pause auto-rotation')+'" title="'+(paused?'Play':'Pause')+' auto-rotation">'+(paused?MICON.play:MICON.pause)+'</button><span class="pv-rotmeta"><span class="pv-rotlbl">'+esc(rotLabel())+'</span><span class="pv-rottrack" aria-hidden="true"><i class="pv-rotfill'+(paused?' paused':'')+'" style="animation-duration:'+ms+'ms"></i></span></span></span>';
+ }
  function renderBar(){
-  const s=state.src,P=state.P;let h='';
+  const tab=state.src,s=tab==='both'?state.view:tab,P=state.P;let h='';
   if(s==='website'||s==='github'||s==='pdf'){
    const url=s==='github'?ghUrl(P.gh.full):(s==='pdf'?(P.pdf||P.doc):P.live);
    h+='<span class="pv-dots" aria-hidden="true"><i></i><i></i><i></i></span>';
@@ -2855,12 +2918,14 @@ const PV=(function(){
    if(s==='website')h+='<span class="pv-dev" role="group" aria-label="Preview width">'+[['desk','Desktop'],['tab','Tablet'],['phone','Phone']].map(d=>'<button type="button" class="pv-ic'+(state.dev===d[0]?' on':'')+'" data-pv-dev="'+d[0]+'" aria-pressed="'+(state.dev===d[0])+'" aria-label="'+d[1]+' width" title="'+d[1]+'">'+MICON[d[0]]+'</button>').join('')+'</span>';
    if(s==='pdf'){h+='<span class="pv-pg" role="group" aria-label="PDF pages"><button type="button" class="pv-ic" data-pdf-page="-1" aria-label="Previous page" title="Previous page"'+(state.pdfPage<=1?' disabled':'')+'>\u2039</button><span class="pv-pgv" aria-live="polite">Page '+state.pdfPage+'</span><button type="button" class="pv-ic" data-pdf-page="1" aria-label="Next page" title="Next page">\u203a</button></span>';
     h+='<span class="pv-pg" role="group" aria-label="PDF zoom"><button type="button" class="pv-ic" data-pdf-zoom="-1" aria-label="Zoom out" title="Zoom out"'+(PDF_ZOOMS.indexOf(state.pdfZoom)<=0?' disabled':'')+'>\u2212</button><span class="pv-pgv" aria-live="polite">'+esc(pdfLabel())+'</span><button type="button" class="pv-ic" data-pdf-zoom="1" aria-label="Zoom in" title="Zoom in"'+(PDF_ZOOMS.indexOf(state.pdfZoom)>=PDF_ZOOMS.length-1?' disabled':'')+'>+</button><button type="button" class="pv-txt" data-pdf-zoom="fit" aria-label="Fit page" title="Fit page">Fit</button></span>';}
+   h+=rotHtml();
    h+='<span class="pv-sp"></span><button type="button" class="pv-ic" data-pv-fs aria-label="'+(state.fs?'Exit fullscreen preview':'Fullscreen preview')+'" aria-pressed="'+state.fs+'" title="Fullscreen">'+(state.fs?MICON.shrink:MICON.fs)+'</button>';
    h+=s==='pdf'?'<a class="pv-open-new" href="'+esc(url)+'" download target="_blank" rel="noopener noreferrer">Download PDF '+MICON.ext+'</a>':'<a class="pv-open-new" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Open in new tab '+MICON.ext+'</a>';
   }else if(s==='image'){
    h+='<span class="pv-dots" aria-hidden="true"><i></i><i></i><i></i></span><div class="pv-url"><span>'+esc(P.title)+' \u00b7 image <b id="pvGalNo">'+(state.idx+1)+'</b> of '+P.images.length+'</span></div>';
    if(P.images.length>1)h+='<span class="pv-pg" role="group" aria-label="Image"><button type="button" class="pv-ic" data-gal-step="-1" aria-label="Previous image" title="Previous image">\u2039</button><button type="button" class="pv-ic" data-gal-step="1" aria-label="Next image" title="Next image">\u203a</button></span>';
    h+='<span class="pv-pg" role="group" aria-label="Zoom"><button type="button" class="pv-ic" data-gal-zoom="-1" aria-label="Zoom out" title="Zoom out">\u2212</button><span class="pv-pgv" id="pvZoomV" aria-live="polite">100%</span><button type="button" class="pv-ic" data-gal-zoom="1" aria-label="Zoom in" title="Zoom in">+</button><button type="button" class="pv-txt" data-gal-zoom="0" aria-label="Reset zoom" title="Reset zoom">Reset</button></span>';
+   h+=rotHtml();
    h+='<span class="pv-sp"></span><button type="button" class="pv-ic" data-pv-fs aria-label="'+(state.fs?'Exit fullscreen preview':'Fullscreen preview')+'" aria-pressed="'+state.fs+'" title="Fullscreen">'+(state.fs?MICON.shrink:MICON.fs)+'</button><a class="pv-open-new" href="'+esc(P.images[state.idx])+'" target="_blank" rel="noopener noreferrer">Open original '+MICON.ext+'</a>';
   }else if(s==='doc'){
    h+='<span class="pv-dots" aria-hidden="true"><i></i><i></i><i></i></span><div class="pv-url">'+MICON.lock+'<span>'+esc(host(P.doc)||'document')+'</span></div><span class="pv-sp"></span><button type="button" class="pv-ic" data-pv-fs aria-label="'+(state.fs?'Exit fullscreen preview':'Fullscreen preview')+'" aria-pressed="'+state.fs+'" title="Fullscreen">'+(state.fs?MICON.shrink:MICON.fs)+'</button><a class="pv-open-new" href="'+esc(P.doc)+'" target="_blank" rel="noopener noreferrer">Open document '+MICON.ext+'</a>';
@@ -2868,8 +2933,14 @@ const PV=(function(){
   barEl.innerHTML=h;barEl.hidden=!h;
  }
  function renderFoot(){
-  const P=state.P,s=state.src,parts=[];
+  const P=state.P,tab=state.src,s=tab==='both'?state.view:tab,parts=[];
   const srcTxt={website:'Viewer: live website embedded in a sandboxed frame',github:'Viewer: GitHub repository details + README',image:'Viewer: image gallery',pdf:'Viewer: embedded PDF',doc:'Viewer: document link',brief:'Viewer: project brief'};
+  if(tab==='both'){
+   const alt=[];if(P.gh)alt.push('<a href="'+esc(P.repo)+'" target="_blank" rel="noopener noreferrer">Source on GitHub '+MICON.ext+'</a>');if(P.live)alt.push('<a href="'+esc(P.live)+'" target="_blank" rel="noopener noreferrer">Open live site '+MICON.ext+'</a>');
+   parts.push('<span>Viewer: live site + screenshots, rotating automatically \u00b7 click inside to pause</span>');
+   parts.push('<span class="pv-fsp"></span>'+alt.join('<span aria-hidden="true"> \u00b7 </span>'));
+   footEl.innerHTML=parts.join('');footEl.hidden=!parts.length;return;
+  }
   parts.push('<span>'+esc(srcTxt[s]||'')+'</span>');
   if(s==='github'||s==='website'){
    const alt=[];if(P.gh&&s!=='github')alt.push('<a href="'+esc(P.repo)+'" target="_blank" rel="noopener noreferrer">GitHub repository '+MICON.ext+'</a>');if(P.live&&s!=='website')alt.push('<a href="'+esc(P.live)+'" target="_blank" rel="noopener noreferrer">Live site '+MICON.ext+'</a>');if(P.gh&&s==='website')alt.push('<a href="'+esc(P.repo)+'" target="_blank" rel="noopener noreferrer">Source on GitHub '+MICON.ext+'</a>');
@@ -2883,16 +2954,69 @@ const PV=(function(){
   footEl.innerHTML=parts.join('');footEl.hidden=!parts.length;
  }
  function setFs(v){if(!state)return;state.fs=!!v;root.classList.toggle('pv-full',state.fs);renderBar()}
+ /* rotation timers: hold while paused, tab hidden, or reduced-motion is requested (until the visitor presses play) */
+ function clearRot(){if(state&&state.rotTimer){clearTimeout(state.rotTimer);state.rotTimer=0}}
+ function rotHold(){return !state||state.src!=='both'||state.rotPaused||document.visibilityState==='hidden'}
+ function syncRotUI(){
+  if(!state)return;const b=barEl.querySelector('[data-pv-rot]');if(!b)return;
+  const paused=state.rotPaused;
+  b.innerHTML=paused?MICON.play:MICON.pause;
+  b.setAttribute('aria-pressed',String(paused));
+  b.setAttribute('aria-label',paused?'Start auto-rotation through live site and images':'Pause auto-rotation');
+  b.title=(paused?'Play':'Pause')+' auto-rotation';
+  const wrap=b.closest('.pv-rot');if(wrap)wrap.classList.toggle('paused',paused);
+  const l=barEl.querySelector('.pv-rotlbl');if(l)l.textContent=rotLabel();
+  const f=barEl.querySelector('.pv-rotfill');
+  if(f){f.style.animationDuration=(state.view==='website'?ROT.live:ROT.image)+'ms';f.classList.toggle('paused',paused);if(!paused){f.style.animation='none';void f.offsetWidth;f.style.animation=''}}
+ }
+ function scheduleRotate(gen){
+  if(!state||state.src!=='both'||gen!==state.gen)return;
+  clearRot();syncRotUI();
+  if(rotHold())return;
+  const d=state.view==='website'?ROT.live:ROT.image;
+  state.rotTimer=setTimeout(()=>{if(!state)return;state.rotTimer=0;if(state.src!=='both'||gen!==state.gen)return;advanceRot()},d);
+ }
+ function advanceRot(){
+  if(!state||state.src!=='both'||!state.panes)return;
+  const n=state.P.images.length;
+  if(state.view==='website'){state.idx=Math.min(state.idx||0,n-1);setView('image')}
+  else{const nx=(state.idx||0)+1;if(nx>=n){state.idx=0;setView('website')}else{state.idx=nx;setView('image')}}
+ }
+ function setView(v){
+  if(!state||state.src!=='both'||!state.panes||(v!=='website'&&v!=='image'))return;
+  state.view=v;
+  Object.keys(state.panes).forEach(k=>{state.panes[k].hidden=k!==v});
+  renderBar();renderFoot();
+  if(v==='image'&&state.gal){if(state.zoom!==1)galZoom(state.gen,0);galShow(state.gen,state.idx,true)}
+  scheduleRotate(state.gen);
+ }
+ function rotPause(p,byUser){
+  if(!state||state.src!=='both')return;
+  state.rotPaused=!!p;if(byUser)state.rotUser=true;
+  scheduleRotate(state.gen);
+ }
  function render(opts){
-  opts=opts||{};const s=state.src,P=state.P;
+  opts=opts||{};const tab=state.src,P=state.P,s=tab==='both'?state.view:tab;
   // cancel any in-flight work from the previous view
   state.gen++;const gen=state.gen;cleanup();
-  state.bar=null;
-  srcEl.querySelectorAll('[data-pv-src]').forEach(b=>{const on=b.getAttribute('data-pv-src')===s;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+  state.bar=null;state.panes=null;state.rotRestart=null;
+  srcEl.querySelectorAll('[data-pv-src]').forEach(b=>{const on=b.getAttribute('data-pv-src')===tab;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
   barEl.innerHTML='';renderBar();renderFoot();
   barEl.hidden=false;
-  bodyEl.className='pv-body pv-'+s;bodyEl.scrollTop=0;
-  state.frameLoaded=false;state.pdfLoaded=false;
+  bodyEl.className='pv-body pv-'+(tab==='both'?'both':s);bodyEl.scrollTop=0;
+  state.frameLoaded=false;state.pdfLoaded=false;state.fbShown=false;
+  if(tab==='both'&&P.live&&P.images.length){
+   // live frame and gallery live side by side; rotation only toggles which one is visible, so the site keeps its loaded state
+   bodyEl.innerHTML='<div class="pv-panes"><div class="pv-pane pv-pane-web" data-pane="website"'+(state.view==='website'?'':' hidden')+'></div><div class="pv-pane pv-pane-img" data-pane="image"'+(state.view==='image'?'':' hidden')+'></div></div>';
+   state.panes={website:bodyEl.querySelector('[data-pane="website"]'),image:bodyEl.querySelector('[data-pane="image"]')};
+   state.cleanup.push(clearRot);
+   state.rotRestart=function(){if(state&&state.src==='both'&&state.view==='website')scheduleRotate(state.gen)};
+   renderGallery(gen,state.panes.image);
+   renderWebsite(gen,{skipCheck:opts.fresh&&!opts.recheck},state.panes.website);
+   if(state.view==='image'&&state.gal)galShow(gen,state.idx,true);
+   scheduleRotate(gen);
+   return;
+  }
   if(s==='website')renderWebsite(gen,{skipCheck:opts.fresh&&!opts.recheck});
   else if(s==='github')renderGithub(gen,opts);
   else if(s==='image')renderGallery(gen);
@@ -2900,7 +3024,7 @@ const PV=(function(){
   else if(s==='doc')renderDoc(gen);
   else renderBrief(gen);
  }
- function cleanup(){if(!state)return;state.cleanup.forEach(f=>{try{f()}catch(_){}});state.cleanup=[];if(state.frameTimer){clearTimeout(state.frameTimer);state.frameTimer=0}if(state.pdfTimer){clearTimeout(state.pdfTimer);state.pdfTimer=0}}
+ function cleanup(){if(!state)return;state.cleanup.forEach(f=>{try{f()}catch(_){}});state.cleanup=[];if(state.frameTimer){clearTimeout(state.frameTimer);state.frameTimer=0}if(state.pdfTimer){clearTimeout(state.pdfTimer);state.pdfTimer=0}if(state.rotTimer){clearTimeout(state.rotTimer);state.rotTimer=0}}
 
  /* ---------- open / close / focus / keys ---------- */
  function focusables(){return Array.from(dlg.querySelectorAll('a[href],button:not([disabled]),iframe,input,select,textarea,[tabindex]:not([tabindex="-1"])')).filter(el=>el.offsetParent!==null||el.tagName==='IFRAME')}
@@ -2908,8 +3032,8 @@ const PV=(function(){
   if(!state)return;
   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(state.fs)setFs(false);else close();return}
   if(e.key==='Tab'){const f=focusables();if(!f.length)return;const first=f[0],last=f[f.length-1],a=document.activeElement;if(e.shiftKey){if(a===first||!dlg.contains(a)){e.preventDefault();last.focus()}}else{if(a===last||!dlg.contains(a)){e.preventDefault();first.focus()}}return}
-  const t=e.target,typing=t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT');
-  if(state.src==='image'&&state.gal&&!typing){
+  const t=e.target,typing=t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'),view=state.src==='both'?state.view:state.src;
+  if(view==='image'&&state.gal&&!typing){
    if(e.key==='ArrowLeft'){e.preventDefault();e.stopPropagation();galShow(state.gen,state.idx-1)}
    else if(e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();galShow(state.gen,state.idx+1)}
    else if(e.key==='Home'){e.preventDefault();galShow(state.gen,0)}
@@ -2917,7 +3041,7 @@ const PV=(function(){
    else if(e.key==='+'||e.key==='='){e.preventDefault();galZoom(state.gen,1)}
    else if(e.key==='-'||e.key==='_'){e.preventDefault();galZoom(state.gen,-1)}
    else if(e.key==='0'){e.preventDefault();galZoom(state.gen,0)}
-  }else if(state.src==='pdf'&&state.pdf&&!typing){
+  }else if(view==='pdf'&&state.pdf&&!typing){
    if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopPropagation();pdfSet(state.gen,{pdfPage:state.pdfPage-1})}
    else if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();e.stopPropagation();pdfSet(state.gen,{pdfPage:state.pdfPage+1})}
    else if(e.key==='+'||e.key==='='){e.preventDefault();pdfSet(state.gen,{pdfZoom:PDF_ZOOMS[Math.min(PDF_ZOOMS.length-1,Math.max(0,PDF_ZOOMS.indexOf(state.pdfZoom)+1))]})}
@@ -2926,9 +3050,20 @@ const PV=(function(){
  }
  function open(item,opener){
   if(!item)return;const P=fromItem(item);if(!P)return;if(state)close(true);
-  const srcs=[];if(P.live)srcs.push(['website','Live website']);if(P.gh)srcs.push(['github','GitHub']);if(P.images.length)srcs.push(['image','Gallery'+(P.images.length>1?' ('+P.images.length+')':'')]);if(P.pdf)srcs.push(['pdf','PDF']);if(P.doc&&!P.pdf)srcs.push(['doc','Document']);if(!srcs.length)srcs.push(['brief','Project brief']);
-  let src=P.type;if(!srcs.some(s=>s[0]===src))src=srcs[0][0];
-  state={P:P,item:item,src:src,srcs:srcs,gen:0,dev:'desk',idx:0,zoom:1,pdfPage:1,pdfZoom:'page-fit',fs:false,cleanup:[],timers:[],frameLoaded:false,pdfLoaded:false,gal:null,frame:null,pdf:null,bar:null,fbShown:false};
+  // when a project has both a live site and screenshots the header offers Live | Images | Both (Both rotates on a timer)
+  const both=!!(P.live&&P.images.length);
+  const srcs=[];
+  if(P.live)srcs.push(['website','Live']);
+  if(P.images.length)srcs.push(['image',P.images.length>1?'Images ('+P.images.length+')':'Images']);
+  if(both)srcs.push(['both','Both']);
+  if(P.gh)srcs.push(['github','GitHub']);
+  if(P.pdf)srcs.push(['pdf','PDF']);
+  if(P.doc&&!P.pdf)srcs.push(['doc','Document']);
+  if(!srcs.length)srcs.push(['brief','Project brief']);
+  let src='';
+  if(both){const pref=loadPref();src=(pref==='website'||pref==='image'||pref==='both')?pref:'both'}
+  else{src=P.type;if(!srcs.some(s=>s[0]===src))src=srcs[0][0]}
+  state={P:P,item:item,src:src,srcs:srcs,both:both,view:src==='image'?'image':'website',gen:0,dev:'desk',idx:0,zoom:1,pdfPage:1,pdfZoom:'page-fit',fs:false,cleanup:[],timers:[],frameLoaded:false,pdfLoaded:false,gal:null,frame:null,pdf:null,bar:null,fbShown:false,panes:null,rotTimer:0,rotPaused:src==='both'&&REDUCE,rotUser:false,rotRestart:null};
   lastFocus=opener||document.activeElement;
   if(openT){clearTimeout(openT);openT=0}
   titleEl.textContent=P.title;
@@ -2954,16 +3089,29 @@ const PV=(function(){
   if(immediate)fin();else closeT=setTimeout(fin,200);
  }
 
+ /* ---------- source tabs (Live / Images / Both / GitHub / PDF / Document) ---------- */
+ function switchTab(id,persist){
+  if(!state||!id||!state.srcs.some(s=>s[0]===id))return false;
+  if(id===state.src)return false;
+  if(state.both&&persist&&(id==='website'||id==='image'||id==='both'))savePref(id);
+  state.src=id;
+  if(id==='website'||id==='image'||id==='both')state.view=id==='image'?'image':'website';
+  if(id==='both'){state.rotPaused=!!REDUCE;state.rotUser=false;state.idx=0}
+  render();
+  return true;
+ }
+
  /* ---------- clicks inside the modal ---------- */
  root.addEventListener('click',e=>{
   if(!state)return;const t=e.target;
   if(t.closest('[data-pv-close]')){e.preventDefault();if(state.fs&&t.closest('.pv-back'))setFs(false);else close();return}
-  const src=t.closest('[data-pv-src]');if(src){const id=src.getAttribute('data-pv-src');if(id&&id!==state.src){state.src=id;render();const b=srcEl.querySelector('[data-pv-src="'+id+'"]');if(b)b.focus()}return}
+  const src=t.closest('[data-pv-src]');if(src){const id=src.getAttribute('data-pv-src');if(id&&switchTab(id,true)){const b=srcEl.querySelector('[data-pv-src="'+id+'"]');if(b)b.focus()}return}
   if(t.closest('[data-pv-fs]')){setFs(!state.fs);return}
+  if(t.closest('[data-pv-rot]')){rotPause(!state.rotPaused,true);const b=barEl.querySelector('[data-pv-rot]');if(b)b.focus();return}
   const dev=t.closest('[data-pv-dev]');if(dev){const d=dev.getAttribute('data-pv-dev');if(d&&state.frame){state.dev=d;state.frame.wrap.setAttribute('data-dev',d);renderBar();const b=barEl.querySelector('[data-pv-dev="'+d+'"]');if(b)b.focus()}return}
-  if(t.closest('[data-pv-reload]')){const s=state.src;if(s==='website'&&state.frameReload){state.frameLoaded=false;state.frame.fb&&(state.frame.fb.hidden=true);const wrapEl=bodyEl.querySelector('.pv-stage-wrap');if(wrapEl){wrapEl.querySelector('.pv-loading').hidden=false;state.frameReload()}}else if(s==='github'){render({fresh:true})}else if(s==='pdf'){render({fresh:true})}return}
-  const sw=t.closest('[data-pv-switch]');if(sw){const id=sw.getAttribute('data-pv-switch');if(id&&state.srcs.some(s=>s[0]===id)){state.src=id;render()}return}
-  const rt=t.closest('[data-pv-retry]');if(rt){if(state.fbShown||state.src==='website'){if(state.src==='website'){state.fbShown=false;render()}else render({fresh:true})}return}
+  if(t.closest('[data-pv-reload]')){const s=state.src==='both'?state.view:state.src;if(s==='website'&&state.frameReload){state.frameLoaded=false;state.fbShown=false;const wrapEl=state.frame.wrap;if(wrapEl){const l=wrapEl.querySelector('.pv-loading');if(l)l.hidden=false;const f=wrapEl.querySelector('.pv-fb');if(f)f.hidden=true}state.frameReload(true);if(state.src==='both')scheduleRotate(state.gen)}else if(s==='github'){render({fresh:true})}else if(s==='pdf'){render({fresh:true})}return}
+  const sw=t.closest('[data-pv-switch]');if(sw){const id=sw.getAttribute('data-pv-switch');if(id&&switchTab(id,false)){const b=srcEl.querySelector('[data-pv-src="'+id+'"]');if(b)b.focus()}return}
+  const rt=t.closest('[data-pv-retry]');if(rt){const s=state.src==='both'?state.view:state.src;if(s==='website'){state.fbShown=false;if(state.src==='both'){state.rotPaused=!!REDUCE;state.rotUser=false}render()}else render({fresh:true});return}
   const pg=t.closest('[data-pdf-page]');if(pg&&state.pdf){pdfSet(state.gen,{pdfPage:state.pdfPage+Number(pg.getAttribute('data-pdf-page'))});return}
   const pz=t.closest('[data-pdf-zoom]');if(pz&&state.pdf){const v=pz.getAttribute('data-pdf-zoom');if(v==='fit'){pdfSet(state.gen,{pdfZoom:'page-fit'})}else{const i=PDF_ZOOMS.indexOf(state.pdfZoom);pdfSet(state.gen,{pdfZoom:PDF_ZOOMS[Math.min(PDF_ZOOMS.length-1,Math.max(0,i+Number(v)))]})}return}
   const step=t.closest('[data-gal-step]');if(step&&state.gal){galShow(state.gen,state.idx+Number(step.getAttribute('data-gal-step')));return}
@@ -2972,8 +3120,15 @@ const PV=(function(){
   const gz=t.closest('[data-gal-zoom]');if(gz&&state.gal){galZoom(state.gen,Number(gz.getAttribute('data-gal-zoom')));return}
   if(t.closest('[data-pv-ask]')){close(true);setTimeout(()=>{if(typeof openAgent==='function')openAgent()},60);return}
  });
- // taps on the dark backdrop outside the dialog close the preview
+ // taps on the dark backdrop outside the dialog close the preview (the dimmed .pv-back layer handles it via [data-pv-close])
  root.addEventListener('pointerdown',e=>{if(state&&e.target===root.querySelector('.pv-back')){}});
+ // "Both" mode: touching the preview content or tabbing into the gallery hands control to the visitor (rotation pauses until play is pressed)
+ bodyEl.addEventListener('pointerdown',e=>{if(state&&state.src==='both'&&state.panes&&!state.rotPaused&&e.target.closest('.pv-panes'))rotPause(true,false)},true);
+ bodyEl.addEventListener('focusin',e=>{if(state&&state.src==='both'&&state.panes&&!state.rotPaused&&e.target.closest&&e.target.closest('.pv-pane-img'))rotPause(true,false)});
+ // a background tab does not burn the live/screenshot turn; resume with a full turn when the visitor returns
+ document.addEventListener('visibilitychange',()=>{if(state&&state.src==='both')scheduleRotate(state.gen)});
+ // clicking inside the embedded site moves keyboard focus into the iframe (window blur): treat that as taking control too
+ window.addEventListener('blur',()=>{if(state&&state.src==='both'&&state.panes&&!state.rotPaused&&document.activeElement&&document.activeElement.tagName==='IFRAME')rotPause(true,false)});
  // global delegation: project cards, Preview buttons and PDF rows open the modal with the right item
  document.addEventListener('click',e=>{
   const b=e.target.closest&&e.target.closest('[data-pv-open]');
@@ -2982,7 +3137,7 @@ const PV=(function(){
   if(l){const parts=l.getAttribute('data-pv-item').split(':');const sec=S.find(x=>x.id===parts[0]);const it=sec&&sec.items&&sec.items[Number(parts[1])];if(it){e.preventDefault();open(it,l)}}
  });
 
- return {meta:meta,has:has,host:host,keyOf:keyOf,open:open,close:close,icon:function(t){return TYPE_ICON[t]||MICON.file},mdToHtml:mdToHtml,safeLink:mdUrl,fromItem:fromItem,isOpen:function(){return !!state},state:function(){return state},_fallbackHtml:fallbackHtml,_mdInline:mdInline};
+ return {meta:meta,has:has,host:host,keyOf:keyOf,open:open,close:close,icon:function(t){return TYPE_ICON[t]||MICON.file},mdToHtml:mdToHtml,safeLink:mdUrl,fromItem:fromItem,isOpen:function(){return !!state},state:function(){return state},_fallbackHtml:fallbackHtml,_mdInline:mdInline,_imgUrl:isImgUrl,_rot:ROT,_setRotation:function(o){if(o&&typeof o==='object'){if(+o.live>0)ROT.live=+o.live;if(+o.image>0)ROT.image=+o.image}}};
 })();
 
 $('#yr').textContent=new Date().getFullYear();

@@ -33,6 +33,19 @@ const color = v => { v = str(v, 7, 'color'); if (!/^#[0-9a-fA-F]{6}$/.test(v)) t
 const PTYPES = ['auto', 'website', 'github', 'image', 'pdf', 'doc', 'brief'];
 const PSTATUS = ['auto', 'live', 'beta', 'wip', 'research', 'open-source', 'publication', 'archived', 'case-study'];
 const media = (v, name) => { v = str(v, 500, name); if (v && !/^(https?:\/\/[^\s]+|\/(?!\/)[^\s]*)$/i.test(v)) throw bad(name + ' must be an http(s) link or a site path'); return v; };
+/* gallery / preview images must point to an image, not to a web page (e.g. the live site URL): a root URL such as https://site.com/ is never a screenshot */
+const isImageLink = v => {
+  v = String(v || '').trim(); if (!v) return false;
+  try {
+    const u = new URL(v, 'https://x.invalid'), p = u.pathname.replace(/\/+$/, '');
+    if (/\.(?:avif|gif|jpe?g|png|webp|svg|bmp|ico)$/i.test(p)) return true;
+    if (/\.(?:x?html?|php|aspx?|jsp|cgi)$/i.test(p)) return false;
+    if (/^https?:$/.test(u.protocol)) return p !== '';
+    return /^\/(?!\/)/.test(v) && p !== '';
+  } catch (e) { return false; }
+};
+const imageList = a => (Array.isArray(a) ? a : []).map(x => String(x || '').trim()).filter(v => v && isImageLink(v));
+const cleanPreview = i => ({ ...i, images: imageList(i.images), preview_image: isImageLink(i.preview_image) ? i.preview_image : '' });
 /* older database copy still says "AI companion"/"Drive Mode": normalise it before it leaves the API */
 const kookieCopy = s => String(s || '').replace(/\s*(Explore the portfolio or take the wheel in Drive Mode\.?|Take the wheel[^.]*\.?|or take the wheel\.?|or ask (?:the|his) service agent[^.]*\.?|Ask (?:my|his|the) service agent[^.]*\.?)/gi, ' ').replace(/ask (?:his|my|the) (?:AI )?companion/gi, 'ask Kookie').replace(/\b(?:his|my|the) (?:AI )?companion\b/gi, 'Kookie').replace(/\s+/g, ' ').trim();
 const icon = v => { v = str(v, 20, 'icon'); if (!/^[a-z]{2,20}$/.test(v)) throw bad('icon is invalid'); return v; };
@@ -62,8 +75,13 @@ const itemIn = (b, partial) => {
   if (has('category')) o.category = str(b.category, 60, 'category');
   if (has('tech')) o.tech = str(b.tech, 400, 'tech');
   if (has('featured')) o.featured = !!b.featured;
-  if (has('images')) { if (!Array.isArray(b.images) || b.images.length > 12) throw bad('images must be a list of up to 12 links'); o.images = JSON.stringify(b.images.map(x => media(x, 'image link')).filter(Boolean)); }
-  if (has('preview_image')) o.preview_image = media(b.preview_image, 'preview image');
+  if (has('images')) {
+    if (!Array.isArray(b.images) || b.images.length > 12) throw bad('images must be a list of up to 12 links');
+    const list = b.images.map(x => media(x, 'image link')).filter(Boolean);
+    const page = list.find(v => !isImageLink(v)); if (page) throw bad('gallery links must point to image files, not web pages: ' + page.slice(0, 80));
+    o.images = JSON.stringify(list);
+  }
+  if (has('preview_image')) { const v = media(b.preview_image, 'preview image'); if (v && !isImageLink(v)) throw bad('preview image must point to an image file, not a web page'); o.preview_image = v; }
   if (b.published !== undefined) o.published = !!b.published;
   return o;
 };
@@ -111,7 +129,7 @@ function createApp({ pool, mail, llm = rag.makeLlm() }) {
     const st = await q('select key,value from settings'), settings = Object.fromEntries(st.rows.map(r => [r.key, r.value]));
     const secs = await q('select id,slug,title,street,color,icon,layout from sections where published order by position,id');
     const its = await q('select i.section_id,i.title,i.body,i.details,i.icon,i.url,i.live_url,i.repo_url,i.doc_url,i.project_type,i.category,i.status,i.featured,i.tech,i.images,i.preview_image from items i join sections s on s.id=i.section_id where i.published and s.published order by i.position,i.id');
-    const sections = secs.rows.map(({ id, ...s }) => ({ ...s, items: its.rows.filter(i => i.section_id === id).map(({ section_id, ...i }) => i) }));
+    const sections = secs.rows.map(({ id, ...s }) => ({ ...s, items: its.rows.filter(i => i.section_id === id).map(({ section_id, ...i }) => cleanPreview(i)) }));
     const cleanSettings = { ...settings };
     if (cleanSettings.site && cleanSettings.site.description) cleanSettings.site = { ...cleanSettings.site, description: kookieCopy(cleanSettings.site.description) };
     if (cleanSettings.hero && cleanSettings.hero.lead) cleanSettings.hero = { ...cleanSettings.hero, lead: kookieCopy(cleanSettings.hero.lead) };
@@ -393,7 +411,7 @@ function createApp({ pool, mail, llm = rag.makeLlm() }) {
   }));
   A.get('/sections', wrap(async (req, res) => {
     const s = await q('select * from sections order by position,id'), i = await q('select * from items order by position,id');
-    res.json(s.rows.map(x => ({ ...x, items: i.rows.filter(y => y.section_id === x.id) })));
+    res.json(s.rows.map(x => ({ ...x, items: i.rows.filter(y => y.section_id === x.id).map(cleanPreview) })));
   }));
   A.post('/sections', wrap(async (req, res) => {
     const o = sectionIn(req.body); let slug = slugify(str(req.body.slug || o.title, 60, 'slug')) || 'section';

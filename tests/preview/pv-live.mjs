@@ -14,7 +14,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-unsafe-swiftshader'] });
 const errs = [];
 const watchErr = (p, tag) => p.on('console', m => { if (m.type() === 'error') { const loc = (m.location() || {}).url || ''; if (loc && !loc.startsWith(BASE)) return; const t = m.text(); if (!/Failed to load resource|net::ERR|ERR_BLOCKED|status of 4\d\d|Refused to (display|frame)|Access to XMLHttpRequest|CORS policy|from origin|AxiosError|fabric-marketplace|streamlit|favicon|preview timed out|the server responded/i.test(t)) errs.push(tag + ': ' + t); } });
-const st = async p => p.evaluate(() => { const r = document.querySelector('#pv.on'); const f = r && r.querySelector('iframe'); return { on: !!(r && r.classList.contains('on')), src: r ? r.getAttribute('data-pv-src') : '', mode: window.__pvSrc || '', frames: r ? r.querySelectorAll('iframe').length : 0, srcLoaded: f ? (f.getAttribute('src') || '').slice(0, 70) : '', fb: r && r.querySelector('.pv-fb:not([hidden])') ? r.querySelector('.pv-fb').textContent.replace(/\s+/g, ' ').trim().slice(0, 120) : '', bodyCls: r ? (r.querySelector('#pvBody') || {}).className : '', ghCard: !!(r && r.querySelector('.gh-card, .gh')), ghHtml: r && r.querySelector('.gh') ? r.querySelector('.gh').textContent.replace(/\s+/g, ' ').trim().slice(0, 300) : '', tabs: r ? [...r.querySelectorAll('#pvSrc [data-pv-src]')].map(b => b.textContent.trim()) : [], title: r ? (r.querySelector('#pvTitle') || {}).textContent : '' }; });
+const st = async p => p.evaluate(() => { const r = document.querySelector('#pv.on'); const f = r && r.querySelector('iframe'); return { on: !!(r && r.classList.contains('on')), src: r ? r.getAttribute('data-pv-src') : '', mode: window.__pvSrc || '', frames: r ? r.querySelectorAll('iframe').length : 0, srcLoaded: f ? (f.getAttribute('src') || '').slice(0, 70) : '', fb: r && r.querySelector('.pv-fb:not([hidden])') ? r.querySelector('.pv-fb').textContent.replace(/\s+/g, ' ').trim().slice(0, 120) : '', bodyCls: r ? (r.querySelector('#pvBody') || {}).className : '', ghCard: !!(r && r.querySelector('.gh-card, .gh')), ghHtml: r && r.querySelector('.gh') ? r.querySelector('.gh').textContent.replace(/\s+/g, ' ').trim().slice(0, 300) : '', tabs: r ? [...r.querySelectorAll('#pvSrc [data-pv-src]')].map(b => b.textContent.trim()) : [], title: r ? (r.querySelector('#pvTitle') || {}).textContent : '', pv: (() => { const s = typeof PV === 'object' ? PV.state() : null; if (!s) return null; return { src: s.src, view: s.view, rot: !!s.rotPaused, timer: !!s.rotTimer, panes: document.querySelectorAll('#pvBody .pv-pane').length, viewLbl: (r.querySelector('#pvBar .pv-rotlbl') || {}).textContent || '', rotBtn: (() => { const b = r.querySelector('#pvBar [data-pv-rot]'); return b ? b.getAttribute('aria-label') : ''; })(), pref: (() => { try { return localStorage.getItem('pv_mode_v1') } catch (_) { return null } })() }; })() }; });
 
 async function openDesktop(page) {
   await page.goto(BASE + '/', { waitUntil: 'domcontentloaded', timeout: 120000 });
@@ -52,14 +52,19 @@ for (let i = 0; i < 5; i++) {
 check('every project screenshot loads as soon as its tab is shown', thumbRes.filter(t => t.has).length === 4 && thumbRes.every(t => !t.has || t.ok), thumbRes);
 await d.click('#pj-t-projects-0'); await sleep(150);
 
-// 1) ThreadSource (live website)
+// 1) ThreadSource (live website + screenshots → default "Both" rotating view)
 await d.click('#pj-t-projects-2'); await sleep(150);
 await d.click('#pj-p-projects-2 .pj-visual');
 await d.waitForSelector('#pv.on'); await sleep(3500);
 let r = await st(d);
-check('ThreadSource live website preview opens in browser chrome with iframe', /Live website/.test(r.tabs.join('|')) && r.frames === 1 && r.bodyCls.includes('website'), r);
+check('ThreadSource opens in the rotating "Both" view: live pane + screenshot pane, iframe mounted, Live / Images (2) / Both / GitHub tabs', r.src === 'both' && r.pv && r.pv.src === 'both' && r.pv.view === 'website' && r.pv.panes === 2 && r.frames === 1 && r.bodyCls.includes('pv-both') && /Live website/.test(r.tabs.join('|')) && r.tabs.includes('Images (2)') && r.tabs.includes('Both') && r.tabs.includes('GitHub'), { tabs: r.tabs, pv: r.pv, frames: r.frames });
+check('ThreadSource "Both" view shows the auto-rotation control with a progress indicator and pause button', !!r.pv && !!r.pv.rotBtn && /Pause auto-rotation/.test(r.pv.rotBtn) && /^Live/.test(r.pv.viewLbl) && await d.evaluate(() => { const f = document.querySelector('#pvBar .pv-rotfill'); return !!f && getComputedStyle(f).animationName === 'pvRotFill' && parseFloat(getComputedStyle(f).animationDuration) > 1; }), r.pv);
 await d.screenshot({ path: OUT + '/d-threadsource.png' });
-check('ThreadSource shows Live website + GitHub source tabs', r.tabs.length === 2 && /GitHub/.test(r.tabs.join('|')), r.tabs);
+// pause rotation so the responsive/fullscreen checks run on a steady live pane
+await d.click('#pvBar [data-pv-rot]'); await sleep(250);
+r = await st(d);
+check('clicking pause stops the rotation and flips the control to Play', r.pv && r.pv.rot === true && r.pv.timer === false && r.pv.view === 'website' && /Start auto-rotation/.test(r.pv.rotBtn) && r.frames === 1, r.pv);
+
 // phone device
 await d.click('#pvBar [data-pv-dev="phone"]'); await sleep(500);
 const fw = await d.evaluate(() => Math.round(document.querySelector('#pvBody iframe').getBoundingClientRect().width));
@@ -78,6 +83,15 @@ r = await st(d);
 const ghText = await d.evaluate(() => (document.querySelector('#pvBody') || { innerText: '' }).innerText.replace(/\s+/g, ' ').slice(0, 500));
 check('ThreadSource GitHub tab loads repo preview from the production proxy', /ThreadSource|Fabric-Marketplace/i.test(ghText) && /View Source Code/i.test(ghText) && /README|Markdown|#|Install|Features/i.test(ghText), ghText.slice(0, 260));
 await d.screenshot({ path: OUT + '/d-threadsource-github.png' });
+// Images tab shows the real project screenshots
+await d.click('#pvSrc [data-pv-src="image"]'); await sleep(1200);
+r = await st(d);
+const gal = await d.evaluate(() => ({ cls: document.querySelector('#pvBody').className, thumbs: document.querySelectorAll('#pvBody .gal-th').length, imgs: [...document.querySelectorAll('#pvBody .gal-th img, #pvBody .gal-img')].map(i => ({ src: i.getAttribute('src'), ok: i.complete && i.naturalWidth > 0 })), count: (document.querySelector('#pvBody .gal-count') || {}).textContent || '' }));
+check('ThreadSource Images tab shows the 2 real screenshots (loaded, not the live site URL)', r.src === 'image' && /pv-image/.test(gal.cls) && gal.thumbs === 2 && /01 \/ 02/.test(gal.count) && gal.imgs.length >= 3 && gal.imgs.every(i => /^\/assets\/projects\//.test(i.src) && i.ok) && r.frames === 0 && r.pv.pref === 'image', { cls: gal.cls, thumbs: gal.thumbs, count: gal.count, imgs: gal.imgs.map(i => ({ src: i.src, ok: i.ok })), pref: r.pv && r.pv.pref });
+await d.screenshot({ path: OUT + '/d-threadsource-images.png' });
+await d.click('#pvSrc [data-pv-src="both"]'); await sleep(1200);
+r = await st(d);
+check('ThreadSource Both tab returns to the rotating view (preference saved)', r.src === 'both' && r.pv.panes === 2 && r.frames === 1 && r.pv.pref === 'both', r.pv);
 await d.keyboard.press('Escape'); await sleep(500);
 check('second Escape closes the preview', !(await d.evaluate(() => !!document.querySelector('#pv.on'))), null);
 
@@ -106,7 +120,7 @@ for (let i = 0; i < 16 && !r.fb && r.frames === 1; i++) {
   const loaded = await d.evaluate(() => { const r = document.querySelector('#pv.on'); return r && r.querySelector('.pv-load') && r.querySelector('.pv-load').hidden; });
   if (loaded) break; await sleep(1000); r = await st(d);
 }
-check('Remote Job Market Pipeline resolves to a loaded frame or graceful fallback (never hangs)', /website/.test(jm0.bodyCls) && jm0.frames === 1 && (r.fb ? /timed out|waking|blocking|could not|unreachable/i.test(r.fb) : true), r.fb ? 'fallback: ' + r.fb : 'frame loaded');
+check('Remote Job Market Pipeline resolves to a loaded frame or graceful fallback (never hangs)', /website/.test(jm0.bodyCls) && jm0.src === 'both' && jm0.pv && jm0.pv.view === 'website' && jm0.pv.panes === 2 && jm0.frames === 1 && (r.fb ? /timed out|waking|blocking|could not|unreachable/i.test(r.fb) : true), r.fb ? 'fallback: ' + r.fb : 'frame loaded');
 await d.screenshot({ path: OUT + '/d-jobpipeline.png' });
 await d.keyboard.press('Escape'); await sleep(450);
 
@@ -115,7 +129,7 @@ await d.click('#pj-t-projects-4'); await sleep(150);
 await d.click('#pj-p-projects-4 .pj-visual');
 await d.waitForSelector('#pv.on'); await sleep(4500);
 r = await st(d);
-check('Liverr live preview opens a frame or its graceful fallback', /website/.test(r.bodyCls) && /Live website/.test(r.tabs.join('|')) && r.frames === 1 && (r.fb ? /timed out|waking|blocking|could not|unreachable/i.test(r.fb) : true), r.fb ? 'fallback: ' + r.fb : 'frame loaded');
+check('Liverr opens in Both view with its 2 screenshots + live frame (or graceful fallback)', /pv-both/.test(r.bodyCls) && r.src === 'both' && r.tabs.includes('Images (2)') && r.tabs.includes('Both') && r.tabs.includes('GitHub') && r.frames === 1 && (r.fb ? /timed out|waking|blocking|could not|unreachable/i.test(r.fb) : true), { tabs: r.tabs, fb: r.fb || 'frame loaded' });
 await d.screenshot({ path: OUT + '/d-liverr.png' });
 await d.keyboard.press('Escape'); await sleep(450);
 
@@ -154,7 +168,7 @@ await d.screenshot({ path: OUT + '/d-projects-page.png' });
 await d.click('#pj-t-projects-2'); await sleep(250);
 await d.click('#pj-p-projects-2 .pj-visual'); await d.waitForSelector('#pv.on'); await sleep(2500);
 const spR = await d.evaluate(() => ({ cls: document.querySelector('#pvBody').className, title: (document.querySelector('#pvTitle') || {}).textContent }));
-check('/projects section page opens the preview window too', /website/.test(spR.cls) && /ThreadSource/.test(spR.title || ''), spR);
+check('/projects section page opens the preview window too (in the rotating Both view)', /pv-both/.test(spR.cls) && /ThreadSource/.test(spR.title || ''), spR);
 await d.keyboard.press('Escape'); await sleep(450);
 
 // 8) API checks
@@ -164,11 +178,16 @@ const api = await d.evaluate(async () => {
   const bj = b && b.j ? await b.j : {};
   const sc = await fetch('/api/public/site-check?url=' + encodeURIComponent('http://127.0.0.1:3100/')).then(r => ({ s: r.status, j: r.json() })).catch(e => ({ err: String(e) }));
   const scj = sc && sc.j ? await sc.j : {};
-  return { ghOk: g.ok === true && (g.repo || {}).full_name, ghAt: g.fetchedAt, bStatus: b && b.s, bErr: bj.error, scStatus: sc && sc.s, scErr: scj.error };
+  const ct = await fetch('/api/public/content').then(r => r.json()).catch(e => ({ err: String(e) }));
+  const items = (ct.sections || []).find(s => s.slug === 'projects') ? ct.sections.find(s => s.slug === 'projects').items : [];
+  const isPage = v => { try { const u = new URL(v, 'https://x.invalid'), p = u.pathname.replace(/\/+$/, ''); return /^https?:$/.test(u.protocol) && p === ''; } catch (e) { return false; } };
+  const ts = items.find(i => /ThreadSource/.test(i.title)) || {};
+  return { ghOk: g.ok === true && (g.repo || {}).full_name, ghAt: g.fetchedAt, bStatus: b && b.s, bErr: bj.error, scStatus: sc && sc.s, scErr: scj.error, pub: { n: items.length, bogusImages: items.reduce((n, i) => n + (Array.isArray(i.images) ? i.images.filter(isPage).length : 0), 0), bogusPrev: items.filter(i => i.preview_image && isPage(i.preview_image)).length, tsImages: ts.images || [], tsPrev: ts.preview_image || '' } };
 });
 check('GitHub proxy returns repo + fetchedAt on production', !!api.ghOk && !!api.ghAt, api);
 check('GitHub proxy reports missing repo cleanly (404 not-found)', api.bStatus === 404 && api.bErr === 'not-found', api);
 check('site-check refuses private/loopback hosts (SSRF guard)', api.scStatus === 400 && api.scErr === 'bad-url', api);
+check('public content API no longer serves web pages as gallery / preview images (production data healed on read)', api.pub && api.pub.n === 5 && api.pub.bogusImages === 0 && api.pub.bogusPrev === 0 && Array.isArray(api.pub.tsImages) && api.pub.tsImages.length === 0 && api.pub.tsPrev === '', api.pub);
 
 const dErrs = errs.splice(0);
 check('no unexpected console errors on desktop production run', dErrs.length === 0, dErrs.slice(0, 5));

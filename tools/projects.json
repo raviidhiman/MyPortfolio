@@ -15,7 +15,10 @@
     ],
     "live": "https://job-market-pipeliine.streamlit.app/",
     "repo": "https://github.com/raviidhiman/job-market-pipeline",
-    "preview": "/assets/projects/job-pipeline.png"
+    "preview": "/assets/projects/job-pipeline.png",
+    "images": [
+      "/assets/projects/job-pipeline.png"
+    ]
   },
   {
     "title": "Olist Brazilian E-commerce Analytics",
@@ -47,9 +50,13 @@
       "MongoDB Atlas",
       "JWT"
     ],
-    "live": "https://fabric-marketplace.vercel.app",
+    "live": "https://threadsource.onrender.com/",
     "repo": "https://github.com/raviidhiman/Fabric-Marketplace",
-    "preview": "/assets/projects/threadsource.jpg"
+    "preview": "/assets/projects/threadsource.jpg",
+    "images": [
+      "/assets/projects/threadsource.jpg",
+      "/assets/projects/threadsource-marketplace.jpg"
+    ]
   },
   {
     "title": "Brain Stroke Risk Prediction",
@@ -83,7 +90,11 @@
     ],
     "live": "https://liverr-mauve.vercel.app",
     "repo": "https://github.com/raviidhiman/Liverr",
-    "preview": "/assets/projects/liverr.jpg"
+    "preview": "/assets/projects/liverr.jpg",
+    "images": [
+      "/assets/projects/liverr.jpg",
+      "/assets/projects/liverr-services.jpg"
+    ]
   },
   {
     "title": "Published research paper (PDF)",

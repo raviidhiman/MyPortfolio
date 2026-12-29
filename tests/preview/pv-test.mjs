@@ -15,7 +15,11 @@ const extraProjects = [
   { title: 'Test Blocked Site', body: 'Blocked embed test.', icon: 'globe', url: '', details: '', live_url: 'https://github.com/raviidhiman/Liverr', repo_url: 'https://github.com/raviidhiman/Liverr', doc_url: '', project_type: '', category: 'Test', status: '', featured: false, tech: '', images: [], preview_image: '' },
   { title: 'Test Missing Repo', body: 'Missing repo test.', icon: 'briefcase', url: '', details: '', live_url: '', repo_url: 'https://github.com/raviidhiman/this-repo-does-not-exist-xyz123', doc_url: '', project_type: '', category: 'Test', status: '', featured: false, tech: '', images: [], preview_image: '' },
   { title: 'Test Offline Site', body: 'Offline site test.', icon: 'globe', url: '', details: '', live_url: 'https://no-such-host-xyz123.example.com/', repo_url: '', doc_url: '', project_type: 'website', category: 'Test', status: '', featured: false, tech: '', images: [], preview_image: '' },
-  { title: 'Test Doc', body: 'Doc card test.', icon: 'flask', url: '', details: '', live_url: '', repo_url: '', doc_url: 'https://docs.google.com/document/d/abcdefghijk/edit', project_type: 'doc', category: 'Test', status: '', featured: false, tech: '', images: [], preview_image: '' }
+  { title: 'Test Doc', body: 'Doc card test.', icon: 'flask', url: '', details: '', live_url: '', repo_url: '', doc_url: 'https://docs.google.com/document/d/abcdefghijk/edit', project_type: 'doc', category: 'Test', status: '', featured: false, tech: '', images: [], preview_image: '' },
+  // live site + real screenshots: the Live / Images / Both switcher and auto-rotation
+  { title: 'Test Live Shots', body: 'Live site with screenshots.', icon: 'globe', url: '', details: '', live_url: 'https://example.com/', repo_url: '', doc_url: '', project_type: '', category: 'Test', status: '', featured: false, tech: '', images: ['/assets/companion/robot-poster.png', '/assets/ravi-portrait.png'], preview_image: '' },
+  // the gallery / preview-image fields were mistakenly filled with the live site URL (what production ThreadSource had)
+  { title: 'Test Live Bad Shots', body: 'Live site with page URLs saved as screenshots.', icon: 'globe', url: '', details: '', live_url: 'https://example.com/', repo_url: '', doc_url: '', project_type: '', category: 'Test', status: '', featured: false, tech: '', images: ['https://example.com/'], preview_image: 'https://example.com/' }
 ];
 const results = [];
 const check = (name, ok, info) => { results.push({ name, ok: !!ok }); console.log((ok ? 'OK   ' : 'FAIL ') + name + (info !== undefined ? '  ' + (typeof info === 'string' ? info : JSON.stringify(info)) : '')); };
@@ -36,12 +40,15 @@ async function newPage(vp, mobile) {
 }
 const modalState = page => page.evaluate(() => {
   const st = PV.state(); const fb = document.querySelector('#pvBody .pv-fb:not([hidden])');
-  return { open: PV.isOpen(), src: st && st.src, fs: st && st.fs, dev: st && st.dev, idx: st && st.idx, zoom: st && st.zoom, pdfPage: st && st.pdfPage, pdfZoom: st && st.pdfZoom, tab: (document.querySelector('#pvSrc .pv-tab.on') || {}).textContent || '', title: document.querySelector('#pvTitle').textContent, bar: !document.querySelector('#pvBar').hidden, foot: !document.querySelector('#pvFoot').hidden, fb: fb ? fb.textContent.replace(/\s+/g, ' ').slice(0, 420) : '', frames: document.querySelectorAll('#pvBody iframe').length, loadHidden: !!document.querySelector('#pvBody .pv-loading[hidden]'), bodyCls: document.querySelector('#pvBody').className };
+  const webPane = document.querySelector('#pvBody .pv-pane-web'), imgPane = document.querySelector('#pvBody .pv-pane-img');
+  return { open: PV.isOpen(), src: st && st.src, view: st && st.view, fs: st && st.fs, dev: st && st.dev, idx: st && st.idx, zoom: st && st.zoom, pdfPage: st && st.pdfPage, pdfZoom: st && st.pdfZoom, tab: (document.querySelector('#pvSrc .pv-tab.on') || {}).textContent || '', tabs: [...document.querySelectorAll('#pvSrc .pv-tab')].map(b => b.textContent), title: document.querySelector('#pvTitle').textContent, bar: !document.querySelector('#pvBar').hidden, foot: !document.querySelector('#pvFoot').hidden, fb: fb ? fb.textContent.replace(/\s+/g, ' ').slice(0, 420) : '', frames: document.querySelectorAll('#pvBody iframe').length, loadHidden: !!document.querySelector('#pvBody .pv-loading[hidden]'), bodyCls: document.querySelector('#pvBody').className, panes: document.querySelectorAll('#pvBody .pv-pane').length, webHidden: webPane ? webPane.hidden : null, imgHidden: imgPane ? imgPane.hidden : null, rot: !!(st && st.rotPaused), rotTimer: !!(st && st.rotTimer), rotLbl: (document.querySelector('#pvBar .pv-rotlbl') || {}).textContent || '', rotBtn: (() => { const b = document.querySelector('#pvBar [data-pv-rot]'); return b ? { pressed: b.getAttribute('aria-pressed'), label: b.getAttribute('aria-label') } : null; })(), pref: (() => { try { return localStorage.getItem('pv_mode_v1') } catch (_) { return null } })(), galNo: (document.querySelector('#pvBar #pvGalNo') || {}).textContent || '', openNew: (document.querySelector('#pvBar .pv-open-new') || {}).getAttribute ? (document.querySelector('#pvBar .pv-open-new') || {}).href || '' : '' };
 });
+const slowRot = page => page.evaluate(() => PV._setRotation({ live: 60000, image: 60000 }));
+const resetRot = page => page.evaluate(() => { PV._setRotation({ live: 14000, image: 6000 }); try { localStorage.removeItem('pv_mode_v1') } catch (_) { } });
 async function clickTab(page, i) { await page.click(`#pj-t-projects-${i}`); await page.waitForTimeout(80); }
 async function openProj(page, i) { await clickTab(page, i); await page.click(`#pj-p-projects-${i} .pj-visual`); await page.waitForSelector('#pv.on', { timeout: 5000 }); await page.waitForTimeout(350); }
 async function waitModal(page, ms = 14000) {
-  try { await page.waitForFunction(() => { const st = PV.state(); if (!st) return true; const fb = document.querySelector('#pvBody .pv-fb:not([hidden])'); const gh = document.querySelector('#pvBody .gh-top'); const md = document.querySelector('#pvBody .md, #pvBody .gh-empty'); const gal = document.querySelector('#pvBody .gal-img'); const ld = document.querySelector('#pvBody .pv-loading'); const pdf = document.querySelector('#pvBody .pv-pdf'); return fb || gh || (st.src === 'image' && gal) || (st.src === 'pdf' && ld && ld.hidden) || (st.src === 'brief') || (st.src === 'doc') || (st.src === 'website' && ld && ld.hidden); }, null, { timeout: ms }); } catch (e) { }
+  try { await page.waitForFunction(() => { const st = PV.state(); if (!st) return true; const fb = document.querySelector('#pvBody .pv-fb:not([hidden])'); const gh = document.querySelector('#pvBody .gh-top'); const md = document.querySelector('#pvBody .md, #pvBody .gh-empty'); const gal = document.querySelector('#pvBody .gal-img'); const ld = document.querySelector('#pvBody .pv-loading'); const pdf = document.querySelector('#pvBody .pv-pdf'); if (st.src === 'both') return fb || (ld && ld.hidden && gal && gal.complete && gal.naturalWidth > 0); return fb || gh || (st.src === 'image' && gal) || (st.src === 'pdf' && ld && ld.hidden) || (st.src === 'brief') || (st.src === 'doc') || (st.src === 'website' && ld && ld.hidden); }, null, { timeout: ms }); } catch (e) { }
   await page.waitForTimeout(300);
 }
 async function escClose(page) { await page.keyboard.press('Escape'); await page.waitForTimeout(120); if (await page.evaluate(() => PV.isOpen() && PV.state() && PV.state().fs)) { await page.keyboard.press('Escape'); await page.waitForTimeout(120); } if (await page.evaluate(() => PV.isOpen())) { await page.keyboard.press('Escape'); await page.waitForTimeout(120); } await page.waitForFunction(() => !PV.isOpen() && document.querySelector('#pv').hidden, null, { timeout: 4000 }); }
@@ -55,7 +62,7 @@ let r = await d.evaluate(() => ({
   noTabIdx: document.querySelectorAll('#secs .pj-visual').length === 5,
   links: [...document.querySelectorAll('#pj-p-projects-0 .pj-links a')].map(a => a.textContent.trim())
 }));
-check('projects section renders 5 real + 6 test tabs, each with a visual button and preview button', r.tabs === 11 && r.visuals === 11 && r.previewBtns === 11, r);
+check('projects section renders 5 real + 8 test tabs, each with a visual button and preview button', r.tabs === 13 && r.visuals === 13 && r.previewBtns === 13, r);
 check('no iframe exists on the page before any preview is opened', r.iframes === 0, { iframes: r.iframes });
 check('project 0 shows Live pill, category, chips and Live/GitHub links', r.status[0] === 'Live' && r.chips >= 3 && /Live website/.test(r.pill) && r.links.length === 2, { status: r.status, chips: r.chips, pill: r.pill, links: r.links });
 check('preview js + css + central config are embedded', await d.evaluate(() => typeof PV === 'object' && PROJECT_META.length >= 7 && !!document.querySelector('#pv')), null);
@@ -63,13 +70,44 @@ check('preview js + css + central config are embedded', await d.evaluate(() => t
 await d.locator('#projects').scrollIntoViewIfNeeded(); await d.waitForTimeout(250);
 await d.screenshot({ path: `${OUT}/d-projects.png` });
 
-// -- 1. ThreadSource: live website preview
+// -- 1. ThreadSource: live website + screenshots (defaults to Both, rotating)
+await slowRot(d);
 await openProj(d, 2);
 r = await modalState(d);
-check('ThreadSource opens in website mode with toolbar + footer', r.src === 'website' && r.bar && r.foot && r.frames === 1, r);
+check('ThreadSource opens in "Both" mode with Live / Images (2) / Both / GitHub tabs, toolbar + footer', r.src === 'both' && r.bar && r.foot && r.frames === 1 && r.panes === 2 && JSON.stringify(r.tabs) === JSON.stringify(['Live', 'Images (2)', 'Both', 'GitHub']), { src: r.src, tabs: r.tabs, panes: r.panes, frames: r.frames });
+check('ThreadSource "Both" starts on the live website pane with rotation armed and a pause button', r.view === 'website' && r.webHidden === false && r.imgHidden === true && r.rot === false && r.rotTimer === true && !!r.rotBtn && r.rotBtn.pressed === 'false' && /^Live/.test(r.rotLbl), r.rotBtn);
 await waitModal(d, 15000);
 r = await modalState(d);
-check('ThreadSource live iframe loads, or times out into the fallback (never hangs)', r.frames === 1 && (!r.fb || /timed out/i.test(r.fb)), r.fb ? 'fallback: ' + r.fb.slice(0, 50) : 'frame loaded');
+check('ThreadSource live iframe loads, or falls back with a clear reason (never hangs)', r.frames === 1 && (!r.fb || /timed out|does not allow|could not be reached/i.test(r.fb)), r.fb ? 'fallback: ' + r.fb.slice(0, 50) : 'frame loaded');
+check('ThreadSource screenshots are the real project images, not the site URL', await d.evaluate(() => { const it = S.find(s => s.id === 'projects').items[2], P = PV.meta(it); return P.images.length === 2 && P.images.every(u => /^\/assets\/projects\/.+\.(jpe?g|png)$/.test(u)) && /\.(jpe?g|png)$/.test(P.preview) && P.type === 'website'; }), null);
+// clicking inside the content hands control to the visitor (pauses); the button flips to Play
+await d.evaluate(() => { const w = document.querySelector('#pvBody .pv-pane-web .pv-stage-wrap'); w.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); });
+await d.waitForTimeout(120);
+r = await modalState(d);
+check('touching the preview content pauses auto-rotation and flips the button to Play', r.rot === true && r.rotTimer === false && r.rotBtn.pressed === 'true' && /Start auto-rotation/.test(r.rotBtn.label), r.rotBtn);
+// even with very short timings, a paused rotation does not advance on its own
+await d.evaluate(() => PV._setRotation({ live: 450, image: 450 }));
+await d.waitForTimeout(1100);
+check('paused rotation does not advance on its own', await d.evaluate(() => PV.state().view === 'website'), null);
+// pressing Play resumes: live pane -> first screenshot, then the next screenshot, then back to live
+await d.click('#pvBar [data-pv-rot]');
+r = await modalState(d);
+check('Play button restarts auto-rotation with the timer armed', r.rot === false && r.rotTimer === true && r.rotBtn.pressed === 'false', r.rotBtn);
+// record every pane change so the cycle can be asserted without racing the timer
+await d.evaluate(() => { window.__rotLog = []; const s0 = PV.state(); window.__rotLog.push(s0.view + ':' + s0.idx); window.__rotTick = setInterval(() => { const s = PV.state(); if (!s) return; const k = s.view + ':' + s.idx; if (window.__rotLog[window.__rotLog.length - 1] !== k) window.__rotLog.push(k); }, 15); });
+await d.waitForFunction(() => { const l = window.__rotLog || []; return l.includes('image:0') && l.includes('image:1') && l.indexOf('website:0', l.indexOf('image:1')) > 0; }, null, { timeout: 5000 }).catch(() => { });
+r = await d.evaluate(() => { clearInterval(window.__rotTick); const s = PV.state(), web = document.querySelector('#pvBody .pv-pane-web'), img = document.querySelector('#pvBody .pv-pane-img'); return { log: window.__rotLog, view: s.view, idx: s.idx, frames: document.querySelectorAll('#pvBody iframe').length }; });
+check('rotation cycles live pane -> screenshot 1 -> screenshot 2 -> live pane (iframe stays mounted throughout)', JSON.stringify(r.log.slice(0, 4)) === JSON.stringify(['website:0', 'image:0', 'image:1', 'website:0']) && r.frames === 1, r.log);
+// show screenshot 1 once for the screenshot, then pause on the live pane so the remaining checks have a steady view
+await d.waitForFunction(() => PV.state().view === 'image', null, { timeout: 3000 }).catch(() => { });
+await d.screenshot({ path: `${OUT}/d-threadsource-both.png` });
+await slowRot(d);
+let pausedOnWeb = false;
+for (let i = 0; i < 60 && !pausedOnWeb; i++) {
+  pausedOnWeb = await d.evaluate(() => { const s = PV.state(); if (!s) return true; const b = document.querySelector('#pvBar [data-pv-rot]'); if (!b) return false; const pressed = b.getAttribute('aria-pressed'); if (s.view === 'website' && pressed === 'false') { b.click(); return false; } if (s.view === 'image' && pressed === 'true') { b.click(); return false; } return s.rotPaused && s.view === 'website'; });
+  if (!pausedOnWeb) await d.waitForTimeout(40);
+}
+check('pause button stops the rotation on the live pane and clears the timer', pausedOnWeb && await d.evaluate(() => PV.state().src === 'both' && PV.state().rotPaused === true && PV.state().rotTimer === 0 && PV.state().view === 'website'), null);
 // device switching
 await d.click('[data-pv-dev="phone"]'); await d.waitForTimeout(200);
 r = await d.evaluate(() => ({ dev: PV.state().dev, attr: document.querySelector('.pv-stage-wrap').getAttribute('data-dev'), w: Math.round(document.querySelector('.pv-device').getBoundingClientRect().width) }));
@@ -93,11 +131,11 @@ check('second Escape closes modal and restores focus to opener', await d.evaluat
 // -- 2. Liverr
 await openProj(d, 4); await waitModal(d, 16000);
 r = await modalState(d);
-check('Liverr live preview loads, or times out into the fallback (never hangs)', r.src === 'website' && r.frames === 1 && (!r.fb || /timed out/i.test(r.fb)), r.fb ? 'fallback: ' + r.fb.slice(0, 50) : 'frame loaded');
+check('Liverr live preview loads, or falls back with a clear reason (never hangs)', r.src === 'both' && r.frames === 1 && (!r.fb || /timed out|does not allow|could not be reached/i.test(r.fb)), r.fb ? 'fallback: ' + r.fb.slice(0, 50) : 'frame loaded');
 await d.screenshot({ path: `${OUT}/d-liverr.png` });
 // switch to GitHub tab from the header (multi-source tabs)
 r = await d.evaluate(() => [...document.querySelectorAll('#pvSrc .pv-tab')].map(b => b.textContent));
-check('Liverr offers Live website + GitHub source tabs', r.length === 2 && /GitHub/.test(r[1]), r);
+check('Liverr offers Live / Images (2) / Both / GitHub source tabs', r.length === 4 && r[0] === 'Live' && r[1] === 'Images (2)' && r[2] === 'Both' && /GitHub/.test(r[3]), r);
 await d.click('#pvSrc [data-pv-src="github"]'); await waitModal(d);
 r = await d.evaluate(() => ({ src: PV.state().src, top: (document.querySelector('.gh-id h3') || {}).textContent || '', srcLink: (document.querySelector('.gh-actions a.pri') || {}).href || '', readme: !!document.querySelector('.gh-readme'), imgs: document.querySelectorAll('.md img').length, scripts: document.querySelectorAll('#pvBody script').length }));
 check('Liverr GitHub tab shows repo card + View Source Code link', r.src === 'github' && /Liverr/.test(r.top) && /github\.com\/raviidhiman\/Liverr/.test(r.srcLink) && r.readme && r.scripts === 0, r);
@@ -173,6 +211,50 @@ check('gallery reset returns to fit (100%)', r.zoom === 1 && r.lbl === '100%' &&
 await d.screenshot({ path: `${OUT}/d-gallery.png` });
 await d.click('[data-pv-fs]'); await d.waitForTimeout(200);
 check('gallery fullscreen toggles', await d.evaluate(() => PV.state().fs === true && document.querySelector('#pv').classList.contains('pv-full')), null);
+await escClose(d);
+
+// -- 7b. Synthetic: live site + screenshots → Live / Images / Both switcher, saved preference
+await resetRot(d); await slowRot(d);
+await openProj(d, 11); await waitModal(d, 16000);
+r = await modalState(d);
+check('live + screenshots project defaults to Both (live pane + 2 panes, timer armed)', r.src === 'both' && r.view === 'website' && r.bodyCls === 'pv-body pv-both' && r.panes === 2 && r.frames === 1 && r.rot === false && r.rotTimer === true && JSON.stringify(r.tabs) === JSON.stringify(['Live', 'Images (2)', 'Both']), { src: r.src, view: r.view, tabs: r.tabs, panes: r.panes, cls: r.bodyCls });
+// visitor picks Images
+await d.click('#pvSrc [data-pv-src="image"]'); await d.waitForTimeout(700);
+r = await modalState(d);
+const g1 = await d.evaluate(() => ({ img: document.querySelector('.gal-img').naturalWidth, thumbs: document.querySelectorAll('.gal-th').length, count: (document.querySelector('.gal-count') || {}).textContent, bar: (document.querySelector('#pvBar').innerText || '').replace(/\s+/g, ' ') }));
+check('Images tab shows only the gallery (no frame, no rotation) and remembers the choice', r.src === 'image' && r.view === 'image' && r.bodyCls === 'pv-body pv-image' && r.panes === 0 && r.frames === 0 && r.rotTimer === false && r.pref === 'image' && g1.thumbs === 2 && g1.img > 0 && /01 \/ 02/.test(g1.count), { src: r.src, pref: r.pref, thumbs: g1.thumbs, count: g1.count });
+await escClose(d);
+await openProj(d, 11); await d.waitForTimeout(700);
+r = await modalState(d);
+check('reopening the project restores the saved Images view', r.src === 'image' && r.frames === 0 && r.pref === 'image', { src: r.src, pref: r.pref });
+// visitor picks Live
+await d.click('#pvSrc [data-pv-src="website"]'); await d.waitForTimeout(500);
+r = await modalState(d);
+check('Live tab shows only the live frame and saves website as the preference', r.src === 'website' && r.bodyCls === 'pv-body pv-website' && r.frames === 1 && r.panes === 0 && r.rotTimer === false && r.pref === 'website', { src: r.src, pref: r.pref, frames: r.frames });
+await d.screenshot({ path: `${OUT}/d-live-only.png` });
+await escClose(d);
+await openProj(d, 11); await d.waitForTimeout(500);
+r = await modalState(d);
+check('reopening again restores the saved Live view', r.src === 'website' && r.frames === 1 && r.pref === 'website', { src: r.src, pref: r.pref });
+// visitor picks Both again → back to rotating, starting from the live pane
+await d.click('#pvSrc [data-pv-src="both"]'); await d.waitForTimeout(400);
+r = await modalState(d);
+check('Both tab returns to the rotating live + screenshots view and saves both', r.src === 'both' && r.view === 'website' && r.panes === 2 && r.rotTimer === true && r.pref === 'both', { src: r.src, view: r.view, pref: r.pref });
+await escClose(d);
+
+// -- 7c. Synthetic: page URLs saved as gallery / preview-image are ignored (live site stays live)
+const badMeta = await d.evaluate(() => {
+  const base = { body: 'x', icon: 'globe', url: '', details: '', repo_url: '', doc_url: '', project_type: '', category: '', status: '', featured: false, tech: '', live_url: 'https://example.com/' };
+  const bad = PV.meta({ ...base, title: 'Zz Bad Shots', images: ['https://example.com/', 'https://example.com/index.html', 'https://example.com'], preview_image: 'https://example.com/' });
+  const good = PV.meta({ ...base, title: 'Zz Good Shots', images: ['/assets/a.png', 'https://cdn.example.com/shot?id=7', 'https://example.com/'], preview_image: 'https://example.com/' });
+  const urls = ['https://threadsource.onrender.com/', 'https://x.com/a.jpg', 'https://x.com/shot?id=3', '/assets/projects/x.png', '/api/media?id=3', 'https://images.unsplash.com/photo-1?w=800', 'data:image/png;base64,xx', '/', 'https://x.com/page.html', 'https://x.com/about.php'].map(u => [u, PV._imgUrl(u)]);
+  return { bad: { type: bad.type, images: bad.images, preview: bad.preview, live: bad.live }, good: { type: good.type, images: good.images, preview: good.preview, live: good.live }, urls };
+});
+check('gallery/preview-image fields pointing at web pages are rejected as screenshots (live site stays live)', badMeta.bad.type === 'website' && badMeta.bad.images.length === 0 && badMeta.bad.preview === '' && badMeta.bad.live === 'https://example.com/' && badMeta.good.type === 'website' && badMeta.good.images.length === 2 && badMeta.good.preview === '/assets/a.png', badMeta.bad);
+check('image URL heuristic: accepts image files + image endpoints, rejects site roots/pages', badMeta.urls.every(([u, ok]) => ok === (/^https:\/\/x\.com\/(a\.jpg|shot\?id=3)$/.test(u) || /^\/assets\/projects\/x\.png$/.test(u) || /^\/api\/media\?id=3$/.test(u) || /^https:\/\/images\.unsplash\.com\/photo-1\?w=800$/.test(u))), badMeta.urls);
+await openProj(d, 12); await waitModal(d, 16000);
+r = await modalState(d);
+check('project with only page URLs in its image fields opens as a plain live website (no Both / Images tabs, no broken gallery)', r.src === 'website' && r.tabs.length === 0 && r.panes === 0 && r.frames === 1 && /pv-website/.test(r.bodyCls), { src: r.src, tabs: r.tabs, cls: r.bodyCls });
 await escClose(d);
 
 // -- 8. Synthetic: broken gallery image → error state + retry next works
@@ -251,8 +333,8 @@ r = await m.evaluate(() => ({ visW: Math.round(document.querySelector('#pj-p-pro
 check('mobile projects: visual fits viewport, single column, no horizontal scroll', r.visW <= 360 && r.overflowX === false && r.panelCols === 1, r);
 
 await openProj(m, 2); await waitModal(m, 16000);
-r = await m.evaluate(() => { const x = document.querySelector('.pv-dlg').getBoundingClientRect(), c = document.querySelector('.pv-x').getBoundingClientRect(); return { src: PV.state().src, w: Math.round(x.width), h: Math.round(x.height), top: Math.round(x.top), close: [Math.round(c.width), Math.round(c.height), Math.round(c.right)], vw: innerWidth, vh: innerHeight, fb: !!document.querySelector('#pvBody .pv-fb:not([hidden])'), bodyOverflowX: document.querySelector('#pvBody').scrollWidth > document.querySelector('#pvBody').clientWidth + 1, headH: Math.round(document.querySelector('.pv-head').getBoundingClientRect().height) }; });
-check('mobile website preview is full-screen sheet, close button reachable, no horizontal overflow', r.w === 390 && r.h === 844 && r.top === 0 && r.close[0] >= 38 && r.close[2] <= 390 && r.close[1] >= 38 && !r.bodyOverflowX, r);
+r = await m.evaluate(() => { const x = document.querySelector('.pv-dlg').getBoundingClientRect(), c = document.querySelector('.pv-x').getBoundingClientRect(); return { src: PV.state().src, w: Math.round(x.width), h: Math.round(x.height), top: Math.round(x.top), close: [Math.round(c.width), Math.round(c.height), Math.round(c.right)], vw: innerWidth, vh: innerHeight, fb: !!document.querySelector('#pvBody .pv-fb:not([hidden])'), bodyOverflowX: document.querySelector('#pvBody').scrollWidth > document.querySelector('#pvBody').clientWidth + 1, headH: Math.round(document.querySelector('.pv-head').getBoundingClientRect().height), barRight: [...document.querySelectorAll('#pvBar > *')].every(el => el.getBoundingClientRect().right <= innerWidth + 1), tabsRight: document.querySelector('#pvSrc').getBoundingClientRect().right <= innerWidth + 1, rotBtn: (() => { const b = document.querySelector('#pvBar [data-pv-rot]'); if (!b) return null; const r2 = b.getBoundingClientRect(); return r2.width >= 28 && r2.right <= innerWidth + 1; })() }; });
+check('mobile Both preview is a full-screen sheet, close button + rotation control reachable, toolbar wraps without overflow', r.src === 'both' && r.w === 390 && r.h === 844 && r.top === 0 && r.close[0] >= 38 && r.close[2] <= 390 && r.close[1] >= 38 && !r.bodyOverflowX && r.barRight && r.tabsRight && r.rotBtn === true, { src: r.src, barRight: r.barRight, tabsRight: r.tabsRight, rotBtn: r.rotBtn, close: r.close });
 await m.screenshot({ path: `${OUT}/m-threadsource.png` });
 // switch tab to GitHub on mobile
 if (await m.$('#pvSrc [data-pv-src="github"]')) { await m.click('#pvSrc [data-pv-src="github"]'); await waitModal(m); await m.screenshot({ path: `${OUT}/m-github.png` }); const g = await m.evaluate(() => ({ top: (document.querySelector('.gh-id h3') || {}).textContent || '', ox: document.documentElement.scrollWidth > innerWidth + 1, dl: document.querySelector('#pvSrc').getBoundingClientRect().right <= innerWidth + 1 })); check('mobile GitHub tab renders within the viewport', /Fabric-Marketplace/.test(g.top) && !g.ox, g); }
@@ -282,6 +364,27 @@ await escClose(m);
 
 check('no unexpected console errors on mobile', merrs.length === 0, merrs.slice(0, 4));
 await mctx.close();
+
+// ================= reduced motion =================
+const rctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+const rp = await rctx.newPage(); const rerrs = [];
+rp.on('pageerror', e => rerrs.push(e.message));
+await rp.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+await rp.waitForSelector('#secs .pj-visual', { timeout: 20000 });
+try { await rp.waitForFunction(() => !document.body.classList.contains('logo-intro-on') && !document.body.classList.contains('logo-open'), null, { timeout: 12000 }); } catch (_) { }
+await rp.evaluate(() => PV._setRotation({ live: 300, image: 300 }));
+await openProj(rp, 11); await waitModal(rp, 16000);
+r = await rp.evaluate(() => { const st = PV.state(), f = document.querySelector('#pvBar .pv-rotfill'), b = document.querySelector('#pvBar [data-pv-rot]'); return { src: st.src, view: st.view, rot: st.rotPaused, timer: st.rotTimer, pressed: b && b.getAttribute('aria-pressed'), label: b && b.getAttribute('aria-label'), anim: f ? getComputedStyle(f).animationName : '', scale: f ? getComputedStyle(f).transform : '' }; });
+check('reduced motion: Both mode starts on the live pane with rotation paused and no progress animation', r.src === 'both' && r.view === 'website' && r.rot === true && !r.timer && r.pressed === 'true' && /Start auto-rotation/.test(r.label) && r.anim === 'none' && /matrix\(0/.test(r.scale), r);
+await rp.waitForTimeout(900);
+check('reduced motion: paused rotation does not advance on its own', await rp.evaluate(() => PV.state().view === 'website'), null);
+await rp.click('#pvBar [data-pv-rot]'); await rp.waitForTimeout(120);
+r = await rp.evaluate(() => ({ rot: PV.state().rotPaused, timer: !!PV.state().rotTimer }));
+check('reduced motion: the visitor can still opt in with Play (manual start arms the timer)', r.rot === false && r.timer === true, r);
+await rp.waitForFunction(() => PV.state().view === 'image', null, { timeout: 2500 }).then(() => check('reduced motion: once started, the rotation advances', true, null)).catch(() => check('reduced motion: once started, the rotation advances', false, null));
+await escClose(rp);
+check('reduced motion: no page errors', rerrs.length === 0, rerrs);
+await rctx.close();
 
 await browser.close(); server.close();
 const failed = results.filter(x => !x.ok);

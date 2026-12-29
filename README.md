@@ -175,15 +175,22 @@ is added or changed once (in `/admin`, or in the central config) and the preview
   image, featured). Values saved in the database override the baked config for that item, so new projects never need a
   code change. Links from the item's **Live / GitHub / Docs** fields are used when the config entry has none.
 * Resolution: `PV.meta(x)` merges the DB/API item with the config entry matched by title slug; `PV.fromItem(x)` turns
-  an item row into that shape. With no explicit type the order is `pdf` → `image` (gallery) → `website` (live URL) →
+  an item row into that shape. With no explicit type the order is `pdf` → `website` (live URL) → `image` (gallery) →
   `github` (repo URL) → `doc` → `brief`; an explicit type degrades to the next available source when its URL is missing.
-  With no explicit status the pill is inferred (`live`, `publication`, `open-source`, `case-study`).
+  A live website therefore stays a live website even when it also has screenshots (the screenshots become the
+  **Images** tab instead of replacing the live preview). With no explicit status the pill is inferred (`live`,
+  `publication`, `open-source`, `case-study`).
+* **Gallery images must be images, not web pages.** A screenshot URL has to be an image file (`…jpg/png/webp/…`) or a
+  non-root image endpoint; site roots (`https://site.com/`), `.html/.php/…` pages and `data:` URLs are ignored. The
+  public API and `/admin` also strip/reject such values, so old rows where the live site URL was typed into the gallery
+  or preview-image field heal on read and can no longer be saved. `preview` falls back to the first valid gallery image.
 
 **Preview types**
 
 | Type | What opens |
 |---|---|
-| Website | Sandboxed iframe inside browser chrome (address bar, reload, responsive desktop / tablet / phone widths, fullscreen, open in new tab). A loading skeleton shows at once; `/api/public/site-check` pre-checks blocking headers, and a 12 s timeout or error swaps in a fallback card with the preview image, **Try again** and **Open in new tab**. |
+| Website | Sandboxed iframe inside browser chrome (address bar, reload with cache-buster, responsive desktop / tablet / phone widths, fullscreen, open in new tab). A loading skeleton shows at once; `/api/public/site-check` pre-checks blocking headers, and a 12 s timeout or error swaps in a fallback card with the preview image, **Try again** and **Open in new tab**. |
+| Live + Images (Both) | When a project has a live link **and** gallery screenshots, the header offers **Live | Images (n) | Both**. *Both* (the default) shows the live site, then rotates through the screenshots and back (14 s live, 6 s per screenshot), keeping the iframe mounted so the site is not reloaded. A pause/play button with a progress bar sits in the toolbar; touching the preview content or tabbing into it also pauses, and Play resumes. Rotation never runs in a hidden tab, starts paused when the visitor prefers reduced motion (Play still works), and the visitor's last choice (Live / Images / Both) is remembered in `localStorage` (`pv_mode_v1`). |
 | GitHub | Live repo card through the server-side proxy `/api/public/github/:owner/:repo`: name, description, owner, stars, forks, language, topics, sanitized README (headings, lists, code, links, images), **View Source Code** and **Live site** links. Private/missing/rate-limited repos show a clear message with retry. |
 | Images | Gallery with previous/next, thumbnail dots, zoom (1× → 1.5× → 2×, click to pan), fullscreen, lazy loading, per-image error state and an "Open original" link. |
 | PDF | Inline PDF.js-style browser viewer in an iframe with page navigation, zoom presets, fullscreen and **Download PDF**; other document links open as a document card. |
@@ -210,16 +217,20 @@ is added or changed once (in `/admin`, or in the central config) and the preview
 1. `/admin` → Content → add/edit the item; fill title, description, details, **Live** / **GitHub** / **Docs** links, and
    optionally pick a preview type, status, category, tech, gallery and preview image. Save. (Or add an entry to
    `tools/projects.json` and rebuild `index.html` with `python tools/build_public_v2.py <pre-rebuild source>`.)
-2. Put preview screenshots in `assets/projects/` and reference them as `/assets/projects/<name>.jpg`.
+2. Put preview screenshots in `assets/projects/` and reference them as `/assets/projects/<name>.jpg`. Add a live link
+   plus one or more screenshots (in either `/admin` or `tools/projects.json` `images`) and the project automatically
+   gets the Live / Images / Both switcher with auto-rotation — never paste the live site URL itself into the gallery or
+   preview-image fields (it is rejected; screenshots must be image files).
 3. Nothing in `project_preview.js` / `.css` needs to change unless you want a brand-new preview type.
 
 **Tests / limitations**
 
-* `tests/preview/` holds the Node + Playwright suite (see its README): `npm test` runs ~55 checks against the built
-  `index.html` with a local stand-in for the API (desktop + phone); `npm run live` runs the production smoke test.
-  Together they cover every preview type, live/blocked/offline sites, repos with/without README (including the
-  rate-limited API fallback path), PDFs, galleries with broken images, loading and error states, keyboard/fullscreen
-  behaviour, CSP and console cleanliness.
+* `tests/preview/` holds the Node + Playwright suite (see its README): `npm test` runs ~70 checks against the built
+  `index.html` with a local stand-in for the API (desktop + phone + reduced motion); `npm run live` runs the production
+  smoke test. Together they cover every preview type, Live / Images / Both switching, auto-rotation (live → screenshots
+  → live), pause/play, saved preference, rejection of web-page URLs in image fields, live/blocked/offline sites, repos
+  with/without README (including the rate-limited API fallback path), PDFs, galleries with broken images, loading and
+  error states, keyboard/fullscreen behaviour, CSP and console cleanliness.
 * Sites that send `X-Frame-Options: DENY/SAMEORIGIN` or a restrictive `frame-ancestors`, or block cross-origin
   requests, cannot be embedded by any browser — the modal shows the fallback card and the *Open in new tab* button.
 * README images come from the repo's raw content over the public API; privately hosted images inside an otherwise

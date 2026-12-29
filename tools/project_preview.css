@@ -85,7 +85,25 @@ body.pv-open{overflow:hidden}
 .pv-open-new:hover{background:var(--prihov)}
 .pv-open-new svg{width:13px;height:13px}
 .pv-body{position:relative;flex:1;min-height:0;overflow:auto;background:var(--paper);outline:none;overscroll-behavior:contain}
-.pv-body.pv-website,.pv-body.pv-pdf,.pv-body.pv-image{overflow:hidden}
+.pv-body.pv-website,.pv-body.pv-pdf,.pv-body.pv-image,.pv-body.pv-both{overflow:hidden}
+/* live website + screenshots: "Both" mode keeps both panes mounted and rotates which one is visible */
+.pv-panes{position:relative;width:100%;height:100%;min-height:0}
+.pv-pane{position:absolute;inset:0;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.pv-pane[hidden]{display:none}
+.pv-pane>.pv-stage-wrap{flex:1;height:auto;min-height:0}
+.pv-pane .pv-frame{min-height:0}
+.pv-pane>.gal{flex:1;height:auto;min-height:0}
+.pv-rot{display:inline-flex;align-items:center;gap:7px;flex:none;min-height:34px;padding:0 10px 0 2px;border-radius:9px;border:1px solid var(--line);background:var(--card)}
+.pv-rot .pv-rotbtn{width:30px;height:30px}
+.pv-rot .pv-rotbtn svg{width:13px;height:13px}
+.pv-rot.paused .pv-rotlbl{color:var(--mut)}
+.pv-rotmeta{display:flex;flex-direction:column;gap:5px;min-width:88px}
+.pv-rotlbl{font:600 9.5px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);white-space:nowrap}
+.pv-rottrack{display:block;height:3px;border-radius:99px;background:rgba(12,42,34,.12);overflow:hidden}
+.pv-rotfill{display:block;width:100%;height:100%;border-radius:99px;background:var(--red);transform-origin:left center;animation:pvRotFill linear both}
+.pv-rotfill.paused{animation-play-state:paused}
+@keyframes pvRotFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.pv-rotfill{animation:none}.pv-rotfill.paused{transform:scaleX(0)}}
 .pv-foot{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;padding:9px 18px;border-top:1px solid var(--line);background:var(--card);font:500 11.5px/1.45 var(--f-mono);letter-spacing:.01em;color:var(--mut)}
 .pv-foot[hidden]{display:none}
 .pv-foot a{color:var(--red);font-weight:600;text-decoration:none}
