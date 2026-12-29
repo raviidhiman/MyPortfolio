@@ -40,7 +40,12 @@ const base = await d.evaluate(() => {
 });
 check('production serves 5 project tabs with preview metadata', base.cards.length === 5 && base.hasPV && base.pm === 'https://job-market-pipeliine.streamlit.app/', { n: base.cards.length, pm: base.pm, hasPV: base.hasPV });
 check('no iframe is on the page before opening a preview', base.iframes === 0, { iframes: base.iframes });
-check('project 0 card: Live pill, status, category, tech chips, thumbnail', base.cards[0].pill === 'Live website' && base.cards[0].status === 'Live' && base.cards[0].statusVisible && /Data engineering/.test(base.cards[0].cat) && base.cards[0].chips >= 4 && base.cards[0].thumb, base.cards[0]);
+const tsCard = base.cards.find(c => /ThreadSource/.test(c.tab)) || {};
+check('ThreadSource card: Live pill, status, category, tech chips, thumbnail', tsCard.pill === 'Live website' && tsCard.status === 'Live' && tsCard.statusVisible && /Full-stack|marketplace/i.test(tsCard.cat || '') && tsCard.chips >= 4 && tsCard.thumb, tsCard);
+// production order can change when the owner reorders projects in /admin, so always locate tabs by title
+const idxOf = (page, re) => page.evaluate(src => [...document.querySelectorAll('#secs .pj-tab')].findIndex(t => new RegExp(src, 'i').test(t.textContent.replace(/\s+/g, ' '))), re.source);
+const IDX = { ts: await idxOf(d, /ThreadSource/), ol: await idxOf(d, /Olist/), job: await idxOf(d, /Remote Job/), lv: await idxOf(d, /Liverr/), bs: await idxOf(d, /Brain Stroke/) };
+check('project tabs are located by title (ThreadSource / Olist / Remote Job / Liverr / Brain Stroke)', Object.values(IDX).every(i => i >= 0) && new Set(Object.values(IDX)).size === 5, IDX);
 check('4 of 5 preview tabs carry screenshots (the brief-style tab has a cover)', base.imgs.length === 4 && base.cards.filter(c => c.thumb).length === 4, { thumbs: base.cards.filter(c => c.thumb).length });
 const thumbRes = [];
 for (let i = 0; i < 5; i++) {
@@ -53,11 +58,11 @@ check('every project screenshot loads as soon as its tab is shown', thumbRes.fil
 await d.click('#pj-t-projects-0'); await sleep(150);
 
 // 1) ThreadSource (live website + screenshots → default "Both" rotating view)
-await d.click('#pj-t-projects-2'); await sleep(150);
-await d.click('#pj-p-projects-2 .pj-visual');
+await d.click(`#pj-t-projects-${IDX.ts}`); await sleep(150);
+await d.click(`#pj-p-projects-${IDX.ts} .pj-visual`);
 await d.waitForSelector('#pv.on'); await sleep(3500);
 let r = await st(d);
-check('ThreadSource opens in the rotating "Both" view: live pane + screenshot pane, iframe mounted, Live / Images (2) / Both / GitHub tabs', r.src === 'both' && r.pv && r.pv.src === 'both' && r.pv.view === 'website' && r.pv.panes === 2 && r.frames === 1 && r.bodyCls.includes('pv-both') && /Live website/.test(r.tabs.join('|')) && r.tabs.includes('Images (2)') && r.tabs.includes('Both') && r.tabs.includes('GitHub'), { tabs: r.tabs, pv: r.pv, frames: r.frames });
+check('ThreadSource opens in the rotating "Both" view: live pane + screenshot pane, iframe mounted, Live / Images (2) / Both / GitHub tabs', r.pv && r.pv.src === 'both' && r.pv.view === 'website' && r.pv.panes === 2 && r.frames === 1 && /pv-both/.test(r.bodyCls || '') && r.tabs.includes('Live') && r.tabs.includes('Images (2)') && r.tabs.includes('Both') && r.tabs.includes('GitHub'), { tabs: r.tabs, pv: r.pv, cls: r.bodyCls, frames: r.frames });
 check('ThreadSource "Both" view shows the auto-rotation control with a progress indicator and pause button', !!r.pv && !!r.pv.rotBtn && /Pause auto-rotation/.test(r.pv.rotBtn) && /^Live/.test(r.pv.viewLbl) && await d.evaluate(() => { const f = document.querySelector('#pvBar .pv-rotfill'); return !!f && getComputedStyle(f).animationName === 'pvRotFill' && parseFloat(getComputedStyle(f).animationDuration) > 1; }), r.pv);
 await d.screenshot({ path: OUT + '/d-threadsource.png' });
 // pause rotation so the responsive/fullscreen checks run on a steady live pane
@@ -87,21 +92,21 @@ await d.screenshot({ path: OUT + '/d-threadsource-github.png' });
 await d.click('#pvSrc [data-pv-src="image"]'); await sleep(1200);
 r = await st(d);
 const gal = await d.evaluate(() => ({ cls: document.querySelector('#pvBody').className, thumbs: document.querySelectorAll('#pvBody .gal-th').length, imgs: [...document.querySelectorAll('#pvBody .gal-th img, #pvBody .gal-img')].map(i => ({ src: i.getAttribute('src'), ok: i.complete && i.naturalWidth > 0 })), count: (document.querySelector('#pvBody .gal-count') || {}).textContent || '' }));
-check('ThreadSource Images tab shows the 2 real screenshots (loaded, not the live site URL)', r.src === 'image' && /pv-image/.test(gal.cls) && gal.thumbs === 2 && /01 \/ 02/.test(gal.count) && gal.imgs.length >= 3 && gal.imgs.every(i => /^\/assets\/projects\//.test(i.src) && i.ok) && r.frames === 0 && r.pv.pref === 'image', { cls: gal.cls, thumbs: gal.thumbs, count: gal.count, imgs: gal.imgs.map(i => ({ src: i.src, ok: i.ok })), pref: r.pv && r.pv.pref });
+check('ThreadSource Images tab shows the 2 real screenshots (loaded, not the live site URL)', r.pv && r.pv.src === 'image' && /pv-image/.test(gal.cls) && gal.thumbs === 2 && /01 \/ 02/.test(gal.count) && gal.imgs.length >= 3 && gal.imgs.every(i => /^\/assets\/projects\//.test(i.src) && i.ok) && r.frames === 0 && r.pv.pref === 'image', { cls: gal.cls, thumbs: gal.thumbs, count: gal.count, imgs: gal.imgs.map(i => ({ src: i.src, ok: i.ok })), pref: r.pv && r.pv.pref });
 await d.screenshot({ path: OUT + '/d-threadsource-images.png' });
 await d.click('#pvSrc [data-pv-src="both"]'); await sleep(1200);
 r = await st(d);
-check('ThreadSource Both tab returns to the rotating view (preference saved)', r.src === 'both' && r.pv.panes === 2 && r.frames === 1 && r.pv.pref === 'both', r.pv);
+check('ThreadSource Both tab returns to the rotating view (preference saved)', r.pv && r.pv.src === 'both' && r.pv.panes === 2 && r.frames === 1 && r.pv.pref === 'both', r.pv);
 await d.keyboard.press('Escape'); await sleep(500);
 check('second Escape closes the preview', !(await d.evaluate(() => !!document.querySelector('#pv.on'))), null);
 
-// 2) Olist opens straight into the GitHub preview
-await d.click('#pj-t-projects-1'); await sleep(150);
-await d.click('#pj-p-projects-1 .pj-visual');
+// 2) Olist opens straight into its PDF preview (GitHub + PDF tabs)
+await d.click(`#pj-t-projects-${IDX.ol}`); await sleep(150);
+await d.click(`#pj-p-projects-${IDX.ol} .pj-visual`);
 await d.waitForSelector('#pv.on'); await sleep(6000);
 const ol = await d.evaluate(() => { const r = document.querySelector('#pv.on'); return { bodyCls: r ? document.querySelector('#pvBody').className : '', txt: (r ? r.innerText : '').replace(/\s+/g, ' ').slice(0, 700), tabs: r ? [...r.querySelectorAll('#pvSrc [data-pv-src]')].map(b => b.textContent.trim()) : [], links: r ? [...r.querySelectorAll('a[href]')].map(a => a.getAttribute('href')).filter(h => /github\.com|csjournals/i.test(h)).slice(0, 4) : [] }; });
 check('Olist opens its PDF dashboard preview by default with GitHub + PDF tabs', /pdf/.test(ol.bodyCls) && /Download PDF/i.test(ol.txt) && ol.tabs.includes('GitHub') && ol.tabs.includes('PDF'), ol);
-const olPdf = await d.evaluate(() => { const a = [...document.querySelectorAll('#pv.on a')].find(x => /Download PDF/i.test(x.textContent)); return { href: a ? a.getAttribute('href') : '', fb: (document.querySelector('#pvBody .pv-fb:not([hidden])') || {}).innerText || '', loadHidden: (document.querySelector('#pvBody .pv-load') || {}).hidden }; });
+const olPdf = await d.evaluate(() => { const a = [...document.querySelectorAll('#pv.on a')].find(x => /Download PDF/i.test(x.textContent)); const l = document.querySelector('#pvBody .pv-loading'); return { href: a ? a.getAttribute('href') : '', fb: (document.querySelector('#pvBody .pv-fb:not([hidden])') || {}).innerText || '', loadHidden: l ? l.hidden : undefined }; });
 check('Olist PDF link is normalised to the raw file and never hangs on a blocked frame', /^https:\/\/raw\.githubusercontent\.com\/raviidhiman\/olist-ecommerce-analytics\//.test(olPdf.href) && (!!olPdf.fb || olPdf.loadHidden === true), olPdf);
 await d.screenshot({ path: OUT + '/d-olist-default.png' });
 await d.click('#pvSrc [data-pv-src="github"]'); await sleep(5500);
@@ -111,8 +116,8 @@ await d.screenshot({ path: OUT + '/d-olist-github.png' });
 await d.keyboard.press('Escape'); await sleep(450);
 
 // 3) Remote Job Market Pipeline
-await d.click('#pj-t-projects-0'); await sleep(150);
-await d.click('#pj-p-projects-0 .pj-visual');
+await d.click(`#pj-t-projects-${IDX.job}`); await sleep(150);
+await d.click(`#pj-p-projects-${IDX.job} .pj-visual`);
 await d.waitForSelector('#pv.on'); await sleep(1500);
 r = await st(d);
 const jm0 = r;
@@ -120,16 +125,16 @@ for (let i = 0; i < 16 && !r.fb && r.frames === 1; i++) {
   const loaded = await d.evaluate(() => { const r = document.querySelector('#pv.on'); const l = r && r.querySelector('.pv-loading'); return !!(l && l.hidden); });
   if (loaded) break; await sleep(1000); r = await st(d);
 }
-check('Remote Job Market Pipeline resolves to a loaded frame or graceful fallback (never hangs)', /pv-both/.test(jm0.bodyCls) && jm0.src === 'both' && jm0.pv && jm0.pv.view === 'website' && jm0.pv.panes === 2 && jm0.frames === 1 && (r.fb ? /timed out|waking|blocking|could not|unreachable/i.test(r.fb) : true), { cls: jm0.bodyCls, src: jm0.src, view: jm0.pv && jm0.pv.view, fb: r.fb || 'frame loaded' });
+check('Remote Job Market Pipeline resolves to a loaded frame or graceful fallback (never hangs)', /pv-both/.test(jm0.bodyCls) && jm0.pv && jm0.pv.src === 'both' && jm0.pv.view === 'website' && jm0.pv.panes === 2 && jm0.frames === 1 && (r.fb ? /timed out|waking|blocking|could not|unreachable/i.test(r.fb) : true), { cls: jm0.bodyCls, src: jm0.pv && jm0.pv.src, view: jm0.pv && jm0.pv.view, fb: r.fb || 'frame loaded' });
 await d.screenshot({ path: OUT + '/d-jobpipeline.png' });
 await d.keyboard.press('Escape'); await sleep(450);
 
 // 4) Liverr
-await d.click('#pj-t-projects-4'); await sleep(150);
-await d.click('#pj-p-projects-4 .pj-visual');
+await d.click(`#pj-t-projects-${IDX.lv}`); await sleep(150);
+await d.click(`#pj-p-projects-${IDX.lv} .pj-visual`);
 await d.waitForSelector('#pv.on'); await sleep(4500);
 r = await st(d);
-check('Liverr opens in Both view with its 2 screenshots + live frame (or graceful fallback)', /pv-both/.test(r.bodyCls) && r.src === 'both' && r.tabs.includes('Images (2)') && r.tabs.includes('Both') && r.tabs.includes('GitHub') && r.frames === 1 && (r.fb ? /timed out|waking|blocking|could not|unreachable/i.test(r.fb) : true), { tabs: r.tabs, fb: r.fb || 'frame loaded' });
+check('Liverr opens in Both view with its 2 screenshots + live frame (or graceful fallback)', /pv-both/.test(r.bodyCls) && r.pv && r.pv.src === 'both' && r.tabs.includes('Images (2)') && r.tabs.includes('Both') && r.tabs.includes('GitHub') && r.frames === 1 && (r.fb ? /timed out|waking|blocking|could not|unreachable/i.test(r.fb) : true), { tabs: r.tabs, pv: r.pv, fb: r.fb || 'frame loaded' });
 await d.screenshot({ path: OUT + '/d-liverr.png' });
 await d.keyboard.press('Escape'); await sleep(450);
 
@@ -147,10 +152,10 @@ await d.keyboard.press('Escape'); await sleep(400);
 
 // 6) Brain Stroke project: owner linked the paper PDF -> PDF preview (data-driven); a link-less item resolves to a brief
 await d.evaluate(() => window.scrollTo(0, 0)); await sleep(300);
-await d.click('#pj-t-projects-3'); await sleep(250);
-const p3 = await d.evaluate(() => { const p = document.getElementById('pj-p-projects-3'); const m = PV.meta({ title: 'Brain Stroke Risk Prediction (dissertation)', project_type: 'brief', status: 'research', body: 'x' }); return { pill: (p.querySelector('.pj-pvpill') || {}).textContent, links: [...p.querySelectorAll('.pj-links a')].map(a => a.textContent.trim()), briefMeta: { type: m.type, typeLabel: m.typeLabel, status: m.statusLabel, has: PV.has(m) } }; });
+await d.click(`#pj-t-projects-${IDX.bs}`); await sleep(250);
+const p3 = await d.evaluate(i => { const p = document.getElementById('pj-p-projects-' + i); const m = PV.meta({ title: 'Brain Stroke Risk Prediction (dissertation)', project_type: 'brief', status: 'research', body: 'x' }); return { pill: (p.querySelector('.pj-pvpill') || {}).textContent, links: [...p.querySelectorAll('.pj-links a')].map(a => a.textContent.trim()), briefMeta: { type: m.type, typeLabel: m.typeLabel, status: m.statusLabel, has: PV.has(m) } }; }, IDX.bs);
 check('PDF-linked project shows PDF pill + Docs link; a link-less item resolves to a brief', p3.pill === 'PDF document' && p3.links.includes('Docs') && p3.briefMeta.type === 'brief' && p3.briefMeta.status === 'Research' && p3.briefMeta.has === false, p3);
-await d.click('#pj-p-projects-3 .pj-visual'); await d.waitForSelector('#pv.on'); await sleep(1800);
+await d.click(`#pj-p-projects-${IDX.bs} .pj-visual`); await d.waitForSelector('#pv.on'); await sleep(1800);
 const p3r = await d.evaluate(() => ({ cls: document.querySelector('#pvBody').className, dl: [...document.querySelectorAll('#pv a')].some(a => /Download PDF/i.test(a.textContent)), tabs: [...document.querySelectorAll('#pvSrc [data-pv-src]')].map(b => b.textContent.trim()) }));
 check('Brain Stroke project opens the owner-linked paper as a PDF preview', /pdf/.test(p3r.cls) && p3r.dl, p3r);
 await d.screenshot({ path: OUT + '/d-project3-pdf.png' });
@@ -165,8 +170,9 @@ await d.waitForSelector('#secs .pj-tab', { timeout: 45000 }); await sleep(1200);
 const sp = await d.evaluate(() => ({ tabs: document.querySelectorAll('#secs .pj-tab').length, visuals: document.querySelectorAll('#secs .pj-visual').length, iframes: document.querySelectorAll('iframe').length, docTitle: document.title }));
 check('/projects section page renders the 5 project tabs with no iframes', sp.tabs === 5 && sp.visuals === 5 && sp.iframes === 0 && /Projects/.test(sp.docTitle || ''), sp);
 await d.screenshot({ path: OUT + '/d-projects-page.png' });
-await d.click('#pj-t-projects-2'); await sleep(250);
-await d.click('#pj-p-projects-2 .pj-visual'); await d.waitForSelector('#pv.on'); await sleep(2500);
+const iTS2 = await idxOf(d, /ThreadSource/);
+await d.click(`#pj-t-projects-${iTS2}`); await sleep(250);
+await d.click(`#pj-p-projects-${iTS2} .pj-visual`); await d.waitForSelector('#pv.on'); await sleep(2500);
 const spR = await d.evaluate(() => ({ cls: document.querySelector('#pvBody').className, title: (document.querySelector('#pvTitle') || {}).textContent }));
 check('/projects section page opens the preview window too (in the rotating Both view)', /pv-both/.test(spR.cls) && /ThreadSource/.test(spR.title || ''), spR);
 await d.keyboard.press('Escape'); await sleep(450);
