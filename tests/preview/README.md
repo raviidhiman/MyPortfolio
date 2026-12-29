@@ -1,11 +1,11 @@
-# Project preview tests (Node + Playwright)
+﻿# Project preview tests (Node + Playwright)
 
 Browser tests for the dynamic project preview showcase (`tools/project_preview.js` / `.css`, `tools/projects.json`,
 `/api/public/github/...`, `/api/public/site-check`). They use the locally installed Chrome (`channel: 'chrome'`).
 
     cd tests/preview
     npm install                 # playwright-core only (no browser download)
-    npm test                    # local suite against the built index.html (~70 checks, desktop + phone + reduced motion)
+    npm test                    # local suite against the built index.html (~78 checks, desktop + phone + reduced motion)
     npm run live                # smoke test against the deployed site (default https://raviidhiman.onrender.com)
 
 * `pv-server.mjs` serves the repository root the way the Express app does (CSP with `frame-src https:` / `img-src …

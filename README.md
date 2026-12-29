@@ -1,4 +1,4 @@
-# Ravi Dhiman portfolio: full-stack site with admin panel and robot companion
+﻿# Ravi Dhiman portfolio: full-stack site with admin panel and robot companion
 
 A working website: the public portfolio reads its content from a PostgreSQL database through a
 Node/Express API, you manage everything from `/admin`, and visitors are greeted by **Kookie**, a small robot
@@ -225,7 +225,7 @@ is added or changed once (in `/admin`, or in the central config) and the preview
 
 **Tests / limitations**
 
-* `tests/preview/` holds the Node + Playwright suite (see its README): `npm test` runs ~70 checks against the built
+* `tests/preview/` holds the Node + Playwright suite (see its README): `npm test` runs ~78 checks against the built
   `index.html` with a local stand-in for the API (desktop + phone + reduced motion); `npm run live` runs the production
   smoke test. Together they cover every preview type, Live / Images / Both switching, auto-rotation (live → screenshots
   → live), pause/play, saved preference, rejection of web-page URLs in image fields, live/blocked/offline sites, repos

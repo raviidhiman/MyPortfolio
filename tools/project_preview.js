@@ -393,7 +393,12 @@ const PV=(function(){
   const wrap=b.closest('.pv-rot');if(wrap)wrap.classList.toggle('paused',paused);
   const l=barEl.querySelector('.pv-rotlbl');if(l)l.textContent=rotLabel();
   const f=barEl.querySelector('.pv-rotfill');
-  if(f){f.style.animationDuration=(state.view==='website'?ROT.live:ROT.image)+'ms';f.classList.toggle('paused',paused);if(!paused){f.style.animation='none';void f.offsetWidth;f.style.animation=''}}
+  if(f){
+   f.classList.toggle('paused',paused);
+   // restart the progress bar from zero for the new turn; the duration must be re-applied after the shorthand reset
+   if(!paused){f.style.animation='none';void f.offsetWidth;f.style.animation=''}
+   f.style.animationDuration=(state.view==='website'?ROT.live:ROT.image)+'ms';
+  }
  }
  function scheduleRotate(gen){
   if(!state||state.src!=='both'||gen!==state.gen)return;

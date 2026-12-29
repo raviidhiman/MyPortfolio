@@ -76,6 +76,8 @@ await openProj(d, 2);
 r = await modalState(d);
 check('ThreadSource opens in "Both" mode with Live / Images (2) / Both / GitHub tabs, toolbar + footer', r.src === 'both' && r.bar && r.foot && r.frames === 1 && r.panes === 2 && JSON.stringify(r.tabs) === JSON.stringify(['Live', 'Images (2)', 'Both', 'GitHub']), { src: r.src, tabs: r.tabs, panes: r.panes, frames: r.frames });
 check('ThreadSource "Both" starts on the live website pane with rotation armed and a pause button', r.view === 'website' && r.webHidden === false && r.imgHidden === true && r.rot === false && r.rotTimer === true && !!r.rotBtn && r.rotBtn.pressed === 'false' && /^Live/.test(r.rotLbl), r.rotBtn);
+r = await d.evaluate(() => { const f = document.querySelector('#pvBar .pv-rotfill'), cs = f ? getComputedStyle(f) : null; return { name: cs && cs.animationName, dur: cs && cs.animationDuration, state: cs && cs.animationPlayState, inline: f && f.style.animationDuration }; });
+check('rotation progress bar animates over the live turn (60s test duration) and is not stuck at 0s', r.name === 'pvRotFill' && (r.dur === '60s' || r.dur === '60000ms') && r.state === 'running', r);
 await waitModal(d, 15000);
 r = await modalState(d);
 check('ThreadSource live iframe loads, or falls back with a clear reason (never hangs)', r.frames === 1 && (!r.fb || /timed out|does not allow|could not be reached/i.test(r.fb)), r.fb ? 'fallback: ' + r.fb.slice(0, 50) : 'frame loaded');
@@ -84,7 +86,8 @@ check('ThreadSource screenshots are the real project images, not the site URL', 
 await d.evaluate(() => { const w = document.querySelector('#pvBody .pv-pane-web .pv-stage-wrap'); w.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); });
 await d.waitForTimeout(120);
 r = await modalState(d);
-check('touching the preview content pauses auto-rotation and flips the button to Play', r.rot === true && r.rotTimer === false && r.rotBtn.pressed === 'true' && /Start auto-rotation/.test(r.rotBtn.label), r.rotBtn);
+const pausedFill = await d.evaluate(() => { const f = document.querySelector('#pvBar .pv-rotfill'); return f ? getComputedStyle(f).animationPlayState : ''; });
+check('touching the preview content pauses auto-rotation, freezes the progress bar and flips the button to Play', r.rot === true && r.rotTimer === false && r.rotBtn.pressed === 'true' && /Start auto-rotation/.test(r.rotBtn.label) && pausedFill === 'paused', { btn: r.rotBtn, fill: pausedFill });
 // even with very short timings, a paused rotation does not advance on its own
 await d.evaluate(() => PV._setRotation({ live: 450, image: 450 }));
 await d.waitForTimeout(1100);
@@ -98,8 +101,9 @@ await d.evaluate(() => { window.__rotLog = []; const s0 = PV.state(); window.__r
 await d.waitForFunction(() => { const l = window.__rotLog || []; return l.includes('image:0') && l.includes('image:1') && l.indexOf('website:0', l.indexOf('image:1')) > 0; }, null, { timeout: 5000 }).catch(() => { });
 r = await d.evaluate(() => { clearInterval(window.__rotTick); const s = PV.state(), web = document.querySelector('#pvBody .pv-pane-web'), img = document.querySelector('#pvBody .pv-pane-img'); return { log: window.__rotLog, view: s.view, idx: s.idx, frames: document.querySelectorAll('#pvBody iframe').length }; });
 check('rotation cycles live pane -> screenshot 1 -> screenshot 2 -> live pane (iframe stays mounted throughout)', JSON.stringify(r.log.slice(0, 4)) === JSON.stringify(['website:0', 'image:0', 'image:1', 'website:0']) && r.frames === 1, r.log);
-// show screenshot 1 once for the screenshot, then pause on the live pane so the remaining checks have a steady view
-await d.waitForFunction(() => PV.state().view === 'image', null, { timeout: 3000 }).catch(() => { });
+// the progress bar switches to the screenshot timing (0.45s in this test) and restarts for each screenshot
+const imgDur = await d.waitForFunction(() => { const s = PV.state(), f = document.querySelector('#pvBar .pv-rotfill'); return s.view === 'image' && f && getComputedStyle(f).animationName === 'pvRotFill' && getComputedStyle(f).animationDuration === '0.45s'; }, null, { timeout: 3000 }).then(() => true).catch(() => false);
+check('progress bar re-times itself per screenshot turn (0.45s test duration) while rotating', imgDur, null);
 await d.screenshot({ path: `${OUT}/d-threadsource-both.png` });
 await slowRot(d);
 let pausedOnWeb = false;
