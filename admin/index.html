@@ -148,7 +148,8 @@ const clearMsg=box=>{const m=box.querySelector(':scope > .msg');if(m){m.hidden=t
 const busy=(btn,on,label)=>{if(!btn.dataset.label)btn.dataset.label=btn.textContent;btn.disabled=!!on;btn.textContent=on?'Saving…':btn.dataset.label;if(label)btn.dataset.label=label};
 const looksDate=s=>/\b(?:19|20)\d{2}\b|present|current|now|ongoing/i.test(String(s||''));
 const splitParts=v=>String(v||'').trim()?String(v).trim().split(/\s+[·•]\s+/).map(x=>x.trim()).filter(Boolean):[];
-const parseExp=body=>{const p=splitParts(body);let company='',loc='',dates='';if(p.length===1)company=p[0];else if(p.length===2){company=p[0];if(looksDate(p[1]))dates=p[1];else loc=p[1]}else if(p.length>=3){company=p[0];loc=p[1];dates=p.slice(2).join(' · ')}let start='',end='';if(dates){const d=dates.split(/\s+[–—-]\s+/);if(d.length===1)start=d[0];else{start=d[0];end=d.slice(1).join(' – ')}}return{company,loc,start,end}};
+/* experience rows read "Company (Location) · Jul 2025 – Jan 2026"; the location in brackets is optional */
+const parseExp=body=>{const p=splitParts(body);let company='',loc='',dates='';if(p.length===1)company=p[0];else if(p.length===2){company=p[0];if(looksDate(p[1]))dates=p[1];else loc=p[1]}else if(p.length>=3){company=p[0];loc=p[1];dates=p.slice(2).join(' · ')}const m=/^(.*?)\s*\(([^()]*)\)\s*$/.exec(company);if(m){company=m[1].trim();loc=loc||m[2].trim()}let start='',end='';if(dates){const d=dates.split(/\s+[–—-]\s+/);if(d.length===1)start=d[0];else{start=d[0];end=d.slice(1).join(' – ')}}return{company,loc,start,end}};
 const parseEdu=body=>{const p=splitParts(body);let inst='',years='',score='';if(p.length===1){if(looksDate(p[0]))years=p[0];else inst=p[0]}else if(p.length===2){if(looksDate(p[0])&&!looksDate(p[1])){years=p[0];score=p[1]}else{inst=p[0];years=p[1]}}else if(p.length>=3){inst=p[0];years=p[1];score=p.slice(2).join(' · ')}return{inst,years,score}};
 const actionRow=(save,cancel,extra)=>h('div',{class:'actions'},save,cancel||null,extra||null,h('span',{class:'note'},'Changes appear on the website within ~30 seconds.'));
 
@@ -224,7 +225,7 @@ function itemForm(it,secs,done){
   const c2=h('input',{value:isExp?(parsed.start||''):(parsed.score||''),placeholder:isExp?'e.g. Dec 2026':'e.g. CGPA 8 or 68% (optional)'});
   const d2=h('input',{value:isExp?(parsed.end||''):'',placeholder:'e.g. Present or Jan 2026'});
   const pvline=h('p',{class:'pvline'});
-  const line=()=>isExp?[a.value.trim(),b2.value.trim(),[c2.value.trim(),d2.value.trim()].filter(Boolean).join(' – ')].filter(Boolean).join(' · '):[a.value.trim(),b2.value.trim(),c2.value.trim()].filter(Boolean).join(' · ');
+  const line=()=>isExp?[[a.value.trim(),b2.value.trim()?'('+b2.value.trim()+')':''].filter(Boolean).join(' '),[c2.value.trim(),d2.value.trim()].filter(Boolean).join(' – ')].filter(Boolean).join(' · '):[a.value.trim(),b2.value.trim(),c2.value.trim()].filter(Boolean).join(' · ');
   const upd=()=>{const v=line();pvline.textContent=v||'Nothing yet — fill the fields above to see the line that appears on the website.';pvline.classList.toggle('empty',!v)};
   [a,b2,c2,d2].forEach(el=>el.addEventListener('input',upd));upd();
   build=()=>{const title=t.value.trim();if(!title){showMsg(box,isExp?'Job title is required.':'Degree / course is required.',false);t.focus();return null}
@@ -232,7 +233,7 @@ function itemForm(it,secs,done){
   fields=[
    h('div',{class:'fgroup'},h('h4',null,'Basics'),
     field(isExp?'Job title':'Degree / course',t,'Shown as the bold heading.',true),
-    h('div',{class:'grid'},...(isExp?[field('Company / organisation',a,'Optional.'),field('Location',b2,'Optional — e.g. Gurugram, Haryana or Remote.'),field('Start',c2,'e.g. Dec 2026.'),field('End',d2,'e.g. Present or Jan 2026.')]:[field('Institute / board',a,'Optional.'),field('Year(s)',b2,'e.g. 2024–2026.'),field('Score / grade',c2,'Optional — e.g. CGPA 8 or 68%.')])),
+    h('div',{class:'grid'},...(isExp?[field('Company / organisation',a,'Optional.'),field('Location (shown in brackets after the company)',b2,'Optional — e.g. Gurugram, Haryana or Remote.'),field('Start',c2,'e.g. Dec 2026.'),field('End',d2,'e.g. Present or Jan 2026.')]:[field('Institute / board',a,'Optional.'),field('Year(s)',b2,'e.g. 2024–2026.'),field('Score / grade',c2,'Optional — e.g. CGPA 8 or 68%.')])),
     field('Icon',ic),
     h('div',{class:'pvbox'},h('small',null,'Line shown under the title on the website'),pvline),
     field(isExp?'What I do / achievements (shown when the row is opened)':'Details (shown when the row is opened)',d,'Leave empty for a simple row with no expandable details.')
