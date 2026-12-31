@@ -71,6 +71,24 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--cy)}
 .chk{display:flex;gap:9px;align-items:center;margin-top:16px}
 label.chk{display:flex;align-items:center;gap:9px;margin-top:16px;text-transform:none;letter-spacing:0;font:500 13.5px/1.4 var(--f-body);color:var(--t)}
 .chk input{width:auto}
+.hint{display:block;color:var(--m);font-size:12.5px;line-height:1.45;margin:5px 0 0}
+.req{color:var(--bad)}
+.fld{margin-bottom:2px}
+.cardhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.cardhead h3{margin:0;font-size:1.5rem}
+.cardhead .pill{margin-left:auto}
+.sub{color:var(--m);font-size:13.5px;line-height:1.55;margin:4px 0 10px}
+.pvbox{margin:14px 0 4px;padding:11px 13px;border:1px dashed var(--bd);border-radius:11px;background:var(--bg)}
+.pvbox small{display:block;color:var(--m);font:500 10px/1.4 var(--f-mono);letter-spacing:.09em;text-transform:uppercase;margin-bottom:4px}
+.pvline{margin:0;font-size:14.5px;font-weight:500;overflow-wrap:anywhere}
+.pvline.empty{color:var(--m);font-weight:400;font-style:italic}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.actions .note{margin:0 0 0 auto;color:var(--m);font-size:12.5px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 4px}
+.toolbar .sp{flex:1}
+.fgroup{margin-top:20px;padding-top:4px;border-top:1px solid var(--line)}
+.fgroup>h4{margin:16px 0 2px;font-family:var(--f-disp);font-size:1.12rem;letter-spacing:-.01em;color:var(--t)}
+.msg[hidden]{display:none}
 /* login: editorial centred card */
 .login{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:92px 24px 48px;text-align:center}
 .login::before{content:"Admin / Secure access";font:500 10.5px/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--cy);margin-bottom:-8px}
@@ -122,7 +140,17 @@ async function api(m,p,b){const r=await fetch('/api/admin'+p,{method:m,credentia
  let j=null;try{j=await r.json()}catch(_){}if(r.status===401&&!p.startsWith('/auth/')){login();throw new Error('Session expired. Please sign in again.')}if(!r.ok)throw new Error((j&&j.error)||'Request failed');return j}
 const note=(box,t,ok)=>{box.replaceChildren(h('div',{class:'msg '+(ok?'ok':'err'),role:'status'},t))};
 const sel=(opts,val,id)=>h('select',{id},opts.map(o=>{const[v,l]=Array.isArray(o)?o:[o,o];return h('option',{value:v,selected:String(v)===String(val)},l)}));
-const field=(label,el)=>{const id='f'+Math.random().toString(36).slice(2,8);el.id=id;return h('div',null,h('label',{for:id},label),el)};
+const field=(label,el,hint,req)=>{const id='f'+Math.random().toString(36).slice(2,8);el.id=id;return h('div',{class:'fld'},h('label',{for:id},label,req?h('span',{class:'req'},' *'):null),el,hint?h('small',{class:'hint'},hint):null)};
+/* forms show their own message at the top of the card and scroll it into view */
+const formMsg=box=>h('div',{class:'msg',role:'status','aria-live':'polite',hidden:true});
+const showMsg=(box,t,ok)=>{const m=box.querySelector(':scope > .msg');if(!m)return;m.className='msg '+(ok?'ok':'err');m.textContent=t;m.hidden=false;try{m.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(_){}};
+const clearMsg=box=>{const m=box.querySelector(':scope > .msg');if(m){m.hidden=true;m.textContent=''}};
+const busy=(btn,on,label)=>{if(!btn.dataset.label)btn.dataset.label=btn.textContent;btn.disabled=!!on;btn.textContent=on?'Saving…':btn.dataset.label;if(label)btn.dataset.label=label};
+const looksDate=s=>/\b(?:19|20)\d{2}\b|present|current|now|ongoing/i.test(String(s||''));
+const splitParts=v=>String(v||'').trim()?String(v).trim().split(/\s+[·•]\s+/).map(x=>x.trim()).filter(Boolean):[];
+const parseExp=body=>{const p=splitParts(body);let company='',loc='',dates='';if(p.length===1)company=p[0];else if(p.length===2){company=p[0];if(looksDate(p[1]))dates=p[1];else loc=p[1]}else if(p.length>=3){company=p[0];loc=p[1];dates=p.slice(2).join(' · ')}let start='',end='';if(dates){const d=dates.split(/\s+[–—-]\s+/);if(d.length===1)start=d[0];else{start=d[0];end=d.slice(1).join(' – ')}}return{company,loc,start,end}};
+const parseEdu=body=>{const p=splitParts(body);let inst='',years='',score='';if(p.length===1){if(looksDate(p[0]))years=p[0];else inst=p[0]}else if(p.length===2){if(looksDate(p[0])&&!looksDate(p[1])){years=p[0];score=p[1]}else{inst=p[0];years=p[1]}}else if(p.length>=3){inst=p[0];years=p[1];score=p.slice(2).join(' · ')}return{inst,years,score}};
+const actionRow=(save,cancel,extra)=>h('div',{class:'actions'},save,cancel||null,extra||null,h('span',{class:'note'},'Changes appear on the website within ~30 seconds.'));
 
 /* ---------- login ---------- */
 function login(msg){stopPoll();
@@ -143,7 +171,7 @@ function login(msg){stopPoll();
  $app.replaceChildren(h('main',{id:'main'},back,h('div',{class:'login'},h('h1',null,'Admin Login'),msg?h('div',{class:'msg err'},msg):null,send,step2,box)))}
 
 /* ---------- shell ---------- */
-let tab='content',DATA=[],SETS=null,curSec=null,selMsg=null,pollT=null;
+let tab='content',DATA=[],SETS=null,curSec=null,selMsg=null,pollT=null,FLASH='';
 const stopPoll=()=>{clearInterval(pollT);pollT=null};
 async function start(){try{const me=await api('GET','/auth/me');CSRF=me.csrf}catch(_){return login()}render()}
 async function load(){DATA=await api('GET','/sections');if(!curSec||!DATA.find(s=>s.id===curSec))curSec=DATA[0]&&DATA[0].id}
@@ -155,46 +183,153 @@ const confirmDel=m=>confirm(m);
 const refresh=()=>render();
 
 /* ---------- sections ---------- */
-function secForm(s,done){const box=h('div'),t=h('input',{value:s.title||''}),st=h('input',{value:s.street||''}),c=h('input',{type:'color',value:s.color||'#16ad70'}),ic=sel(ICONS,s.icon||'folder'),ly=sel(LAYOUTS,s.layout||'list'),pub=h('input',{type:'checkbox',checked:s.published!==false});
- const save=h('button',{class:'btn pri'},s.id?'Save section':'Add section');save.onclick=async()=>{try{const b={title:t.value,street:st.value,color:c.value,icon:ic.value,layout:ly.value,published:pub.checked};
-  s.id?await api('PATCH','/sections/'+s.id,b):await api('POST','/sections',b);done()}catch(e){note(box,e.message)}};
- return h('div',{class:'card'},h('div',{class:'grid'},field('Section title',t),field('Short subtitle (optional)',st),field('Icon',ic),field('Layout',ly),h('div',null,h('label',null,'Accent colour'),c)),
-  h('label',{class:'chk'},pub,'Visible on the website'),h('div',{style:'margin-top:12px;display:flex;gap:8px'},save,s.id?h('button',{class:'btn',onclick:done},'Cancel'):null),box)}
+function secForm(s,done){
+ const msg=formMsg(),box=h('div',{class:'card'}),t=h('input',{value:s.title||'',placeholder:'e.g. Experience'}),st=h('input',{value:s.street||'',placeholder:'Optional short subtitle'}),c=h('input',{type:'color',value:s.color||'#16ad70'}),ic=sel(ICONS,s.icon||'folder'),ly=sel(LAYOUTS,s.layout||'list'),pub=h('input',{type:'checkbox',checked:s.published!==false});
+ const save=h('button',{class:'btn pri',type:'button'},s.id?'Save section':'Add section'),cancel=s.id?h('button',{class:'btn',type:'button',onclick:()=>done()},'Cancel'):null;
+ c.id='secColor';
+ save.onclick=async()=>{clearMsg(box);if(!t.value.trim()){showMsg(box,'Section title is required.',false);t.focus();return}
+  busy(save,true);try{const b={title:t.value,street:st.value,color:c.value,icon:ic.value,layout:ly.value,published:pub.checked};
+   if(s.id)await api('PATCH','/sections/'+s.id,b);else await api('POST','/sections',b);FLASH='Saved section “'+t.value.trim()+'”.';done()}
+  catch(e){busy(save,false);showMsg(box,e.message||'Could not save the section.',false)}};
+ box.append(msg,h('div',{class:'cardhead'},h('h3',null,s.id?'Edit section':'New section'),h('span',{class:'pill'},LYOUT_NAME(ly.value))),h('p',{class:'sub'},'Sections are the main blocks of the website. Only the section title is required.'),
+  h('div',{class:'grid'},field('Section title',t,'Shown in the menu and as the section heading.',true),field('Short subtitle (optional)',st,'Small line under the heading, e.g. "Experience Road".'),field('Icon',ic),field('Layout',ly,'Choose the look: timeline, tiles, numbered projects, list or contact links.'),h('div',null,h('label',{for:'secColor'},'Accent colour'),c)),
+  h('label',{class:'chk'},pub,'Visible on the website'),actionRow(save,cancel));
+ return box}
+const LYOUT_NAME=v=>({list:'List',skills:'Skill tiles',projects:'Numbered projects',experience:'Experience timeline',education:'Education tiles',contact:'Contact links'}[v]||v);
 function viewSections(m){m.append(h('h2',null,'Sections'),h('p',{style:'color:var(--m)'},'Add, rename, reorder, hide or delete whole sections. Each visible section appears in the navigation, on the home page and in Kookie\'s answers.'));
+ if(FLASH){m.append(h('div',{class:'msg ok',role:'status'},FLASH));FLASH=''}
  const slot=h('div');m.append(slot);
+ const openForm=s=>{slot.replaceChildren(secForm(s,refresh));try{slot.scrollIntoView({behavior:'smooth',block:'start'})}catch(_){}};
  const move=async(i,d)=>{const ids=DATA.map(x=>x.id),j=i+d;if(j<0||j>=ids.length)return;[ids[i],ids[j]]=[ids[j],ids[i]];await api('POST','/sections/reorder',{ids});refresh()};
  DATA.forEach((s,i)=>m.append(h('div',{class:'row'+(s.published?'':' dim')},h('span',{style:'width:14px;height:14px;border-radius:4px;background:'+s.color}),h('div',{class:'g'},h('b',null,s.title),h('small',null,s.street+' · '+s.layout+' · '+s.items.length+' items'+(s.published?'':' · hidden'))),
   h('button',{class:'btn sm','aria-label':'Move up',onclick:()=>move(i,-1)},'↑'),h('button',{class:'btn sm','aria-label':'Move down',onclick:()=>move(i,1)},'↓'),
-  h('button',{class:'btn sm',onclick:()=>slot.replaceChildren(secForm(s,refresh))},'Edit'),
+  h('button',{class:'btn sm',onclick:()=>openForm(s)},'Edit'),
   h('button',{class:'btn sm del',onclick:async()=>{if(confirmDel('Delete the section "'+s.title+'" and its '+s.items.length+' items? This cannot be undone.')){try{await api('DELETE','/sections/'+s.id);refresh()}catch(e){alert(e.message)}}}},'Delete'))));
- m.append(h('button',{class:'btn pri',onclick:()=>slot.replaceChildren(secForm({},refresh))},'+ Add section'))}
+ m.append(h('button',{class:'btn pri',type:'button',onclick:()=>openForm({})},'+ Add section'))}
 
 /* ---------- content (items) ---------- */
 const PTYPES=[['auto','Detect automatically'],['website','Live website preview'],['github','GitHub repository preview'],['image','Image gallery preview'],['pdf','PDF preview'],['doc','Document (opens in new tab)'],['brief','Project brief only (no public link)']];
 const PSTATUS=[['auto','Detect automatically'],['live','Live'],['beta','Beta'],['wip','In development'],['research','Research'],['open-source','Open source'],['publication','Publication'],['archived','Archived'],['case-study','Case study']];
-function itemForm(it,secs,done){const box=h('div'),t=h('input',{value:it.title||''}),b=h('textarea',null,it.body||''),d=h('textarea',null,it.details||''),ic=sel(ICONS,it.icon||'folder'),u=h('input',{value:it.url||'',placeholder:'https://… or mailto:…'}),lv=h('input',{value:it.live_url||'',placeholder:'https://my-live-app.com (optional)'}),rp=h('input',{value:it.repo_url||'',placeholder:'https://github.com/you/repo (optional)'}),dc=h('input',{value:it.doc_url||'',placeholder:'https://… link to a PDF, Google Doc, Notion page (optional)'}),pub=h('input',{type:'checkbox',checked:it.published!==false}),mv=sel(secs.map(s=>[s.id,s.title]),it.section_id),
-  pt=sel(PTYPES,it.project_type||'auto'),st=sel(PSTATUS,it.status||'auto'),cat=h('input',{value:it.category||'',placeholder:'e.g. Data analytics'}),tech=h('input',{value:it.tech||'',placeholder:'Comma-separated, e.g. React, Node.js, PostgreSQL'}),pimg=h('input',{value:it.preview_image||'',placeholder:'Screenshot URL shown on the preview card (optional; https://… or /assets/…)'}),imgs=h('textarea',null,(Array.isArray(it.images)?it.images:[]).join('\n'),'One image URL per line (optional; https://…/shot.jpg or /assets/… — blank lines and non-image links are skipped)'),feat=h('input',{type:'checkbox',checked:!!it.featured});
- const save=h('button',{class:'btn pri'},it.id?'Save':'Add');save.onclick=async()=>{try{const x={title:t.value,body:b.value,details:d.value,icon:ic.value,url:u.value,live_url:lv.value,repo_url:rp.value,doc_url:dc.value,project_type:pt.value,status:st.value,category:cat.value,tech:tech.value,preview_image:pimg.value,images:imgs.value.split('\n').map(s=>s.trim()).filter(Boolean),featured:feat.checked,published:pub.checked};
-  if(it.id){x.section_id=Number(mv.value);await api('PATCH','/items/'+it.id,x)}else{x.section_id=it.section_id;await api('POST','/items',x)}done()}catch(e){note(box,e.message)}};
- return h('div',{class:'card'},field('Title',t),field('Short text',b),field('Expanded details (shown when the row is opened; leave empty for none)',d),field('Icon',ic),h('p',{style:'color:var(--m);margin:14px 0 0'},'Project preview (the portfolio picks a viewer from these; any link left empty falls back to the built-in project configuration) :'),h('div',{class:'grid'},field('Preview type',pt),field('Status',st),field('Category',cat),field('Technologies',tech)),h('p',{style:'color:var(--m);margin:14px 0 0'},'Project buttons and preview sources — all optional, leave any field empty to fall back to the built-in project configuration. Links work with or without https:// :'),h('div',{class:'grid'},field('Live project link',lv),field('GitHub repository link',rp)),field('Documentation / PDF link (PDF, Google Doc, Notion…)',dc),field('Image gallery screenshots (one image URL per line — projects with both a live link and screenshots get a Live / Images / Both switcher with auto-rotation on the site)',imgs),field('Preview image / screenshot (image URL, not the live site)',pimg),field('Whole-row link (for Contact and Research items only)',u),it.id?field('Move to section',mv):null,
-  h('label',{class:'chk'},feat,'Feature this project on the home page'),h('label',{class:'chk'},pub,'Visible on the website'),h('div',{style:'margin-top:12px;display:flex;gap:8px'},save,h('button',{class:'btn',onclick:done},'Cancel')),box)}
-function viewContent(m){if(!DATA.length){m.append(h('p',null,'No sections yet. Add one in the Sections tab.'));return}
+const titleLabel=ly=>ly==='projects'?'Project title':(ly==='experience'?'Job title / role':(ly==='education'?'Degree / course':(ly==='skills'?'Skill area':'Heading')));
+function itemForm(it,secs,done){
+ const sec=secs.find(x=>x.id===Number(it.section_id))||{},ly=sec.layout||'list',isExp=ly==='experience',isEdu=ly==='education',isProj=ly==='projects';
+ const msg=formMsg(),box=h('div',{class:'card'}),t=h('input',{value:it.title||'',placeholder:isExp?'e.g. Software Engineer':(isEdu?'e.g. MCA — Artificial Intelligence & Machine Learning':(isProj?'e.g. Stroke Risk Lab':''))}),b=h('textarea',{rows:'2'},it.body||''),d=h('textarea',{rows:'4'},it.details||''),ic=sel(ICONS,it.icon||(isExp?'briefcase':(isEdu?'cap':'folder'))),u=h('input',{value:it.url||'',placeholder:'https://… (optional)'}),pub=h('input',{type:'checkbox',checked:it.published!==false}),mv=sel(secs.map(s=>[s.id,s.title]),it.section_id),feat=h('input',{type:'checkbox',checked:!!it.featured});
+ const save=h('button',{class:'btn pri',type:'button'},it.id?'Save changes':'Add item'),cancel=h('button',{class:'btn',type:'button',onclick:()=>done()},'Cancel');
+ const cardHead=h('div',{class:'cardhead'},h('h3',null,it.id?'Edit item':'Add item'),h('span',{class:'pill'},LYOUT_NAME(ly)));
+ let fields=[],build;
+ if(isExp||isEdu){
+  const parsed=isExp?parseExp(it.body):parseEdu(it.body);
+  const a=h('input',{value:parsed.company||parsed.inst||'',placeholder:isExp?'e.g. Consulenza Creativa Pvt. Ltd.':'e.g. Chaudhary Ranbir Singh University (CRSU), Jind'});
+  const b2=h('input',{value:isExp?(parsed.loc||''):(parsed.years||''),placeholder:isExp?'e.g. Gurugram, Haryana or Remote':'e.g. 2024–2026'});
+  const c2=h('input',{value:isExp?(parsed.start||''):(parsed.score||''),placeholder:isExp?'e.g. Dec 2026':'e.g. CGPA 8 or 68% (optional)'});
+  const d2=h('input',{value:isExp?(parsed.end||''):'',placeholder:'e.g. Present or Jan 2026'});
+  const pvline=h('p',{class:'pvline'});
+  const line=()=>isExp?[a.value.trim(),b2.value.trim(),[c2.value.trim(),d2.value.trim()].filter(Boolean).join(' – ')].filter(Boolean).join(' · '):[a.value.trim(),b2.value.trim(),c2.value.trim()].filter(Boolean).join(' · ');
+  const upd=()=>{const v=line();pvline.textContent=v||'Nothing yet — fill the fields above to see the line that appears on the website.';pvline.classList.toggle('empty',!v)};
+  [a,b2,c2,d2].forEach(el=>el.addEventListener('input',upd));upd();
+  build=()=>{const title=t.value.trim();if(!title){showMsg(box,isExp?'Job title is required.':'Degree / course is required.',false);t.focus();return null}
+   const payload={title,body:line(),details:d.value,icon:ic.value,url:u.value,published:pub.checked};if(it.id)payload.section_id=Number(mv.value);return payload};
+  fields=[
+   h('div',{class:'fgroup'},h('h4',null,'Basics'),
+    field(isExp?'Job title':'Degree / course',t,'Shown as the bold heading.',true),
+    h('div',{class:'grid'},...(isExp?[field('Company / organisation',a,'Optional.'),field('Location',b2,'Optional — e.g. Gurugram, Haryana or Remote.'),field('Start',c2,'e.g. Dec 2026.'),field('End',d2,'e.g. Present or Jan 2026.')]:[field('Institute / board',a,'Optional.'),field('Year(s)',b2,'e.g. 2024–2026.'),field('Score / grade',c2,'Optional — e.g. CGPA 8 or 68%.')])),
+    field('Icon',ic),
+    h('div',{class:'pvbox'},h('small',null,'Line shown under the title on the website'),pvline),
+    field(isExp?'What I do / achievements (shown when the row is opened)':'Details (shown when the row is opened)',d,'Leave empty for a simple row with no expandable details.')
+   ),
+   h('div',{class:'fgroup'},h('h4',null,'Optional extra'),
+    field('Link',u,'Optional — opens when clicked (only used when there are no details).'),
+    it.id?field('Move to section',mv):null,
+    h('label',{class:'chk'},pub,'Visible on the website')
+   )
+  ];
+ }else if(isProj){
+  const pt=sel(PTYPES,it.project_type||'auto'),st=sel(PSTATUS,it.status||'auto'),cat=h('input',{value:it.category||'',placeholder:'e.g. Data analytics'}),tech=h('input',{value:it.tech||'',placeholder:'Comma-separated, e.g. React, Node.js, PostgreSQL'}),lv=h('input',{value:it.live_url||'',placeholder:'https://my-live-app.com (optional)'}),rp=h('input',{value:it.repo_url||'',placeholder:'https://github.com/you/repo (optional)'}),dc=h('input',{value:it.doc_url||'',placeholder:'https://… PDF, Google Doc or Notion link (optional)'}),imgs=h('textarea',{rows:'4',placeholder:'https://…/shot1.jpg\n/assets/projects/shot2.jpg'},(Array.isArray(it.images)?it.images:[]).join('\n')),pimg=h('input',{value:it.preview_image||'',placeholder:'https://… or /assets/projects/shot.jpg (optional)'});
+  build=()=>{const title=t.value.trim();if(!title){showMsg(box,'Project title is required.',false);t.focus();return null}
+   const payload={title,body:b.value,details:d.value,icon:ic.value,project_type:pt.value,status:st.value,category:cat.value,tech:tech.value,live_url:lv.value,repo_url:rp.value,doc_url:dc.value,images:imgs.value.split('\n').map(s=>s.trim()).filter(Boolean),preview_image:pimg.value,featured:feat.checked,published:pub.checked};if(it.id)payload.section_id=Number(mv.value);return payload};
+  fields=[
+   h('div',{class:'fgroup'},h('h4',null,'Basics'),
+    field('Project title',t,'Shown as the bold heading.',true),
+    field('Short description',b,'One or two lines shown on the project card.'),
+    field('Details (optional — shown when opened)',d,'Longer description: what you built, your role, results.'),
+    field('Icon',ic)
+   ),
+   h('div',{class:'fgroup'},h('h4',null,'Preview card'),
+    h('p',{class:'sub'},'All fields here are optional. Leave them on "Detect automatically" or empty and the portfolio uses its built-in project settings.'),
+    h('div',{class:'grid'},field('Preview type',pt),field('Status',st),field('Category',cat),field('Technologies',tech))
+   ),
+   h('div',{class:'fgroup'},h('h4',null,'Links'),
+    h('div',{class:'grid'},field('Live project link',lv,'Optional. Works with or without https:// — e.g. my-app.onrender.com'),field('GitHub repository link',rp,'Optional. e.g. github.com/you/repo')),
+    field('Documentation / PDF link',dc,'Optional. A PDF, Google Doc or Notion page.')
+   ),
+   h('div',{class:'fgroup'},h('h4',null,'Screenshots'),
+    field('Image gallery',imgs,'Optional. One image URL per line. Blank lines, web pages and the live site URL are skipped automatically.'),
+    field('Preview image',pimg,'Optional. The image shown on the card and fallback; leave empty to use the first gallery image.')
+   ),
+   h('div',{class:'fgroup'},h('h4',null,'Visibility'),
+    h('label',{class:'chk'},feat,'Feature this project on the home page'),
+    h('label',{class:'chk'},pub,'Visible on the website'),
+    it.id?field('Move to section',mv):null
+   )
+  ];
+ }else{
+  build=()=>{const title=t.value.trim();if(!title){showMsg(box,'The heading is required.',false);t.focus();return null}
+   const payload={title,body:b.value,details:d.value,icon:ic.value,url:u.value,published:pub.checked};if(it.id)payload.section_id=Number(mv.value);return payload};
+  fields=[
+   field(titleLabel(ly),t,ly==='skills'?'The skill area name.':(ly==='contact'?'e.g. Email, GitHub, LinkedIn.':'Shown as the bold heading.'),true),
+   field(ly==='contact'?'Short text (optional — the value or a short note)':'Short text (optional — shown under the title)',b),
+   field('Details (optional — shown when the row is opened)',d,'Leave empty for a row that does not expand.'),
+   field('Icon',ic),
+   field('Link (optional)',u,'Whole-row link; it opens when there are no details. Works with or without https:// .'),
+   it.id?field('Move to section',mv):null,
+   h('label',{class:'chk'},pub,'Visible on the website')
+  ];
+ }
+ save.onclick=async()=>{clearMsg(box);const payload=build();if(!payload)return;busy(save,true);
+  try{if(it.id)await api('PATCH','/items/'+it.id,payload);else{payload.section_id=Number(it.section_id||mv.value);const r=await api('POST','/items',payload);
+    /* timelines and education lists read newest-first, so a new row goes to the top instead of the bottom */
+    if((ly==='experience'||ly==='education')&&r&&r.id){const ids=[r.id,...sec.items.map(x=>x.id)];try{await api('POST','/items/reorder',{section_id:payload.section_id,ids})}catch(_){}}
+   }
+   FLASH='Saved “'+payload.title+'”.';done()}
+  catch(e){busy(save,false);showMsg(box,e.message||'Could not save this item.',false)}};
+ const intro=isProj?'Only the title is required. Every link and screenshot is optional — blank fields fall back to the built-in project configuration.':(isExp||isEdu?'Only the title is required. Fill whichever fields you know — they combine into one line under the title on the website.':'Only the heading is required; everything else is optional.');
+ [msg,cardHead,h('p',{class:'sub'},intro),...fields,actionRow(save,cancel)].forEach(x=>{if(x!=null&&x!==false)box.append(x)});
+ return box;
+}
+function viewContent(m){
+ if(!DATA.length){m.append(h('p',null,'No sections yet. Add one in the Sections tab.'));return}
+ if(FLASH){m.append(h('div',{class:'msg ok',role:'status'},FLASH));FLASH=''}
  const s=DATA.find(x=>x.id===curSec),pick=sel(DATA.map(x=>[x.id,x.title]),curSec);pick.addEventListener('change',()=>{curSec=Number(pick.value);render()});
- m.append(h('h2',null,'Content'),field('Section',pick));const slot=h('div');m.append(slot);
+ const slot=h('div');
+ const openForm=it=>{slot.replaceChildren(itemForm(it,DATA,refresh));try{slot.scrollIntoView({behavior:'smooth',block:'start'})}catch(_){}};
+ const addBtn=label=>h('button',{class:'btn pri',type:'button',onclick:()=>openForm({section_id:s.id})},label);
+ m.append(h('h2',null,'Content'),h('div',{class:'card'},h('div',{class:'cardhead'},h('h3',null,'Choose a section'),h('span',{class:'pill'},s.items.length+' items')),h('p',{class:'sub'},'Pick the part of the website you want to change, then use Edit on a row or add a new item. Saved changes appear on the website within ~30 seconds.'),field('Section',pick),h('div',{class:'toolbar'},h('span',{class:'sp'}),addBtn('+ Add item'))),slot);
  const move=async(i,d)=>{const ids=s.items.map(x=>x.id),j=i+d;if(j<0||j>=ids.length)return;[ids[i],ids[j]]=[ids[j],ids[i]];await api('POST','/items/reorder',{section_id:s.id,ids});refresh()};
- s.items.forEach((it,i)=>m.append(h('div',{class:'row'+(it.published?'':' dim')},h('div',{class:'g'},h('b',null,it.title),h('small',null,(it.body||'').slice(0,90)+(it.project_type?' · '+it.project_type:'')+(it.status?' · '+it.status:'')+(it.published?'':' · hidden'))),
+ s.items.forEach((it,i)=>m.append(h('div',{class:'row'+(it.published?'':' dim')},h('div',{class:'g'},h('b',null,it.title),h('small',null,(it.body||'').slice(0,110)+(it.project_type?' · '+it.project_type:'')+(it.status?' · '+it.status:'')+(it.published?'':' · hidden'))),
   h('button',{class:'btn sm','aria-label':'Move up',onclick:()=>move(i,-1)},'↑'),h('button',{class:'btn sm','aria-label':'Move down',onclick:()=>move(i,1)},'↓'),
-  h('button',{class:'btn sm',onclick:()=>slot.replaceChildren(itemForm(it,DATA,refresh))},'Edit'),
-  h('button',{class:'btn sm del',onclick:async()=>{if(confirmDel('Delete "'+it.title+'"?')){try{await api('DELETE','/items/'+it.id);refresh()}catch(e){alert(e.message)}}}},'Delete'))));
- m.append(h('button',{class:'btn pri',onclick:()=>slot.replaceChildren(itemForm({section_id:s.id},DATA,refresh))},'+ Add item to '+s.title))}
+  h('button',{class:'btn sm',onclick:()=>openForm(it)},'Edit'),
+  h('button',{class:'btn sm del',onclick:async()=>{if(confirmDel('Delete "'+it.title+'"?')){try{await api('DELETE','/items/'+it.id);FLASH='Deleted “'+it.title+'”.';refresh()}catch(e){alert(e.message)}}}},'Delete'))));
+ m.append(h('div',{class:'toolbar'},addBtn('+ Add item to '+s.title)))}
 
 /* ---------- site settings ---------- */
-async function viewSite(m){const S=await api('GET','/settings'),box=h('div'),g=(o,k)=>h('input',{value:o[k]||''});
- const st=g(S.site,'title'),sd=h('textarea',null,S.site.description||''),nm=g(S.hero,'name'),ph=h('textarea',null,(S.hero.phrases||[]).join('\n')),ld=h('textarea',null,S.hero.lead||''),cta=g(S.hero,'cta'),rows=h('div');
- const addSoc=(x={})=>{const l=h('input',{value:x.label||'',placeholder:'Label'}),i=sel(ICONS,x.icon||'folder'),u=h('input',{value:x.url||'',placeholder:'https://…'}),r=h('div',{class:'row','data-soc':true},h('div',{class:'g'},l),i,h('div',{class:'g'},u),h('button',{class:'btn sm del',onclick:()=>r.remove()},'Remove'));r._get=()=>({label:l.value,icon:i.value,url:u.value});rows.append(r)};(S.socials||[]).forEach(addSoc);
- const save=h('button',{class:'btn pri'},'Save site settings');save.onclick=async()=>{try{await api('PUT','/settings',{site:{title:st.value,description:sd.value},hero:{tag:'',name:nm.value,phrases:ph.value.split('\n'),lead:ld.value,cta:cta.value},socials:[...rows.children].map(r=>r._get())});note(box,'Saved. The public site picks this up within about 30 seconds.',true)}catch(e){note(box,e.message)}};
- m.append(h('h2',null,'Site & hero'),h('div',{class:'card'},field('Browser title',st),field('Search description',sd),h('div',{class:'grid'},field('Your name',nm),field('Button label',cta)),field('Role phrases (one per line, shown together after "I build")',ph),field('Hero paragraph',ld)),
-  h('h3',null,'Social & contact icons'),rows,h('button',{class:'btn',onclick:()=>addSoc()},'+ Add link'),h('div',{style:'margin-top:14px'},save),box)}
+async function viewSite(m){
+ const S=await api('GET','/settings'),box=h('div',{class:'card'}),msg=formMsg(),g=(o,k,p)=>h('input',{value:o[k]||'',placeholder:p||''});
+ const st=g(S.site,'title','Portfolio'),sd=h('textarea',{rows:'2'},S.site.description||''),tg=g(S.hero,'tag','e.g. Available for work'),nm=g(S.hero,'name','Your name'),ph=h('textarea',{rows:'3',placeholder:'One role per line, e.g.\nSoftware Engineer\nFull Stack Developer'},(S.hero.phrases||[]).join('\n')),ld=h('textarea',{rows:'3'},S.hero.lead||''),cta=g(S.hero,'cta','e.g. Let\'s talk'),rows=h('div');
+ const addSoc=(x={})=>{const l=h('input',{value:x.label||'',placeholder:'Label (optional — e.g. GitHub)'}),i=sel(ICONS,x.icon||'folder'),u=h('input',{value:x.url||'',placeholder:'https://… or just github.com/you'}),r=h('div',{class:'row','data-soc':true},h('div',{class:'g'},l),i,h('div',{class:'g'},u),h('button',{class:'btn sm del',type:'button',onclick:()=>r.remove()},'Remove'));r._get=()=>({label:l.value,icon:i.value,url:u.value});rows.append(r)};(S.socials||[]).forEach(addSoc);
+ const save=h('button',{class:'btn pri',type:'button'},'Save site settings');
+ save.onclick=async()=>{clearMsg(box);busy(save,true);try{
+  const r=await api('PUT','/settings',{site:{title:st.value,description:sd.value},hero:{tag:tg.value,name:nm.value,phrases:ph.value.split('\n'),lead:ld.value,cta:cta.value},socials:[...rows.children].map(x=>x._get())});
+  showMsg(box,'Saved. The public site picks this up within about 30 seconds.',true);busy(save,false);
+  if(r&&r.hero){tg.value=r.hero.tag||'';nm.value=r.hero.name||nm.value;ph.value=(r.hero.phrases||[]).join('\n')}
+ }catch(e){busy(save,false);showMsg(box,e.message||'Could not save the settings.',false)}};
+ box.append(msg,h('div',{class:'cardhead'},h('h3',null,'Site & hero'),h('span',{class:'pill'},'Home page')),h('p',{class:'sub'},'These texts appear in the browser tab and at the top of the home page. Only your name is required — everything else is optional.'),
+  h('div',{class:'grid'},field('Browser title',st,'Shown in the browser tab.'),field('Search description',sd,'Shown by Google and when the link is shared.'),field('Hero tag (small label above your name)',tg,'Optional — e.g. Available for work.'),field('Your name',nm,'Shown as the big heading.',true),field('Button label',cta,'Optional — e.g. Let\'s talk.'),field('Role phrases (one per line)',ph,'Optional — shown as separate small lines under the heading.')),
+  field('Hero paragraph',ld,'Optional — one or two lines about you.'),
+  h('h3',null,'Social & contact icons'),h('p',{class:'sub'},'Leave a row empty to remove it. Links work with or without https:// .'),rows,
+  h('div',{class:'toolbar'},h('button',{class:'btn',type:'button',onclick:()=>addSoc()},'+ Add link')),
+  actionRow(save));
+ m.append(h('h2',null,'Site & hero'),box);
+}
 async function viewLog(m){const l=await api('GET','/audit-log');m.append(h('h2',null,'Recent activity'),...l.map(e=>h('div',{class:'row'},h('b',null,e.action),h('div',{class:'g'},e.detail),h('small',null,new Date(e.created_at).toLocaleString()))))}
 /* ---------- messages + chat ---------- */
 const when=d=>new Date(d).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});

@@ -113,14 +113,18 @@ const itemIn = (b, partial) => {
   return o;
 };
 const settingsIn = b => {
-  const h = b.hero || {}, s = b.site || {}, soc = b.socials;
-  if (!Array.isArray(soc) || soc.length > 12) throw bad('socials must be a list of up to 12');
+  const h = b.hero || {}, s = b.site || {}, soc = Array.isArray(b.socials) ? b.socials : [];
+  if (soc.length > 12) throw bad('socials must be a list of up to 12');
   const ph = Array.isArray(h.phrases) ? h.phrases.map(p => str(p, 60, 'phrase')).filter(Boolean).slice(0, 8) : [];
-  if (!ph.length) throw bad('add at least one hero phrase');
+  /* every field is editable on its own: blank social rows are skipped and a missing label falls back to the icon name */
+  const socials = soc.map(x => {
+    x = x || {}; const ic = icon(x.icon || 'folder'), u = url(x.url, 'social link');
+    return { label: str(x.label, 30, 'social label') || (ic[0].toUpperCase() + ic.slice(1)), icon: ic, url: u };
+  }).filter(x => x.url);
   return {
-    site: { title: str(s.title, 100, 'site title', true), description: str(s.description, 300, 'site description') },
-    hero: { tag: str(h.tag, 40, 'hero tag'), name: str(h.name, 60, 'name', true), phrases: ph, lead: str(h.lead, 400, 'hero text'), cta: str(h.cta, 60, 'button label') },
-    socials: soc.map(x => ({ label: str(x.label, 30, 'social label', true), icon: icon(x.icon || 'folder'), url: url(x.url, 'social link') })),
+    site: { title: str(s.title, 100, 'site title') || 'Portfolio', description: str(s.description, 300, 'site description') },
+    hero: { tag: str(h.tag, 40, 'hero tag'), name: str(h.name, 60, 'name') || 'Ravi Dhiman', phrases: ph, lead: str(h.lead, 400, 'hero text'), cta: str(h.cta, 60, 'button label') },
+    socials,
   };
 };
 

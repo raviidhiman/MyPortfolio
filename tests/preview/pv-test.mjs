@@ -332,7 +332,9 @@ check('close button closes the preview', await d.evaluate(() => !PV.isOpen() && 
 
 // existing sections still function
 r = await d.evaluate(() => ({ sections: document.querySelectorAll('#secs section').length, skills: document.querySelectorAll('#skills .row').length, exp: document.querySelectorAll('#experience .row').length, research: document.querySelectorAll('#research .row').length, contact: document.querySelectorAll('#contact .row').length, h2: [...document.querySelectorAll('#secs .sh h2')].length }));
-check('all existing sections render (about, skills, projects, experience, education, research, contact)', r.sections === 7 && r.skills === 5 && r.exp === 2 && r.research === 2 && r.contact === 4, r);
+check('all existing sections render (about, skills, projects, experience, education, research, contact)', r.sections === 7 && r.skills === 5 && r.exp === 3 && r.research === 2 && r.contact === 4, r);
+r = await d.evaluate(() => { const rows = [...document.querySelectorAll('#experience .row')]; const f = rows[0]; return { co: f.querySelector('.exp-co') && f.querySelector('.exp-co').textContent, h3: f.querySelector('h3').textContent, when: f.querySelector('.exp-when') && f.querySelector('.exp-when').textContent, last: rows[rows.length - 1].querySelector('h3').textContent }; });
+check('experience timeline lists the new Software Engineer role first with company · location · dates', r.h3 === 'Software Engineer' && r.co === 'Consulenza Creativa Pvt. Ltd.' && r.when === 'Gurugram, Haryana · Dec 2026 – Present' && r.last === 'MERN Stack Development Intern', r);
 
 // console errors so far (desktop)
 check('no unexpected console errors / CSP violations on desktop', derrs.length === 0, derrs.slice(0, 4));

@@ -16,7 +16,7 @@ before(async () => {
 });
 after(async () => { srv.close(); await pool.end(); });
 
-test('migrations apply from empty DB and are idempotent', async () => { await migrate(pool); assert.equal((await pool.query('select count(*)::int c from schema_migrations')).rows[0].c, 6); });
+test('migrations apply from empty DB and are idempotent', async () => { await migrate(pool); assert.equal((await pool.query('select count(*)::int c from schema_migrations')).rows[0].c, 10); });
 test('public content: 7 seeded sections, no private fields', async () => {
   const { s, j } = await call('GET', '/api/public/content', null, { cookie: false });
   assert.equal(s, 200); assert.equal(j.sections.length, 7); assert.equal(j.settings.hero.name, 'Ravi Dhiman');
@@ -119,8 +119,10 @@ test('project items save with partial/blank links, bare domains and non-image ga
 test('settings update validates and appears publicly', async () => {
   const cur = (await call('GET', '/api/admin/settings')).j; cur.hero.name = 'Ravi D.'; assert.equal((await call('PUT', '/api/admin/settings', cur)).s, 200);
   assert.equal((await call('GET', '/api/public/content', null, { cookie: false })).j.settings.hero.name, 'Ravi D.');
-  cur.hero.phrases = []; assert.equal((await call('PUT', '/api/admin/settings', cur)).s, 400);
-  cur.hero.phrases = ['x']; cur.socials[0].url = 'javascript:1'; assert.equal((await call('PUT', '/api/admin/settings', cur)).s, 400);
+  cur.hero.phrases = []; assert.equal((await call('PUT', '/api/admin/settings', cur)).s, 200);
+  cur.hero.phrases = ['Software Engineer'];
+  cur.socials.push({ label: '', icon: 'github', url: '' }); assert.equal((await call('PUT', '/api/admin/settings', cur)).s, 200);
+  cur.socials[0].url = 'javascript:1'; assert.equal((await call('PUT', '/api/admin/settings', cur)).s, 400);
 });
 test('section slugs cannot collide with page element ids', async () => {
   const r = await call('POST', '/api/admin/sections', { title: 'Tour', street: 'Tour Street' }); assert.equal(r.s, 201); assert.equal(r.j.slug, 's-tour');
