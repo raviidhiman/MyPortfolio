@@ -46,7 +46,7 @@ check('ThreadSource card: Live pill, status, category, tech chips, thumbnail', t
 const idxOf = (page, re) => page.evaluate(src => [...document.querySelectorAll('#secs .pj-tab')].findIndex(t => new RegExp(src, 'i').test(t.textContent.replace(/\s+/g, ' '))), re.source);
 const IDX = { ts: await idxOf(d, /ThreadSource/), ol: await idxOf(d, /Olist/), job: await idxOf(d, /Remote Job/), lv: await idxOf(d, /Liverr/), bs: await idxOf(d, /Brain Stroke/) };
 check('project tabs are located by title (ThreadSource / Olist / Remote Job / Liverr / Brain Stroke)', Object.values(IDX).every(i => i >= 0) && new Set(Object.values(IDX)).size === 5, IDX);
-check('4 of 5 preview tabs carry screenshots (the brief-style tab has a cover)', base.imgs.length === 4 && base.cards.filter(c => c.thumb).length === 4, { thumbs: base.cards.filter(c => c.thumb).length });
+check('all 5 preview tabs carry screenshots', base.imgs.length === 5 && base.cards.filter(c => c.thumb).length === 5, { thumbs: base.cards.filter(c => c.thumb).length });
 const thumbRes = [];
 for (let i = 0; i < 5; i++) {
   await d.click('#pj-t-projects-' + i); await sleep(250);
@@ -54,7 +54,7 @@ for (let i = 0; i < 5; i++) {
   const ok = has ? await d.waitForFunction(i => { const im = document.querySelector('#pj-p-projects-' + i + ' .pj-thumb'); return im && im.complete && im.naturalWidth > 300; }, i, { timeout: 9000 }).then(() => true).catch(() => false) : null;
   thumbRes.push({ i, has, ok });
 }
-check('every project screenshot loads as soon as its tab is shown', thumbRes.filter(t => t.has).length === 4 && thumbRes.every(t => !t.has || t.ok), thumbRes);
+check('every project screenshot loads as soon as its tab is shown', thumbRes.filter(t => t.has).length === 5 && thumbRes.every(t => !t.has || t.ok), thumbRes);
 await d.click('#pj-t-projects-0'); await sleep(150);
 
 // 1) ThreadSource (live website + screenshots → default "Both" rotating view)
@@ -154,11 +154,15 @@ await d.keyboard.press('Escape'); await sleep(400);
 await d.evaluate(() => window.scrollTo(0, 0)); await sleep(300);
 await d.click(`#pj-t-projects-${IDX.bs}`); await sleep(250);
 const p3 = await d.evaluate(i => { const p = document.getElementById('pj-p-projects-' + i); const m = PV.meta({ title: 'Brain Stroke Risk Prediction (dissertation)', project_type: 'brief', status: 'research', body: 'x' }); return { pill: (p.querySelector('.pj-pvpill') || {}).textContent, links: [...p.querySelectorAll('.pj-links a')].map(a => a.textContent.trim()), briefMeta: { type: m.type, typeLabel: m.typeLabel, status: m.statusLabel, has: PV.has(m) } }; }, IDX.bs);
-check('PDF-linked project shows PDF pill + Docs link; a link-less item resolves to a brief', p3.pill === 'PDF document' && p3.links.includes('Docs') && p3.briefMeta.type === 'brief' && p3.briefMeta.status === 'Research' && p3.briefMeta.has === false, p3);
+check('live-linked project shows Live pill + Live/GitHub links; a link-less item resolves to a brief', p3.pill === 'Live website' && p3.links.includes('Live') && p3.links.includes('GitHub') && p3.briefMeta.type === 'brief' && p3.briefMeta.status === 'Research' && p3.briefMeta.has === false, p3);
 await d.click(`#pj-p-projects-${IDX.bs} .pj-visual`); await d.waitForSelector('#pv.on'); await sleep(1800);
-const p3r = await d.evaluate(() => ({ cls: document.querySelector('#pvBody').className, dl: [...document.querySelectorAll('#pv a')].some(a => /Download PDF/i.test(a.textContent)), tabs: [...document.querySelectorAll('#pvSrc [data-pv-src]')].map(b => b.textContent.trim()) }));
-check('Brain Stroke project opens the owner-linked paper as a PDF preview', /pdf/.test(p3r.cls) && p3r.dl, p3r);
-await d.screenshot({ path: OUT + '/d-project3-pdf.png' });
+const p3r = await d.evaluate(() => ({ cls: document.querySelector('#pvBody').className, src: (PV.state() || {}).src, tabs: [...document.querySelectorAll('#pvSrc [data-pv-src]')].map(b => b.textContent.trim()), thumbs: document.querySelectorAll('#pvBody .gal-th').length, imgs: [...document.querySelectorAll('#pvBody .gal-th img, #pvBody .gal-img')].map(i => i.getAttribute('src')) }));
+check('Brain Stroke opens on the image gallery by default with Live / Images (2) / GitHub tabs', /pv-image/.test(p3r.cls) && p3r.src === 'image' && JSON.stringify(p3r.tabs) === JSON.stringify(['Live', 'Images (2)', 'GitHub']), p3r);
+check('Brain Stroke gallery shows the 2 new screenshots', p3r.thumbs === 2 && p3r.imgs.every(u => /^\/assets\/projects\/brain-stroke/.test(u)), p3r.imgs);
+await d.screenshot({ path: OUT + '/d-project3-gallery.png' });
+await d.click('#pvSrc [data-pv-src="website"]'); await sleep(600);
+const p3b = await d.evaluate(() => ({ src: (PV.state() || {}).src, fb: !!(document.querySelector('#pvBody .pv-fb:not([hidden])')), txt: (() => { const f = document.querySelector('#pvBody .pv-fb:not([hidden])'); return f ? f.textContent.replace(/\s+/g,' ').slice(0,160) : ''; })() }));
+check('Brain Stroke Live tab shows the frame-block fallback (site is configured as non-embeddable)', p3b.src === 'website' && /does not allow embedded previews/.test(p3b.txt), p3b);
 await d.keyboard.press('Escape'); await sleep(450);
 // brief view via the preview module for the link-less dissertation entry (no button exists without a source)
 const briefHtml = await d.evaluate(() => { const m = PV.meta({ title: 'Brain Stroke Risk Prediction (dissertation)', project_type: 'brief', status: 'research', body: 'Comparative analysis.', details: 'Logistic Regression, Random Forest and SVM.', icon: 'cpu' }); return { type: m.type, html: PV._fallbackHtml ? '' : '', chips: m.tech }; });

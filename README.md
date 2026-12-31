@@ -181,9 +181,15 @@ is added or changed once (in `/admin`, or in the central config) and the preview
   **Images** tab instead of replacing the live preview). With no explicit status the pill is inferred (`live`,
   `publication`, `open-source`, `case-study`).
 * **Gallery images must be images, not web pages.** A screenshot URL has to be an image file (`…jpg/png/webp/…`) or a
-  non-root image endpoint; site roots (`https://site.com/`), `.html/.php/…` pages and `data:` URLs are ignored. The
-  public API and `/admin` also strip/reject such values, so old rows where the live site URL was typed into the gallery
-  or preview-image field heal on read and can no longer be saved. `preview` falls back to the first valid gallery image.
+  non-root image endpoint; site roots (`https://site.com/`), `.html/.php/…` pages, known non-image hosts (GitHub, YouTube,
+  social sites…) and `data:` URLs are skipped. Saving never fails because of them: the API and `/admin` store only the
+  valid image entries (old rows where the live site URL was typed into the gallery or preview-image field heal on read),
+  and `preview` falls back to the first valid gallery image.
+* **Saving project items is forgiving.** Only the title is required. Live, GitHub and docs links may be left empty, and
+  links typed without a scheme (`github.com/you/repo`, `www.site.com`, `/assets/screens/check.jpg`) are normalised
+  automatically (`https://…`), while unsafe schemes (`javascript:`, `data:`, `ftp:`) are still rejected. Gallery and
+  preview-image fields are optional; blank lines and non-image entries are ignored instead of blocking the save.
+  Section subtitles ("Short subtitle") are optional too.
 
 **Preview types**
 
@@ -195,6 +201,13 @@ is added or changed once (in `/admin`, or in the central config) and the preview
 | Images | Gallery with previous/next, thumbnail dots, zoom (1× → 1.5× → 2×, click to pan), fullscreen, lazy loading, per-image error state and an "Open original" link. |
 | PDF | Inline PDF.js-style browser viewer in an iframe with page navigation, zoom presets, fullscreen and **Download PDF**; other document links open as a document card. |
 | Doc / Brief | A tidy document card or a project brief (your description, tech chips, status, and an "Ask Kookie about this project" button) when no public preview exists. |
+
+**Live links that refuse framing**
+
+Some live links send `X-Frame-Options: DENY` or a restrictive `frame-ancestors` (the Stroke Risk Lab does), so no browser can
+show them in an iframe. For such a project set `"embed": false` on its entry in `tools/projects.json`. The project then
+opens on its screenshot gallery by default (the Live / Images / GitHub tabs are still offered), the Live tab shows the
+block fallback with an *Open in new tab* link, and no *Both* tab is offered.
 
 **Live data, caching, limits**
 
@@ -214,13 +227,14 @@ is added or changed once (in `/admin`, or in the central config) and the preview
 
 **Adding a project**
 
-1. `/admin` → Content → add/edit the item; fill title, description, details, **Live** / **GitHub** / **Docs** links, and
-   optionally pick a preview type, status, category, tech, gallery and preview image. Save. (Or add an entry to
-   `tools/projects.json` and rebuild `index.html` with `python tools/build_public_v2.py <pre-rebuild source>`.)
+1. `/admin` → Content → add/edit the item; only the title is required. Fill description, details, **Live** / **GitHub** /
+   **Docs** links as available (blank fields are fine and links work with or without `https://`), and optionally pick a
+   preview type, status, category, tech, gallery and preview image. Save. (Or add an entry to `tools/projects.json` and
+   rebuild `index.html` with `python tools/build_public_v2.py <pre-rebuild source>`.)
 2. Put preview screenshots in `assets/projects/` and reference them as `/assets/projects/<name>.jpg`. Add a live link
    plus one or more screenshots (in either `/admin` or `tools/projects.json` `images`) and the project automatically
-   gets the Live / Images / Both switcher with auto-rotation — never paste the live site URL itself into the gallery or
-   preview-image fields (it is rejected; screenshots must be image files).
+   gets the Live / Images / Both switcher with auto-rotation — the live site URL itself is skipped if pasted into the
+   gallery or preview-image fields, so saving still succeeds and only real image entries are kept.
 3. Nothing in `project_preview.js` / `.css` needs to change unless you want a brand-new preview type.
 
 **Tests / limitations**

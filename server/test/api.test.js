@@ -102,6 +102,20 @@ test('project buttons: live/GitHub/docs links save, appear publicly, and are val
   assert.equal((await call('PATCH', '/api/admin/items/' + r.j.id, { repo_url: '' })).j.repo_url, '');
   await call('DELETE', '/api/admin/items/' + r.j.id);
 });
+test('project items save with partial/blank links, bare domains and non-image gallery entries are tolerated', async () => {
+  const proj = (await call('GET', '/api/admin/sections')).j.find(s => s.layout === 'projects');
+  const r = await call('POST', '/api/admin/items', { section_id: proj.id, title: 'Partial project', live_url: 'stroke-app-ov0i.onrender.com', repo_url: 'github.com/raviidhiman/stroke-app', doc_url: '', preview_image: 'https://stroke-app-ov0i.onrender.com/', images: ['https://stroke-app-ov0i.onrender.com/', 'github.com/x/y', '/assets/projects/brain-stroke-risk.jpg', ''] });
+  assert.equal(r.s, 201, JSON.stringify(r.j));
+  assert.equal(r.j.live_url, 'https://stroke-app-ov0i.onrender.com');
+  assert.equal(r.j.repo_url, 'https://github.com/raviidhiman/stroke-app');
+  assert.equal(r.j.preview_image, '');
+  assert.deepEqual(r.j.images, ['/assets/projects/brain-stroke-risk.jpg']);
+  const b = await call('POST', '/api/admin/items', { section_id: proj.id, title: 'Only a title' });
+  assert.equal(b.s, 201, JSON.stringify(b.j));
+  const s = await call('POST', '/api/admin/sections', { title: 'No subtitle' });
+  assert.equal(s.s, 201, JSON.stringify(s.j));
+  await call('DELETE', '/api/admin/items/' + r.j.id); await call('DELETE', '/api/admin/items/' + b.j.id); await call('DELETE', '/api/admin/sections/' + s.j.id);
+});
 test('settings update validates and appears publicly', async () => {
   const cur = (await call('GET', '/api/admin/settings')).j; cur.hero.name = 'Ravi D.'; assert.equal((await call('PUT', '/api/admin/settings', cur)).s, 200);
   assert.equal((await call('GET', '/api/public/content', null, { cookie: false })).j.settings.hero.name, 'Ravi D.');

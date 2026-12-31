@@ -53,12 +53,12 @@ const PV=(function(){
   let preview=pick(isImgUrl(rawPrev)?rawPrev:'',isImgUrl(cfgPrev)?cfgPrev:'');if(!preview&&imgs.length)preview=imgs[0];
   const gh=ghParts(repo),pdf=ghRawPdf(isPdf(doc)?doc:(cm.pdf?SU(cm.pdf):''));
   const has={website:!!live,github:!!gh,image:imgs.length>0,pdf:!!pdf,doc:!!doc&&!pdf};
-  let type=TYPES.includes(x.project_type)?x.project_type:'';
+  let type=TYPES.includes(x.project_type)?x.project_type:(TYPES.includes(cm.project_type)?cm.project_type:'');
   // a live website named in the item stays a live website even when gallery screenshots are also configured
   if(!type){type=pdf?'pdf':(has.website?'website':(has.image?'image':(has.github?'github':(has.doc?'doc':'brief'))))}
   if(type!=='brief'&&!has[type])type=degrade(type,has); // an explicit type with no matching source degrades gracefully to whatever is actually available
   let status=pick(x.status,cm.status);if(!STATUS_LABEL[status])status=live?'live':(pdf?'publication':(gh?'open-source':'case-study'));
-  return {key:key,icon:x.icon||'',title:String(x.title||''),type:type,typeLabel:TYPE_LABEL[type]||'Project brief',status:status,statusLabel:STATUS_LABEL[status]||'Project',category:pick(x.category,cm.category),tech:techList(x.tech,cm.tech),live:live,repo:repo,gh:gh,doc:doc,pdf:pdf,images:imgs,preview:preview,featured:x.featured!==undefined?!!x.featured:!!cm.featured,summary:pick(x.body,cm.summary),details:pick(x.details,cm.details)};
+  return {key:key,icon:x.icon||'',title:String(x.title||''),type:type,typeLabel:TYPE_LABEL[type]||'Project brief',status:status,statusLabel:STATUS_LABEL[status]||'Project',category:pick(x.category,cm.category),tech:techList(x.tech,cm.tech),live:live,repo:repo,gh:gh,doc:doc,pdf:pdf,images:imgs,preview:preview,embed:cm.embed!==false,featured:x.featured!==undefined?!!x.featured:!!cm.featured,summary:pick(x.body,cm.summary),details:pick(x.details,cm.details)};
  }
  /* items arrive as [title, body, icon, url, details, live_url, repo_url, doc_url, metaFromApi] */
  function fromItem(x){const m=(x&&x[8])||{};return meta({title:x&&x[0],body:x&&x[1],icon:x&&x[2],url:x&&x[3],details:x&&x[4],live_url:x&&x[5],repo_url:x&&x[6],doc_url:(x&&x[7])||(isPdf(x&&x[3])?x[3]:''),project_type:m.project_type,category:m.category,status:m.status,featured:m.featured,tech:m.tech,images:m.images,preview_image:m.preview_image})}
@@ -95,7 +95,10 @@ const PV=(function(){
   const head=blocked?'This site does not allow embedded previews':(slow?'The live preview timed out':(bad?'This link cannot be previewed':(reason==='no-js'?'This preview needs JavaScript':'The live site could not be reached')));
   const msg=blocked?'The site sends a frame-blocking header, so browsers refuse to show it inside another page. Open it in a new tab to use it live.':(slow?'The live site took too long to respond (it may be waking up), so loading was stopped instead of spinning forever. Try again, or open it in a new tab.':(bad?'The configured link is not a public web address.':(reason==='no-js'?'Turn on JavaScript in your browser to see the embedded live preview, or open it in a new tab.':'It may be offline, waking up or refusing connections right now. Try again in a moment, or open it in a new tab.')));
   let extra='';if(reason==='embed-blocked'||reason==='x-frame-options'||reason==='csp-frame-ancestors')extra='';
-  const acts='<button type="button" class="pv-btn pri" data-pv-retry>Try again</button>'+(P.repo||P.images.length?'<button type="button" class="pv-btn" data-pv-switch="'+(P.gh?'github':(P.images.length?'image':''))+'">'+(P.gh?'View GitHub repository':'View image gallery')+'</button>':'')+'<a class="pv-btn" href="'+esc(P.live||'#')+'" target="_blank" rel="noopener noreferrer">Open in new tab '+MICON.ext+'</a>';
+  let acts='<button type="button" class="pv-btn pri" data-pv-retry>Try again</button>';
+  if(P.gh)acts+='<button type="button" class="pv-btn" data-pv-switch="github">View GitHub repository</button>';
+  if(P.images.length)acts+='<button type="button" class="pv-btn" data-pv-switch="image">View image gallery</button>';
+  acts+='<a class="pv-btn" href="'+esc(P.live||'#')+'" target="_blank" rel="noopener noreferrer">Open in new tab '+MICON.ext+'</a>';
   return '<div class="pv-fb" hidden><span class="pv-thumb">'+cover(P,true,iconFor(P))+'</span><h3>'+esc(head)+'</h3><p>'+esc(msg)+'</p><div class="pv-fb-acts">'+acts+'</div></div>';
  }
  function iconFor(P){return (typeof ico==='function')?ico(P.icon||'globe'):MICON.globe}
@@ -123,6 +126,8 @@ const PV=(function(){
    state.frameReload=function(bust){bustNow=!!bust;start()};
   }
   if(opts.skipCheck){start();return}
+  if(P.embed===false){// the configured live site is known not to allow framing: show the block fallback right away
+   showFb('embed-blocked',null);return}
   siteCheck(url).then(chk=>{if(!live())return;
    // show the fallback when the server check already knows the page cannot be embedded or reached
    const hard=chk&&(chk.embeddable==='no'||(chk.reachable===false&&chk.reason!=='content-type'));
@@ -482,7 +487,7 @@ const PV=(function(){
  function open(item,opener){
   if(!item)return;const P=fromItem(item);if(!P)return;if(state)close(true);
   // when a project has both a live site and screenshots the header offers Live | Images | Both (Both rotates on a timer)
-  const both=!!(P.live&&P.images.length);
+  const both=!!(P.live&&P.images.length&&P.embed!==false);
   const srcs=[];
   if(P.live)srcs.push(['website','Live']);
   if(P.images.length)srcs.push(['image',P.images.length>1?'Images ('+P.images.length+')':'Images']);
@@ -493,7 +498,7 @@ const PV=(function(){
   if(!srcs.length)srcs.push(['brief','Project brief']);
   let src='';
   if(both){const pref=loadPref();src=(pref==='website'||pref==='image'||pref==='both')?pref:'both'}
-  else{src=P.type;if(!srcs.some(s=>s[0]===src))src=srcs[0][0]}
+  else{src=P.type;if(!srcs.some(s=>s[0]===src))src=srcs.length?srcs[0][0]:'';if(src==='website'&&P.embed===false&&srcs.some(s=>s[0]==='image'))src='image'}
   state={P:P,item:item,src:src,srcs:srcs,both:both,view:src==='image'?'image':'website',gen:0,dev:'desk',idx:0,zoom:1,pdfPage:1,pdfZoom:'page-fit',fs:false,cleanup:[],timers:[],frameLoaded:false,pdfLoaded:false,gal:null,frame:null,pdf:null,bar:null,fbShown:false,panes:null,rotTimer:0,rotPaused:src==='both'&&REDUCE,rotUser:false,rotRestart:null};
   lastFocus=opener||document.activeElement;
   if(openT){clearTimeout(openT);openT=0}

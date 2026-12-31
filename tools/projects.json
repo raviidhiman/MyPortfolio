@@ -62,16 +62,27 @@
     "title": "Brain Stroke Risk Prediction",
     "key": "brain-stroke-risk-prediction",
     "category": "Machine learning research",
-    "status": "research",
+    "status": "live",
     "featured": false,
     "tech": [
       "Python",
-      "Pandas",
+      "Flask",
+      "Gunicorn",
       "Scikit-learn",
+      "Pandas",
       "Logistic Regression",
       "Random Forest",
       "SVM"
-    ]
+    ],
+    "live": "https://stroke-app-ov0i.onrender.com/",
+    "repo": "https://github.com/raviidhiman/stroke-app",
+    "preview": "/assets/projects/brain-stroke-risk.jpg",
+    "images": [
+      "/assets/projects/brain-stroke-risk.jpg",
+      "/assets/projects/brain-stroke-check.jpg"
+    ],
+    "project_type": "website",
+    "embed": false
   },
   {
     "title": "Liverr — Freelance Marketplace",

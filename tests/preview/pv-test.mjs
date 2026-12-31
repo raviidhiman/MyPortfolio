@@ -105,7 +105,7 @@ check('rotation cycles live pane -> screenshot 1 -> screenshot 2 -> live pane (i
 const imgDur = await d.waitForFunction(() => { const s = PV.state(), f = document.querySelector('#pvBar .pv-rotfill'); return s.view === 'image' && f && getComputedStyle(f).animationName === 'pvRotFill' && getComputedStyle(f).animationDuration === '0.45s'; }, null, { timeout: 3000 }).then(() => true).catch(() => false);
 check('progress bar re-times itself per screenshot turn (0.45s test duration) while rotating', imgDur, null);
 await d.screenshot({ path: `${OUT}/d-threadsource-both.png` });
-await slowRot(d);
+await d.evaluate(() => PV._setRotation({ live: 600, image: 300 }));
 let pausedOnWeb = false;
 for (let i = 0; i < 60 && !pausedOnWeb; i++) {
   pausedOnWeb = await d.evaluate(() => { const s = PV.state(); if (!s) return true; const b = document.querySelector('#pvBar [data-pv-rot]'); if (!b) return false; const pressed = b.getAttribute('aria-pressed'); if (s.view === 'website' && pressed === 'false') { b.click(); return false; } if (s.view === 'image' && pressed === 'true') { b.click(); return false; } return s.rotPaused && s.view === 'website'; });
@@ -171,12 +171,22 @@ await d.click('[data-pv-reload]'); await waitModal(d);
 check('GitHub reload keeps the repository preview rendered', /olist-ecommerce-analytics/i.test(await d.evaluate(() => (document.querySelector('.gh-id h3') || {}).textContent || '')), null);
 await escClose(d);
 
-// -- 5. Brain Stroke: brief
+// -- 5. Brain Stroke: live site is configured as non-embeddable -> default image gallery, Live tab shows the block fallback
 await openProj(d, 3); await d.waitForTimeout(500);
 r = await modalState(d);
-const brief = await d.evaluate(() => ({ h3: (document.querySelector('.pv-brief-info h3') || {}).textContent || '', ask: !!document.querySelector('[data-pv-ask]'), chips: document.querySelectorAll('.pv-brief .pj-chip').length, status: (document.querySelector('.pv-brief .pj-status') || {}).textContent || '', note: (document.querySelector('.pv-brief-info p:last-of-type') || {}).textContent || '', frames: document.querySelectorAll('#pvBody iframe').length }));
-check('Brain Stroke opens a project brief (no iframe) with status, chips and Ask Kookie', r.src === 'brief' && /Brain Stroke Risk Prediction/.test(brief.h3) && brief.ask && brief.chips >= 3 && /Research/.test(brief.status) && brief.frames === 0, brief);
-await d.screenshot({ path: `${OUT}/d-brief.png` });
+check('Brain Stroke opens on the image gallery by default (Live tab available, no Both)', r.src === 'image' && r.bodyCls.includes('pv-image') && JSON.stringify(r.tabs) === JSON.stringify(['Live', 'Images (2)', 'GitHub']), { src: r.src, tabs: r.tabs, cls: r.bodyCls });
+const bsGal = await d.evaluate(() => ({ thumbs: document.querySelectorAll('#pvBody .gal-th').length, imgs: [...document.querySelectorAll('#pvBody .gal-img')].map(i => i.getAttribute('src')), count: (document.querySelector('#pvBody .gal-count') || {}).textContent || '' }));
+check('Brain Stroke gallery shows the 2 project screenshots', bsGal.thumbs === 2 && bsGal.imgs.length === 1 && bsGal.imgs.every(u => /^\/assets\/projects\/brain-stroke/.test(u)) && /01 \/ 02/.test(bsGal.count), bsGal);
+await d.click('#pvBody .gal-th[data-gal-i="1"]'); await d.waitForTimeout(250);
+const bsGal2 = await d.evaluate(() => ({ src: (document.querySelector('#pvBody .gal-img') || {}).getAttribute('src'), count: (document.querySelector('#pvBody .gal-count') || {}).textContent || '' }));
+check('Brain Stroke gallery switches to the second screenshot', /brain-stroke-check\.jpg$/.test(bsGal2.src || '') && /02 \/ 02/.test(bsGal2.count), bsGal2);
+await d.click('#pvSrc [data-pv-src="website"]'); await waitModal(d);
+r = await modalState(d);
+check('Brain Stroke Live tab shows the "does not allow embedded previews" fallback with an Open in new tab link', r.src === 'website' && /does not allow embedded previews/i.test(r.fb) && /Open in new tab/.test(r.fb), r.fb ? r.fb.slice(0, 160) : null);
+await d.screenshot({ path: `${OUT}/d-bshort-live.png` });
+await d.click('#pvSrc [data-pv-src="github"]'); await waitModal(d);
+r = await modalState(d);
+check('Brain Stroke GitHub tab shows the stroke-app repository', r.src === 'github' && /stroke-app/.test((await d.evaluate(() => (document.querySelector('#pvBody .gh-id h3') || {}).textContent || ''))), r.src);
 await escClose(d);
 
 // -- 6. Research PDF preview (whole-row PDF link becomes a PDF source)
@@ -304,7 +314,7 @@ check('document link shows an Open document card (new tab)', r.src === 'doc' && 
 await escClose(d);
 
 // -- 13. keyboard: focus trap + Esc + backdrop click + inert
-await openProj(d, 3); await d.waitForTimeout(400);
+await openProj(d, 0); await d.waitForTimeout(400);
 r = await d.evaluate(() => ({ focusIn: document.querySelector('.pv-dlg').contains(document.activeElement), inert: ['nav', 'main', 'rb', 'dots'].map(id => { const el = document.getElementById(id); return el ? !!el.inert : 'n/a'; }) }));
 check('opening preview moves focus into the dialog and makes background inert', r.focusIn && r.inert.every(x => x === true || x === 'n/a'), r);
 let trapped = true;
@@ -317,7 +327,7 @@ check('clicking the backdrop closes the preview', await d.evaluate(() => !PV.isO
 r = await d.evaluate(() => ['nav', 'main', 'rb'].map(id => { const el = document.getElementById(id); return el ? !!el.inert : 'n/a'; }));
 check('background inert is cleared after closing', r.every(x => x === false || x === 'n/a'), r);
 // close button
-await openProj(d, 3); await d.waitForTimeout(350); await d.click('.pv-x'); await d.waitForTimeout(400);
+await openProj(d, 0); await d.waitForTimeout(350); await d.click('.pv-x'); await d.waitForTimeout(400);
 check('close button closes the preview', await d.evaluate(() => !PV.isOpen() && document.querySelector('#pv').hidden), null);
 
 // existing sections still function
@@ -361,8 +371,8 @@ await m.screenshot({ path: `${OUT}/m-pdf.png` });
 await escClose(m);
 
 await openProj(m, 3); await m.waitForTimeout(450);
-r = await m.evaluate(() => ({ src: PV.state().src, ox: document.documentElement.scrollWidth > innerWidth + 1, b: (() => { const b = document.querySelector('#pvBody'); return b.scrollWidth <= b.clientWidth + 1; })(), askH: Math.round(document.querySelector('[data-pv-ask]').getBoundingClientRect().height) }));
-check('mobile brief: single column, readable, 44px-ish action', r.src === 'brief' && !r.ox && r.b && r.askH >= 42, r);
+r = await m.evaluate(() => ({ src: PV.state().src, ox: document.documentElement.scrollWidth > innerWidth + 1, b: (() => { const b = document.querySelector('#pvBody'); return b.scrollWidth <= b.clientWidth + 1; })(), galW: (() => { const g = document.querySelector('#pvBody .gal-stage'); return g ? Math.round(g.getBoundingClientRect().width) : -1 })() }));
+check('mobile Brain Stroke gallery: fits the sheet, no overflow', r.src === 'image' && !r.ox && r.b && r.galW > 0, r);
 await m.screenshot({ path: `${OUT}/m-brief.png` });
 await escClose(m);
 

@@ -27,12 +27,28 @@ const str = (v, max, name, req = false) => {
   v = v.trim(); if (v.length > max) throw bad(name + ' is too long');
   if (req && !v) throw bad(name + ' is required'); return v;
 };
-const url = (v, name) => { v = str(v, 500, name); if (v && !/^(https?:\/\/[^\s]+|mailto:[^\s@]+@[^\s@]+)$/i.test(v)) throw bad(name + ' must be an http(s) or mailto link'); return v; };
+/* people type links without a scheme ("github.com/me/app", "www.site.com", "/assets/x.png"): accept and normalise them */
+const normLink = v => {
+  v = String(v === undefined || v === null ? '' : v).trim(); if (!v) return '';
+  if (/^mailto:[^\s@]+@[^\s@]+$/i.test(v)) return v;
+  if (/^\/\//.test(v)) v = 'https:' + v;
+  if (/^\/(?!\/)/.test(v)) return /\s/.test(v) ? '' : v;
+  if (/^(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?::\d+)?(?:[/?#].*)?$/i.test(v)) v = 'https://' + v;
+  else if (/^localhost(?::\d+)?(?:[/?#].*)?$/i.test(v)) v = 'http://' + v;
+  return /^(?:https?:\/\/[^\s]+|mailto:[^\s@]+@[^\s@]+)$/i.test(v) ? v : '';
+};
+const url = (v, name) => {
+  v = str(v, 500, name); if (!v) return '';
+  const n = normLink(v); if (!n) throw bad(name + ' must be an http(s) or mailto link (e.g. https://example.com)'); return n;
+};
 const color = v => { v = str(v, 7, 'color'); if (!/^#[0-9a-fA-F]{6}$/.test(v)) throw bad('color must look like #16ad70'); return v; };
 /* project preview metadata: which viewer opens, and the extra sources it can show */
 const PTYPES = ['auto', 'website', 'github', 'image', 'pdf', 'doc', 'brief'];
 const PSTATUS = ['auto', 'live', 'beta', 'wip', 'research', 'open-source', 'publication', 'archived', 'case-study'];
-const media = (v, name) => { v = str(v, 500, name); if (v && !/^(https?:\/\/[^\s]+|\/(?!\/)[^\s]*)$/i.test(v)) throw bad(name + ' must be an http(s) link or a site path'); return v; };
+const media = (v, name) => {
+  v = str(v, 500, name); if (!v) return '';
+  const n = normLink(v); if (!n || !/^(?:https?:\/\/|\/(?!\/))/i.test(n)) throw bad(name + ' must be an http(s) link, a site path or an image URL'); return n;
+};
 /* gallery / preview images must point to an image, not to a web page (e.g. the live site URL): a root URL such as https://site.com/ is never a screenshot */
 const isImageLink = v => {
   v = String(v || '').trim(); if (!v) return false;
@@ -40,6 +56,7 @@ const isImageLink = v => {
     const u = new URL(v, 'https://x.invalid'), p = u.pathname.replace(/\/+$/, '');
     if (/\.(?:avif|gif|jpe?g|png|webp|svg|bmp|ico)$/i.test(p)) return true;
     if (/\.(?:x?html?|php|aspx?|jsp|cgi)$/i.test(p)) return false;
+    if (/^(?:www\.)?(?:github\.com|gitlab\.com|bitbucket\.org|youtube\.com|youtu\.be|linkedin\.com|twitter\.com|x\.com|facebook\.com|instagram\.com|medium\.com|notion\.site|docs\.google\.com|drive\.google\.com)$/i.test(u.hostname)) return false;
     if (/^https?:$/.test(u.protocol)) return p !== '';
     return /^\/(?!\/)/.test(v) && p !== '';
   } catch (e) { return false; }
@@ -53,7 +70,7 @@ const slugify = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/
 const sectionIn = (b, partial) => {
   const o = {}, has = k => !partial || b[k] !== undefined;
   if (has('title')) o.title = str(b.title, 60, 'title', true);
-  if (has('street')) o.street = str(b.street, 40, 'street name', true);
+  if (has('street')) o.street = str(b.street, 40, 'street name');
   if (has('color')) o.color = color(b.color || '#16ad70');
   if (has('icon')) o.icon = icon(b.icon || 'folder');
   if (has('layout')) { if (!LAYOUTS.includes(b.layout || 'list')) throw bad('layout is invalid'); o.layout = b.layout || 'list'; }
@@ -70,18 +87,28 @@ const itemIn = (b, partial) => {
   if (has('live_url')) o.live_url = url(b.live_url, 'live link');
   if (has('repo_url')) o.repo_url = url(b.repo_url, 'GitHub link');
   if (has('doc_url')) o.doc_url = url(b.doc_url, 'document link');
-  if (has('project_type')) { const t = str(b.project_type, 20, 'project type') || 'auto'; if (!PTYPES.includes(t)) throw bad('project type is invalid'); o.project_type = t === 'auto' ? '' : t; }
-  if (has('status')) { const t = str(b.status, 20, 'status') || 'auto'; if (!PSTATUS.includes(t)) throw bad('status is invalid'); o.status = t === 'auto' ? '' : t; }
+  if (has('project_type')) { const t = str(b.project_type, 20, 'project type') || 'auto'; o.project_type = PTYPES.includes(t) && t !== 'auto' ? t : ''; }
+  if (has('status')) { const t = str(b.status, 20, 'status') || 'auto'; o.status = PSTATUS.includes(t) && t !== 'auto' ? t : ''; }
   if (has('category')) o.category = str(b.category, 60, 'category');
   if (has('tech')) o.tech = str(b.tech, 400, 'tech');
   if (has('featured')) o.featured = !!b.featured;
+  /* links, screenshots and preview images are all optional: blank lines and entries that are not image files are skipped instead of blocking the save */
   if (has('images')) {
-    if (!Array.isArray(b.images) || b.images.length > 12) throw bad('images must be a list of up to 12 links');
-    const list = b.images.map(x => media(x, 'image link')).filter(Boolean);
-    const page = list.find(v => !isImageLink(v)); if (page) throw bad('gallery links must point to image files, not web pages: ' + page.slice(0, 80));
+    let arr = b.images;
+    if (typeof arr === 'string') arr = arr.split(/[\r\n,]+/);
+    if (!Array.isArray(arr)) arr = [];
+    const list = [];
+    for (const x of arr.slice(0, 60)) {
+      let v = ''; try { v = media(x, 'image link'); } catch (e) { v = ''; }
+      if (v && isImageLink(v) && !list.includes(v)) list.push(v);
+      if (list.length >= 12) break;
+    }
     o.images = JSON.stringify(list);
   }
-  if (has('preview_image')) { const v = media(b.preview_image, 'preview image'); if (v && !isImageLink(v)) throw bad('preview image must point to an image file, not a web page'); o.preview_image = v; }
+  if (has('preview_image')) {
+    let v = ''; try { v = media(b.preview_image, 'preview image'); } catch (e) { v = ''; }
+    o.preview_image = v && isImageLink(v) ? v : '';
+  }
   if (b.published !== undefined) o.published = !!b.published;
   return o;
 };

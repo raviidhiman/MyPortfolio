@@ -139,10 +139,10 @@
         ],
         [
           "Brain Stroke Risk Prediction",
-          "Comparative analysis of machine-learning algorithms for stroke-risk prediction.",
+          "Stroke Risk Lab: three-machine research demo for stroke-risk prediction, with a risk check, model comparison and transparent data notes.",
           "flask",
           "",
-          "Logistic Regression, Random Forest and SVM; preprocessing, EDA, feature engineering; evaluated with accuracy, precision, recall, F1 and ROC-AUC. Research project, not a clinical diagnostic tool."
+          "Python, Flask, Gunicorn, Scikit-learn, Pandas; Logistic Regression, Random Forest and SVM. Live app at stroke-app-ov0i.onrender.com; research demo only, not a clinical diagnostic tool."
         ],
         [
           "Liverr — Freelance Marketplace",
